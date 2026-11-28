@@ -7835,7 +7835,18 @@ html body #genzActivationGate #genzActivationPaymentUnavailable{display:block;ma
 @media(max-width:760px){html body #genzActivationGate .genz-activation-loading{grid-template-columns:1fr!important}html body #genzActivationGate .genz-activation-loading>span{height:68px!important}}
 @media(prefers-reduced-motion:reduce){html body #genzActivationGate *,html body #genzActivationGate *:before,html body #genzActivationGate *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
-</head>
+<style id="genzActivationFlowStyles">
+#genzActivationPaymentPage{margin-top:18px;padding:24px;border:1px solid #dfe8d8;border-radius:18px;background:#fff}
+#genzActivationPaymentPage[hidden]{display:none!important}
+#genzActivationPaymentPage .genz-mobile-money-label{display:block;margin:14px 0 7px;color:#203327;font-size:13px;font-weight:800}
+#genzActivationPaymentPage .genz-mobile-money-input{box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid #d6dfd2;border-radius:11px;background:#f4f7f1;color:#26372b;font:inherit;opacity:1}
+#genzActivationPaymentPage .genz-mobile-money-note{padding:12px 14px;border-radius:10px;background:#e9f4df;color:#29462d;font-size:12px;line-height:1.6}
+#genzActivationPaymentPage #genzMobileMoneyPay{width:100%;opacity:.58;cursor:not-allowed}
+#genzActivationPaymentPage #genzActivationBackToPackages{display:block;margin:14px auto 0}
+#genzActivationGate .genz-fast-progress>div.genZ-progress-complete{border-color:#b7d99b!important;background:#edf7e6!important}
+#genzActivationGate .genz-fast-progress>div.genZ-progress-active{border-color:#b9d28f!important;background:#f2f8e9!important}
+@media(max-width:620px){#genzActivationGate .genz-fast-progress{grid-template-columns:1fr!important}#genzActivationPaymentPage{padding:18px}}
+</style></head>
 
 <body>
 <div id="genzOfflineScreen" role="alert" aria-live="assertive">
@@ -8975,10 +8986,10 @@ html body #genzActivationGate #genzActivationPaymentUnavailable{display:block;ma
    </section>
    <section class="genz-fast-progress-section">
     <div class="genz-fast-section-heading"><span>YOUR CHECKLIST</span><h2>Three simple steps to access</h2><p id="genzActivationJoined">Your profile has been created. Complete the steps below to continue.</p></div>
-    <div class="genz-activation-progress genz-fast-progress">
-     <div class="genz-fast-step-done"><b>01</b><span><strong>Profile created</strong><small>Your sign-up is complete.</small></span></div>
-     <div class="genz-fast-step-current"><b>02</b><span><strong>Choose your plan</strong><small>Select a package and payment option.</small></span></div>
-     <div class="genz-fast-step-next"><b>03</b><span><strong>Access unlocked</strong><small>After payment is verified.</small></span></div>
+    <div class="genz-activation-progress genz-fast-progress" id="genzActivationProgress">
+     <div class="genz-fast-step-done" data-progress-step="1"><b>01</b><span><strong>Account Created</strong><small>Your sign-up is complete.</small></span></div>
+     <div class="genz-fast-step-current" data-progress-step="2"><b>02</b><span><strong>Choose Package</strong><small>Select your membership plan.</small></span></div>
+     <div class="genz-fast-step-next" data-progress-step="3"><b>03</b><span><strong>Activate Your Account</strong><small>Complete verified payment.</small></span></div>
     </div>
    </section>
    <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
@@ -8986,6 +8997,14 @@ html body #genzActivationGate #genzActivationPaymentUnavailable{display:block;ma
     <div class="genz-fast-section-heading"><span>01 / CHOOSE</span><h2>Pick your access plan</h2><p>Choose Basic, Standard or Premium. We’ll show the current price for your country before you continue. Selecting a plan does not charge you.</p></div>
     <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite">Loading available plans…</div>
     <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Select a plan to see its price. No payment is taken at this step.</p>
+   </section>
+   <section class="genz-fast-pay-section" id="genzActivationPaymentPage" hidden>
+    <div class="genz-fast-section-heading"><span>02 / PAYMENT DETAILS</span><h2>Pay with Mobile Money</h2><p id="genzActivationPaymentSummary">Your selected package and price will appear here.</p></div>
+    <label class="genz-mobile-money-label" for="genzMobileMoneyPhone">Mobile Money phone number</label>
+    <input class="genz-mobile-money-input" id="genzMobileMoneyPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+256 7XX XXX XXX" disabled>
+    <p class="genz-mobile-money-note">The secure Mobile Money prompt is not connected yet. You can review this page, but no payment will be requested.</p>
+    <button class="genz-activation-submit" id="genzMobileMoneyPay" type="button" disabled>Pay — checkout not connected</button>
+    <button class="genz-fast-choose-another" id="genzActivationBackToPackages" type="button">← Back to packages</button>
    </section>
    <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
    <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods" hidden>
@@ -9310,8 +9329,16 @@ function renderActivationGate(record,error,country){
  if(packageButton){
   selectedActivationPackage=packageButton.dataset.activationPackage||'';
   clearActivationQuote();
+  const chosen=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
+  if(!chosen)return;
+  document.getElementById('genzActivationPaymentSummary').textContent=String(chosen.package_code).toUpperCase()+' membership · '+formatActivationPrice(chosen.fee_amount,chosen.fee_currency)+'. No charge has been made.';
+  document.querySelector('.genz-fast-package-section').hidden=true;
+  document.getElementById('genzActivationPaymentPage').hidden=false;
   document.getElementById('genzActivationPaymentUnavailable').hidden=true;
-  renderActivationPackages();
+  document.getElementById('genzActivationPaymentMethods').hidden=true;
+  document.getElementById('genzActivationInstructions').hidden=true;
+  activationStatusEl.textContent='Package selected. Review the payment page; Mobile Money checkout is not connected yet.';
+  updateActivationProgress(2);
   return;
  }
  const methodButton=event.target.closest('[data-activation-method]');
@@ -9330,6 +9357,19 @@ function renderActivationGate(record,error,country){
  }finally{methodButton.disabled=false;}
 });
 document.getElementById('genzActivationChooseAnother')?.addEventListener('click',()=>clearActivationQuote());
+function updateActivationProgress(activeStep){
+ document.querySelectorAll('#genzActivationProgress [data-progress-step]').forEach(el=>{
+  const n=Number(el.dataset.progressStep);
+  el.classList.remove('genZ-progress-complete','genZ-progress-active');
+  if(n<activeStep)el.classList.add('genZ-progress-complete');
+  else if(n===activeStep)el.classList.add('genZ-progress-active');
+ });
+}
+document.getElementById('genzActivationBackToPackages')?.addEventListener('click',()=>{
+ document.getElementById('genzActivationPaymentPage').hidden=true;
+ document.querySelector('.genz-fast-package-section').hidden=false;
+ updateActivationProgress(2);
+});
 activationForm?.addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentMember||currentMember.app_metadata?.role==='admin')return;
