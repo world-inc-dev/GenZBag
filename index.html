@@ -9138,7 +9138,7 @@ function renderActivationChannels(){
  methodsSection.hidden=!packageItem||!channels.length;
  unavailable.hidden=!!channels.length||!packageItem;
  if(!packageItem){unavailable.textContent='Choose a plan above to see payment options.';return;}
- if(!channels.length){unavailable.textContent='Your plan price is ready. Payment options for your country are still being set up. Please do not send money or use an old payment number. Check back later.';return;}
+ if(!channels.length){unavailable.textContent='Payments are not available yet. We can show your package price, but you cannot pay or activate your membership right now because payment for your country has not been enabled. Please check back later. Never send money to a personal number or an unofficial account.';return;}
  channels.forEach(channel=>{
   const button=document.createElement('button');
   button.type='button';button.className='genz-activation-method genz-fast-method';
