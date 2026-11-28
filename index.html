@@ -10857,7 +10857,8 @@ function renderDashboardActivationStatus(record,error,country){
  const fallbackFee=(!country||normalizedCountry==='uganda'||normalizedCountry==='ug')?ACTIVATION_FEE_UGANDA:null;
  if(error){element.textContent=fallbackFee!==null?formatActivationPrice(fallbackFee,'UGX'):'Status unavailable';return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
- const amount=record?.amount!=null?record.amount:fallbackFee;
+ const storedAmount=record?.amount!=null?Number(record.amount):null;
+ const amount=Number.isFinite(storedAmount)&&storedAmount>0?storedAmount:fallbackFee;
  const currency=record?.currency||'UGX';
  if(amount!==null&&amount!==undefined){
   const packageName=record?.package_code?String(record.package_code).toUpperCase()+' · ':'';
