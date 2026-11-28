@@ -7147,7 +7147,7 @@ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
 }
 </style>
 <style id="genzbag-welcome-financials-two-column-v1">
-/* Keep rewards earned and activation status balanced side by side. */
+/* Keep net profits and activation amount balanced side by side. */
 html body #dashboardPage .welcome-financials{
  display:grid!important;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
@@ -9936,7 +9936,7 @@ html body #dashboardPage section.balance-grid>.balance-card:nth-child(5) .balanc
     </div>
 
     <div class="welcome-financials">
-      <div class="profit-box"><small>REWARDS EARNED</small><strong>—</strong></div>
+      <div class="profit-box"><small>NET PROFITS</small><strong id="dashboardNetProfitsValue">—</strong></div>
       <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">Checking…</strong></div>
     </div>
 
@@ -10850,23 +10850,26 @@ let activationScrollY=0,activationBodyLocked=false;
 function unlockActivationBody(){if(!activationBodyLocked)return;document.body.classList.remove('activation-body-locked');document.body.style.top='';activationBodyLocked=false;window.scrollTo(0,activationScrollY);}
 function lockActivationBody(){if(activationBodyLocked)return;activationScrollY=window.scrollY||window.pageYOffset||0;document.body.classList.add('activation-body-locked');document.body.style.top='-'+activationScrollY+'px';activationBodyLocked=true;}
 function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
-function renderDashboardActivationStatus(record,error){
+function renderDashboardActivationStatus(record,error,country){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
- if(error){element.textContent='Status unavailable';return;}
+ const normalizedCountry=normalizeCountryName(country);
+ const fallbackFee=(!country||normalizedCountry==='uganda'||normalizedCountry==='ug')?ACTIVATION_FEE_UGANDA:null;
+ if(error){element.textContent=fallbackFee!==null?formatActivationPrice(fallbackFee,'UGX'):'Status unavailable';return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
- if(status==='verified'){
+ const amount=record?.amount!=null?record.amount:fallbackFee;
+ const currency=record?.currency||'UGX';
+ if(amount!==null&&amount!==undefined){
   const packageName=record?.package_code?String(record.package_code).toUpperCase()+' · ':'';
-  element.textContent=record?.amount!=null&&record?.currency
-   ?packageName+formatActivationPrice(record.amount,record.currency)
-   :'Active';
+  element.textContent=packageName+formatActivationPrice(amount,currency);
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
+ else if(status==='verified')element.textContent='Active';
  else element.textContent='Not activated';
 }
 function renderActivationGate(record,error,country){
- renderDashboardActivationStatus(record,error);
+ renderDashboardActivationStatus(record,error,country);
  updateActivationCountry(country);
  if(error){lockActivationGate('We could not verify your activation status. Your dashboard remains locked for your security. Check again when your connection is stable.');activationForm.hidden=true;return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
@@ -10908,7 +10911,7 @@ function renderActivationGate(record,error,country){
  if(version!==activationCheckVersion||currentMember?.id!==member.id)return;
  const country=String(profileResult.data?.country||member.user_metadata?.country||'').trim();
  renderActivationGate(activationResult.data,activationResult.error||profileResult.error||null,country);
- renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null);
+ renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null,profileResult.data?.country);
  void loadMemberReferralCommissions(member);
 }activationGate?.addEventListener('click',async event=>{
  const packageButton=event.target.closest('[data-activation-package]');
@@ -11382,8 +11385,8 @@ async function loadMemberReferralCommissions(member=currentMember){
  });
  table.appendChild(body);host.appendChild(table);
 }
-function renderAccountActivationStatus(record,error){
- renderDashboardActivationStatus(record,error);
+function renderAccountActivationStatus(record,error,country){
+ renderDashboardActivationStatus(record,error,country);
  const badge=document.getElementById('accountActivationBadge');
  const profileBadge=document.getElementById('profileAccountStatus');
  const note=document.getElementById('activationAccessNote');
@@ -11551,7 +11554,7 @@ async function loadMemberNetwork() {
    .eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
   supabaseClient.rpc('get_daily_referral_target_progress'),
  ]);
- renderAccountActivationStatus(activationResult.data, activationResult.error);
+ renderAccountActivationStatus(activationResult.data, activationResult.error, profileResult.data?.country);
 
  const profile = profileResult.error ? {} : (profileResult.data || {});
  const total = totalResult.error ? 0 : (totalResult.count || 0);
@@ -12771,7 +12774,7 @@ function restoreCachedWalletSnapshot(memberId){
   const cached=localStorage.getItem('genzbag:wallet-dashboard:'+memberId);if(!cached)return false;
   const snapshot=JSON.parse(cached),cards=document.querySelectorAll('.balance-grid .balance-card strong'),put=(el,value)=>{if(el&&value!==undefined&&value!==null)el.textContent=value;};
   put(cards[0],snapshot.available);put(cards[1],snapshot.withdrawn);put(cards[2],snapshot.pending);put(cards[3],snapshot.team);put(cards[4],snapshot.welcome);
-  put(document.querySelector('.profit-box strong'),snapshot.profit);
+  put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit);
   const taskEls=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(taskEls[index],value));
   if(snapshot.availableRaw!==undefined){currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=currentAvailableBalance;}
   return true;
@@ -12785,7 +12788,7 @@ async function loadMemberWallet(member=currentMember){
   if(!snapshot||typeof snapshot!=='object')return;
   const cards=document.querySelectorAll('.balance-grid .balance-card strong'),put=(el,value)=>{if(el)el.textContent=value;};
   put(cards[0],snapshot.available||'UGX 0');put(cards[1],snapshot.withdrawn||'UGX 0');put(cards[2],snapshot.pending||'UGX 0');put(cards[3],snapshot.team||'UGX 0');put(cards[4],snapshot.welcome||'UGX 0');
-  put(document.querySelector('.profit-box strong'),snapshot.profit||'UGX 0');
+  put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit||'UGX 0');
   const tasks=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(tasks[index],value));
   currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=currentAvailableBalance;
  };
@@ -12797,7 +12800,7 @@ async function loadMemberWallet(member=currentMember){
   supabaseClient.from('profiles').select('phone,country').eq('id',member.id).maybeSingle(),
   supabaseClient.from('activation_payment_submissions').select('amount,currency,package_code,status').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
  ]);
- renderDashboardActivationStatus(activationPayment.data,activationPayment.error);
+ renderDashboardActivationStatus(activationPayment.data,activationPayment.error,withdrawProfile.data?.country);
  const savedPhone=withdrawProfile.data?.phone||member.user_metadata?.phone||member.phone||'';
  if(payoutEl)payoutEl.textContent=savedPhone||'No phone number saved';
  const phoneInput=document.getElementById('withdrawMobileNumber');if(phoneInput&&!phoneInput.value&&savedPhone)phoneInput.value=savedPhone;
@@ -12830,7 +12833,7 @@ async function loadMemberWallet(member=currentMember){
  if(strong[0])strong[0].textContent=money(balance);
  if(strong[3])strong[3].textContent=money(teamEarnings);
  if(strong[4])strong[4].textContent=money(welcomeBonus);const profileBalance=document.getElementById('profileAccountBalance');if(profileBalance)profileBalance.textContent=money(balance);
- const profit=document.querySelector('.profit-box strong');if(profit)profit.textContent=money(earned);
+ const profit=document.getElementById('dashboardNetProfitsValue');if(profit)profit.textContent=money(earned);
  // Keep account activation status separate from wallet totals.
  let withdrawals=[],withdrawalError=null,withdrawalOffset=0;while(true){const page=await supabaseClient.from('withdrawal_requests').select('amount,currency,status,created_at').eq('user_id',member.id).order('created_at',{ascending:false}).range(withdrawalOffset,withdrawalOffset+999);if(page.error){withdrawalError=page.error;break;}const batch=page.data||[];withdrawals.push(...batch);if(batch.length<1000)break;withdrawalOffset+=1000;}
  if(!withdrawalError){const pending=withdrawals.filter(x=>x.currency==='UGX'&&['pending','under_review','approved'].includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const paid=withdrawals.filter(x=>x.currency==='UGX'&&x.status==='paid').reduce((n,x)=>n+Number(x.amount||0),0);if(strong[1])strong[1].textContent=money(paid);if(strong[2])strong[2].textContent=money(pending);}else{console.warn('Dashboard withdrawals refresh failed; retaining the last confirmed withdrawal figures:',withdrawalError);}
