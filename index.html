@@ -7814,6 +7814,26 @@ html body #genzActivationGate [hidden]{display:none!important}
 @media(max-width:760px){html body #genzActivationGate .genz-activation-card{padding:0 18px 28px!important}html body #genzActivationGate .genz-fast-topbar{margin:0 -18px!important;padding:0 18px!important;min-height:68px!important;gap:10px!important}html body #genzActivationGate .genz-fast-brand strong{font-size:15px!important}html body #genzActivationGate .genz-activation-live-pill{display:none!important}html body #genzActivationGate .genz-fast-hero{grid-template-columns:1fr!important;gap:22px!important;margin:20px 0!important;padding:28px 23px!important}html body #genzActivationGate .genz-fast-side-note{grid-template-columns:40px 1fr!important;align-items:center!important;column-gap:12px!important;padding:14px!important}html body #genzActivationGate .genz-fast-side-icon{grid-row:span 2!important}html body #genzActivationGate .genz-fast-side-note>small{align-self:end!important}html body #genzActivationGate .genz-fast-side-note>strong{grid-column:2!important;font-size:16px!important}html body #genzActivationGate .genz-fast-country{grid-column:1/-1!important}html body #genzActivationGate .genz-fast-progress{grid-template-columns:1fr!important}html body #genzActivationGate .genz-activation-package-list{grid-template-columns:1fr!important}html body #genzActivationGate .genz-fast-pay-section,html body #genzActivationGate .genz-fast-instructions,html body #genzActivationGate .genz-fast-confirm,html body #genzActivationGate .genz-fast-progress-section{padding:18px!important}}
 @media(max-width:430px){html body #genzActivationGate .genz-activation-card{padding:0 12px 22px!important}html body #genzActivationGate .genz-fast-topbar{margin:0 -12px!important;padding:0 12px!important}html body #genzActivationGate .genz-fast-user{max-width:88px!important}html body #genzActivationGate .genz-fast-logout{padding:8px!important}html body #genzActivationGate .genz-fast-hero{padding:24px 18px!important;border-radius:4px 20px 4px 20px!important}html body #genzActivationGate .genz-fast-hero h1{font-size:35px!important;letter-spacing:-1.7px!important}html body #genzActivationGate .genz-fast-methods{grid-template-columns:1fr!important}html body #genzActivationGate .genz-activation-actions{display:grid!important;grid-template-columns:1fr 1fr!important}html body #genzActivationGate .genz-activation-secondary{width:100%!important;padding:10px 7px!important;font-size:9px!important}}
 @media(prefers-reduced-motion:no-preference){html body #genzActivationGate .genz-fast-hero{animation:accessRise .45s ease both}html body #genzActivationGate .genz-fast-pay-section{animation:accessRise .45s ease both}@keyframes accessRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Motion, clear feedback and loading states */
+html body #genzActivationGate .genz-activation-package,html body #genzActivationGate .genz-activation-method,html body #genzActivationGate .genz-activation-submit,html body #genzActivationGate .genz-activation-secondary,html body #genzActivationGate .genz-activation-retry{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease,opacity .22s ease!important}
+html body #genzActivationGate .genz-activation-package:hover,html body #genzActivationGate .genz-activation-method:hover{transform:translateY(-3px)!important;box-shadow:0 12px 24px rgba(28,49,31,.09)!important}
+html body #genzActivationGate :is(button,input):focus-visible{outline:3px solid rgba(112,151,65,.35)!important;outline-offset:3px!important}
+html body #genzActivationGate .genz-activation-package small{color:#74816f!important;font-size:10px!important;font-weight:750!important}
+html body #genzActivationGate .genz-activation-package em{color:#8b9587!important;font-size:8px!important;font-style:normal!important;font-weight:750!important;letter-spacing:.3px!important}
+html body #genzActivationGate .genz-activation-selected-price{padding:12px 14px!important;border-left:3px solid #83a94e!important;border-radius:0 9px 9px 0!important;background:#f2f7eb!important;color:#455b3c!important;font-size:11px!important;font-weight:750!important;line-height:1.6!important}
+html body #genzActivationGate .genz-activation-loading{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;min-height:118px!important}
+html body #genzActivationGate .genz-activation-loading>span{height:106px!important;border-radius:13px!important;background:linear-gradient(100deg,#edf1e9 20%,#f8faf5 38%,#edf1e9 58%)!important;background-size:220% 100%!important;animation:activationShimmer 1.25s ease-in-out infinite!important}
+html body #genzActivationGate .genz-activation-loading>small{grid-column:1/-1!important;color:#758271!important;font-size:10px!important;text-align:center!important}
+html body #genzActivationGate .genz-activation-load-error{display:grid!important;gap:9px!important;padding:20px!important;border:1px solid #ead9b6!important;border-radius:14px!important;background:#fffaf0!important;color:#654e25!important}
+html body #genzActivationGate .genz-activation-load-error strong{color:#62491e!important;font-size:13px!important;font-weight:900!important}
+html body #genzActivationGate .genz-activation-load-error p{margin:0!important;color:#796943!important;font-size:11px!important;line-height:1.65!important}
+html body #genzActivationGate .genz-activation-retry{width:max-content!important;padding:10px 15px!important;border:0!important;border-radius:9px!important;background:#243c2b!important;color:#eaffd1!important;font-size:10px!important;font-weight:900!important;cursor:pointer!important}
+html body #genzActivationGate .genz-activation-retry:hover{transform:translateY(-2px)!important;background:#385b36!important}
+html body #genzActivationGate #genzActivationPaymentUnavailable{margin-top:12px!important;padding:14px 16px!important;border:1px solid #e5dfc9!important;border-radius:12px!important;background:#fbf8ed!important;color:#665a38!important;font-size:11px!important;line-height:1.7!important}
+@keyframes activationShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(max-width:760px){html body #genzActivationGate .genz-activation-loading{grid-template-columns:1fr!important}html body #genzActivationGate .genz-activation-loading>span{height:68px!important}}
+@media(prefers-reduced-motion:reduce){html body #genzActivationGate *,html body #genzActivationGate *:before,html body #genzActivationGate *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 
@@ -8963,9 +8983,9 @@ html body #genzActivationGate [hidden]{display:none!important}
    </section>
    <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
    <section class="genz-fast-pay-section genz-fast-package-section">
-    <div class="genz-fast-section-heading"><span>01 / CHOOSE</span><h2>Pick your access plan</h2><p>Plan options and local prices are provided by the platform.</p></div>
+    <div class="genz-fast-section-heading"><span>01 / CHOOSE</span><h2>Pick your access plan</h2><p>Choose Basic, Standard or Premium. We’ll show the current price for your country before you continue. Selecting a plan does not charge you.</p></div>
     <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite">Loading available plans…</div>
-    <p class="genz-activation-small" id="genzActivationSelectedPrice" aria-live="polite">Select a plan to see the next step.</p>
+    <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Select a plan to see its price. No payment is taken at this step.</p>
    </section>
    <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
    <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods" hidden>
@@ -9062,9 +9082,17 @@ let activationCountry='',activationOptions=null,activationOptionsUserId='',selec
 function updateActivationCountry(country){activationCountry=String(country||'').trim();const label=document.getElementById('genzActivationCountry');if(label)label.textContent=activationCountry||'Country not confirmed';}
 function formatActivationPrice(amount,currency){return String(currency||'')+' '+Number(amount||0).toLocaleString('en-US',{maximumFractionDigits:2});}
 async function callActivationCheckout(payload){
- if(!supabaseClient)throw Error('Activation service is unavailable. Please refresh and try again.');
+ if(!supabaseClient)throw Error('The membership service is not ready. Refresh the page and try again.');
  const {data,error}=await supabaseClient.functions.invoke('activation-checkout',{body:payload});
- if(error)throw Error(data?.error||error.message||'Activation request failed.');
+ if(error){
+  let message=data?.error||error.message||'The membership service could not complete your request.';
+  if(error.context&&typeof error.context.json==='function'){
+   try{const details=await error.context.clone().json();message=details?.error||message;}catch(_){}
+  }
+  if(/failed to send a request|failed to fetch|networkerror|load failed/i.test(message))message='We could not connect to the membership service. Check your internet connection and try again.';
+  else if(/invalid jwt|jwt expired|unauthorized/i.test(message))message='Your sign-in session has expired. Sign out, sign in again, then retry.';
+  throw Error(message);
+ }
  if(data?.error)throw Error(data.error);
  return data;
 }
@@ -9079,18 +9107,24 @@ function renderActivationPackages(){
  if(!host)return;
  host.replaceChildren();
  const packages=activationOptions?.packages||[];
- if(!packages.length){host.textContent='Secure package prices are not available. Please contact support.';return;}
+ if(!packages.length){
+  const message=document.createElement('p');message.className='genz-activation-empty';message.textContent='There are no membership plans available for your country right now.';host.appendChild(message);return;
+ }
+ const descriptions={basic:'Basic membership',standard:'Standard membership',premium:'Premium membership'};
  packages.forEach(item=>{
   const button=document.createElement('button');
   button.type='button';button.className='genz-activation-package'+(item.package_code===selectedActivationPackage?' selected':'');
   button.dataset.activationPackage=item.package_code;
+  button.setAttribute('aria-pressed',String(item.package_code===selectedActivationPackage));
   const name=document.createElement('strong');name.textContent=String(item.package_code).toUpperCase();
   const amount=document.createElement('span');amount.textContent=formatActivationPrice(item.fee_amount,item.fee_currency);
-  button.append(name,amount);host.appendChild(button);
+  const detail=document.createElement('small');detail.textContent=descriptions[item.package_code]||'Membership plan';
+  const priceNote=document.createElement('em');priceNote.textContent='One-time activation price';
+  button.append(name,amount,detail,priceNote);host.appendChild(button);
  });
  const selected=packages.find(item=>item.package_code===selectedActivationPackage);
  const title=document.getElementById('genzActivationSelectedPrice');
- if(title)title.textContent=selected?'Selected package: '+formatActivationPrice(selected.fee_amount,selected.fee_currency):'Choose a package to continue.';
+ if(title)title.textContent=selected?'Your selected plan: '+String(selected.package_code).toUpperCase()+' · '+formatActivationPrice(selected.fee_amount,selected.fee_currency)+'. Selecting a plan does not charge you.':'Select a plan to see its price.';
  renderActivationChannels();
 }
 function renderActivationChannels(){
@@ -9103,8 +9137,8 @@ function renderActivationChannels(){
  const channels=(activationOptions?.channels||[]).filter(item=>packageItem&&item.currency===packageItem.fee_currency);
  methodsSection.hidden=!packageItem||!channels.length;
  unavailable.hidden=!!channels.length||!packageItem;
- if(!packageItem){unavailable.textContent='Select a package to view payment methods.';return;}
- if(!channels.length){unavailable.textContent='No payment channel is configured for this package and country. Do not send money. Contact GenZBag support.';return;}
+ if(!packageItem){unavailable.textContent='Choose a plan above to see payment options.';return;}
+ if(!channels.length){unavailable.textContent='Your plan price is ready. Payment options for your country are still being set up. Please do not send money or use an old payment number. Check back later.';return;}
  channels.forEach(channel=>{
   const button=document.createElement('button');
   button.type='button';button.className='genz-activation-method genz-fast-method';
@@ -9149,10 +9183,18 @@ async function loadActivationOptions(force=false){
  if(!member?.id)return;
  if(!force&&activationOptions&&activationOptionsUserId===member.id){renderActivationPackages();return;}
  const host=document.getElementById('genzActivationPackages');
- if(host)host.textContent='Loading secure package prices…';
+ const unavailable=document.getElementById('genzActivationPaymentUnavailable');
+ if(host){
+  host.replaceChildren();
+  const loading=document.createElement('div');loading.className='genz-activation-loading';loading.setAttribute('role','status');
+  loading.innerHTML='<span></span><span></span><span></span><small>Loading plans and checking local prices…</small>';
+  host.appendChild(loading);
+ }
+ if(unavailable)unavailable.hidden=true;
  try{
   const result=await callActivationCheckout({action:'get_options'});
   if(currentMember?.id!==member.id)return;
+  if(!Array.isArray(result.packages)||!result.packages.length)throw Error('Plans are temporarily unavailable for your country. Please try again shortly.');
   activationOptions=result;activationOptionsUserId=member.id;
   updateActivationCountry(result.country);
   const requested=selectedActivationPackage;
@@ -9160,9 +9202,18 @@ async function loadActivationOptions(force=false){
    ?requested:(result.packages||[])[0]?.package_code||'';
   renderActivationPackages();
  }catch(error){
-  if(host)host.textContent=error.message||'Secure package prices could not be loaded.';
-  const unavailable=document.getElementById('genzActivationPaymentUnavailable');
-  if(unavailable){unavailable.textContent=error.message||'Secure package prices could not be loaded.';unavailable.hidden=false;}
+  if(currentMember?.id!==member.id)return;
+  activationOptions=null;activationOptionsUserId='';
+  if(host){
+   host.replaceChildren();
+   const panel=document.createElement('div');panel.className='genz-activation-load-error';
+   const heading=document.createElement('strong');heading.textContent='We couldn’t load the plans';
+   const detail=document.createElement('p');detail.textContent=error.message||'The membership service is temporarily unavailable. Please try again.';
+   const retry=document.createElement('button');retry.type='button';retry.className='genz-activation-retry';retry.dataset.activationRetry='true';retry.textContent='Try again';
+   panel.append(heading,detail,retry);host.appendChild(panel);
+  }
+  if(unavailable)unavailable.hidden=true;
+  console.warn('Membership plan loading:',error);
  }
 }
 let activationUsernameCache='',activationUsernameUserId='';
@@ -9234,7 +9285,7 @@ function renderActivationGate(record,error,country){
   activationStatusEl.className='genz-activation-status rejected';
   activationQuote=null;
  }else{
-  lockActivationGate('Choose a membership package to view the current secure price and available payment methods.');
+  lockActivationGate('Your account is nearly ready. Choose a membership plan below to view its price.');
   activationStatusEl.className='genz-activation-status';
  }
  if(!country){document.getElementById('genzActivationPaymentUnavailable').textContent='We could not confirm your ISO country code. Payment options are disabled until support updates your profile.';document.getElementById('genzActivationPaymentUnavailable').hidden=false;return;}
@@ -9253,6 +9304,8 @@ function renderActivationGate(record,error,country){
  renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null,profileResult.data?.country);
  void loadMemberReferralCommissions(member);
 }activationGate?.addEventListener('click',async event=>{
+ const retryButton=event.target.closest('[data-activation-retry]');
+ if(retryButton){retryButton.disabled=true;retryButton.textContent='Checking…';await loadActivationOptions(true);return;}
  const packageButton=event.target.closest('[data-activation-package]');
  if(packageButton){
   selectedActivationPackage=packageButton.dataset.activationPackage||'';
