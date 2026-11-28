@@ -8,6 +8,8 @@ import {
   verifyPesaJetSignature,
 } from "./verification.ts";
 
+type SupabaseAdminClient = ReturnType<typeof createClient<any>>;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -44,7 +46,7 @@ async function readBoundedBody(req: Request, maxBytes: number): Promise<string> 
   return new TextDecoder().decode(bytes);
 }
 
-async function dispatchActivationEmails(admin: ReturnType<typeof createClient>, activationId: string) {
+async function dispatchActivationEmails(admin: SupabaseAdminClient, activationId: string) {
   const { data: queued, error } = await admin.from("email_outbox")
     .select("id,recipient_email,subject,html_body,text_body,attempts,idempotency_key")
     .eq("activation_submission_id", activationId)
@@ -161,7 +163,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const eventHash = await sha256Hex(canonicalizePesaJetBody(rawBody));
-  const admin = createClient(supabaseUrl, serviceRoleKey, {
+  const admin = createClient<any>(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data, error } = await admin.rpc("process_pesajet_activation_webhook", {

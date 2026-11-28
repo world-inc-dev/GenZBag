@@ -1,6 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+type SupabaseAdminClient = ReturnType<typeof createClient<any>>;
+
 const cors = {
   "Access-Control-Allow-Origin": "https://world-inc-dev.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -47,7 +49,7 @@ async function exchangeRateToUgx(): Promise<{ rate: number; asOf: string }> {
   }
 }
 
-async function dispatchOutboxEmails(admin: ReturnType<typeof createClient>, activationId: string) {
+async function dispatchOutboxEmails(admin: SupabaseAdminClient, activationId: string) {
   const { data: queued, error } = await admin.from("email_outbox")
     .select("id,recipient_email,subject,html_body,text_body,attempts,idempotency_key")
     .eq("activation_submission_id", activationId)
@@ -134,7 +136,7 @@ Deno.serve(async (req: Request) => {
     const caller = callerData?.user;
     if (callerError || !caller) return json({ error: "Your session is invalid. Sign in again." }, 401);
 
-    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const admin = createClient<any>(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const rateBytes = new TextEncoder().encode("activation-checkout:" + caller.id + ":" + serviceKey);
     const rateDigest = await crypto.subtle.digest("SHA-256", rateBytes);
     const rateHash = Array.from(new Uint8Array(rateDigest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
