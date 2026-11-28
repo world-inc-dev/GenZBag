@@ -1,0 +1,329 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "https://world-inc-dev.github.io",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+type ActivationPackage = {
+  country_group: string;
+  package_code: string;
+  fee_amount: number;
+  fee_currency: string;
+  commission_l1_ugx: number;
+  commission_l2_ugx: number;
+  commission_l3_ugx: number;
+};
+
+async function exchangeRateToUgx(): Promise<{ rate: number; asOf: string }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch("https://open.er-api.com/v6/latest/USD", {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("The current USD exchange rate is unavailable.");
+    const result = await response.json();
+    const rate = Number(result?.rates?.UGX);
+    const updatedUnix = Number(result?.time_last_update_unix);
+    const asOf = new Date(updatedUnix * 1000);
+    if (result?.result !== "success" || result?.base_code !== "USD" ||
+        !Number.isFinite(rate) || rate <= 0 ||
+        !Number.isFinite(updatedUnix) || asOf.getTime() < Date.now() - 48 * 60 * 60 * 1000 ||
+        asOf.getTime() > Date.now() + 5 * 60 * 1000) {
+      throw new Error("The current USD exchange rate is stale or invalid.");
+    }
+    return { rate, asOf: asOf.toISOString() };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function dispatchOutboxEmails(admin: ReturnType<typeof createClient>, activationId: string) {
+  const { data: queued, error } = await admin.from("email_outbox")
+    .select("id,recipient_email,subject,html_body,text_body,attempts,idempotency_key")
+    .eq("activation_submission_id", activationId)
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Could not load activation email outbox:", error.message);
+    return { sent: 0, queued: 0, setupRequired: false, error: "Email queue could not be loaded." };
+  }
+  if (!queued?.length) return { sent: 0, queued: 0, setupRequired: false };
+
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const sender = Deno.env.get("GENZBAG_FROM_EMAIL");
+  if (!apiKey || !sender) return { sent: 0, queued: queued.length, setupRequired: true };
+
+  let sent = 0;
+  for (const item of queued) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          "Idempotency-Key": String(item.idempotency_key || item.id),
+        },
+        body: JSON.stringify({
+          from: sender,
+          to: [item.recipient_email],
+          subject: item.subject,
+          html: item.html_body,
+          text: item.text_body,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result?.message || "Email provider returned " + response.status);
+
+      const { error: updateError } = await admin.from("email_outbox").update({
+        status: "sent",
+        attempts: Number(item.attempts || 0) + 1,
+        sent_at: new Date().toISOString(),
+        last_error: null,
+      }).eq("id", item.id).eq("status", "pending");
+      if (updateError) throw updateError;
+      sent++;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Email delivery failed.";
+      const { error: updateError } = await admin.from("email_outbox").update({
+        attempts: Number(item.attempts || 0) + 1,
+        last_error: message.slice(0, 1000),
+      }).eq("id", item.id).eq("status", "pending");
+      if (updateError) console.error("Could not record activation email failure:", updateError.message);
+      console.error("Activation email delivery failed:", message);
+    }
+  }
+  return { sent, queued: queued.length - sent, setupRequired: false };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+  try {
+    const declaredLength = Number(req.headers.get("content-length") || 0);
+    if (declaredLength > 8192) return json({ error: "Request is too large." }, 413);
+
+    const authHeader = req.headers.get("Authorization") || "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "Sign in to continue." }, 401);
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !anonKey || !serviceKey) {
+      console.error("Activation checkout is missing Supabase server configuration.");
+      return json({ error: "Activation service is temporarily unavailable." }, 503);
+    }
+
+    const callerClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: "Bearer " + token } },
+    });
+    const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
+    const caller = callerData?.user;
+    if (callerError || !caller) return json({ error: "Your session is invalid. Sign in again." }, 401);
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const rateBytes = new TextEncoder().encode("activation-checkout:" + caller.id + ":" + serviceKey);
+    const rateDigest = await crypto.subtle.digest("SHA-256", rateBytes);
+    const rateHash = Array.from(new Uint8Array(rateDigest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { data: allowed, error: rateError } = await admin.rpc("consume_edge_rate_limit", {
+      p_key_hash: rateHash,
+      p_limit: 30,
+      p_window_seconds: 900,
+    });
+    if (rateError) {
+      console.error("Activation checkout rate limit failed:", rateError.message);
+      return json({ error: "Activation service is temporarily unavailable." }, 503);
+    }
+    if (allowed !== true) return json({ error: "Too many activation requests. Wait 15 minutes and try again." }, 429);
+
+    const body = await req.json();
+    const action = String(body?.action || "");
+    if (!["get_options", "quote", "submit"].includes(action)) {
+      return json({ error: "Unsupported activation action." }, 400);
+    }
+
+    if (action === "submit") {
+      const quoteId = String(body?.quote_id || "");
+      const reference = String(body?.payment_reference || "").trim();
+      const payerPhone = String(body?.payer_phone || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(quoteId) || reference.length < 5 || reference.length > 120 || payerPhone.length > 32) {
+        return json({ error: "Enter a valid quote, payment reference, and payer phone number." }, 400);
+      }
+      const { data, error } = await callerClient.rpc("submit_activation_quote", {
+        p_quote_id: quoteId,
+        p_payment_reference: reference,
+        p_payer_phone: payerPhone || null,
+      });
+      if (error || !data?.success) {
+        return json({ error: error?.message || "Activation submission could not be saved." }, 400);
+      }
+      const emailDelivery = await dispatchOutboxEmails(admin, String(data.activation_id));
+      return json({
+        ok: true,
+        activation_id: data.activation_id,
+        status: data.status,
+        email_delivery: emailDelivery,
+      });
+    }
+
+    const { data: profile, error: profileError } = await admin.from("profiles")
+      .select("country_code,country")
+      .eq("id", caller.id)
+      .maybeSingle();
+    if (profileError || !profile) {
+      console.error("Activation country lookup failed:", profileError?.message || "profile not found");
+      return json({ error: "Your country profile could not be verified. Contact support." }, 400);
+    }
+    const countryCode = String(profile.country_code || "").trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(countryCode)) {
+      return json({ error: "Your profile is missing a valid ISO country code. Contact support to update it." }, 400);
+    }
+
+    let countryGroup = "international";
+    if (countryCode === "UG") countryGroup = "uganda";
+    else {
+      const { data: groupData, error: groupError } = await admin.from("activation_country_group_map")
+        .select("country_group")
+        .eq("country_code", countryCode)
+        .maybeSingle();
+      if (groupError) {
+        console.error("Activation country group lookup failed:", groupError.message);
+        return json({ error: "Activation prices could not be loaded." }, 503);
+      }
+      if (groupData?.country_group) countryGroup = groupData.country_group;
+    }
+
+    const { data: packages, error: packageError } = await admin.from("activation_package_prices")
+      .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx")
+      .eq("country_group", countryGroup)
+      .order("fee_amount", { ascending: true });
+    if (packageError || !packages?.length) {
+      console.error("Activation package lookup failed:", packageError?.message || "no packages configured");
+      return json({ error: "Activation packages are temporarily unavailable." }, 503);
+    }
+
+    if (action === "get_options") {
+      const currencies = Array.from(new Set(packages.map((item: ActivationPackage) => item.fee_currency)));
+      const { data: channels, error: channelError } = await admin.from("activation_payment_channels")
+        .select("id,country_group,currency,payment_method,display_name,instructions")
+        .eq("country_group", countryGroup)
+        .eq("enabled", true)
+        .in("currency", currencies)
+        .order("display_name", { ascending: true });
+      if (channelError) {
+        console.error("Activation payment channel lookup failed:", channelError.message);
+        return json({ error: "Payment options could not be loaded." }, 503);
+      }
+      return json({
+        ok: true,
+        country: profile.country || countryCode,
+        country_code: countryCode,
+        country_group: countryGroup,
+        packages: packages.map((item: ActivationPackage) => ({
+          package_code: item.package_code,
+          fee_amount: Number(item.fee_amount),
+          fee_currency: item.fee_currency,
+        })),
+        channels: channels || [],
+      });
+    }
+
+    const packageCode = String(body?.package_code || "").toLowerCase();
+    const paymentMethod = String(body?.payment_method || "");
+    if (!["basic", "standard", "premium"].includes(packageCode) ||
+        !/^[a-z][a-z0-9_]{2,31}$/.test(paymentMethod)) {
+      return json({ error: "Select a valid package and payment method." }, 400);
+    }
+    const packageRow = (packages as ActivationPackage[]).find((item) => item.package_code === packageCode);
+    if (!packageRow) return json({ error: "That package is not configured for your country." }, 400);
+
+    const { data: channel, error: channelError } = await admin.from("activation_payment_channels")
+      .select("id,country_group,currency,payment_method,display_name,instructions")
+      .eq("country_group", countryGroup)
+      .eq("currency", packageRow.fee_currency)
+      .eq("payment_method", paymentMethod)
+      .eq("enabled", true)
+      .maybeSingle();
+    if (channelError || !channel) {
+      if (channelError) console.error("Activation channel validation failed:", channelError.message);
+      return json({ error: "This payment method is not currently configured for your package and country." }, 400);
+    }
+
+    let fxRate = 1;
+    let fxProvider: string | null = null;
+    let fxAsOf: string | null = null;
+    if (packageRow.fee_currency === "USD") {
+      const exchange = await exchangeRateToUgx();
+      fxRate = exchange.rate;
+      fxProvider = "open.er-api.com";
+      fxAsOf = exchange.asOf;
+    }
+    const accountingAmountUgx = packageRow.fee_currency === "USD"
+      ? Math.round(Number(packageRow.fee_amount) * fxRate * 100) / 100
+      : Number(packageRow.fee_amount);
+    const commissions = Number(packageRow.commission_l1_ugx) +
+      Number(packageRow.commission_l2_ugx) + Number(packageRow.commission_l3_ugx);
+    if (!Number.isFinite(accountingAmountUgx) || accountingAmountUgx <= 0 || commissions > accountingAmountUgx) {
+      return json({ error: "This package is not available at the current exchange rate. Contact support." }, 503);
+    }
+
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    const { data: quote, error: quoteError } = await admin.from("activation_payment_quotes").insert({
+      user_id: caller.id,
+      country_code: countryCode,
+      country_group: countryGroup,
+      package_code: packageRow.package_code,
+      payment_method: channel.payment_method,
+      expected_amount: packageRow.fee_amount,
+      currency: packageRow.fee_currency,
+      accounting_amount_ugx: accountingAmountUgx,
+      commission_l1_ugx: packageRow.commission_l1_ugx,
+      commission_l2_ugx: packageRow.commission_l2_ugx,
+      commission_l3_ugx: packageRow.commission_l3_ugx,
+      fx_rate: fxRate,
+      fx_provider: fxProvider,
+      fx_as_of: fxAsOf,
+      expires_at: expiresAt,
+    }).select("id").single();
+    if (quoteError || !quote) {
+      console.error("Activation quote could not be stored:", quoteError?.message || "missing quote");
+      return json({ error: "A secure activation quote could not be created." }, 503);
+    }
+
+    return json({
+      ok: true,
+      quote_id: quote.id,
+      package_code: packageRow.package_code,
+      expected_amount: Number(packageRow.fee_amount),
+      currency: packageRow.fee_currency,
+      accounting_amount_ugx: accountingAmountUgx,
+      fx_rate: fxRate,
+      fx_provider: fxProvider,
+      fx_as_of: fxAsOf,
+      expires_at: expiresAt,
+      payment_method: channel.payment_method,
+      payment_display_name: channel.display_name,
+      payment_instructions: channel.instructions,
+    });
+  } catch (error) {
+    console.error("Activation checkout failed:", error);
+    return json({
+      error: error instanceof Error && error.name === "AbortError"
+        ? "The currency-rate service timed out. Please try again."
+        : error instanceof Error ? error.message : "Activation service is temporarily unavailable.",
+    }, 500);
+  }
+});

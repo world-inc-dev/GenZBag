@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) =>
 async function dispatchReferralEmails(admin: any, activationId: string, adminTestRecipient: string) {
   const { data: queued, error } = await admin
     .from("email_outbox")
-    .select("id,user_id,recipient_email,subject,html_body,text_body,attempts")
+    .select("id,user_id,recipient_email,subject,html_body,text_body,attempts,idempotency_key")
     .eq("activation_submission_id", activationId)
     .eq("status", "pending")
     .order("created_at", { ascending: true });
@@ -35,7 +35,11 @@ async function dispatchReferralEmails(admin: any, activationId: string, adminTes
       if (!sender) throw new Error("Production email sender is not configured.");
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          "Idempotency-Key": String(item.idempotency_key || item.id),
+        },
         body: JSON.stringify({
           from: sender,
           to: [item.recipient_email],
@@ -52,15 +56,16 @@ async function dispatchReferralEmails(admin: any, activationId: string, adminTes
         attempts: Number(item.attempts || 0) + 1,
         sent_at: new Date().toISOString(),
         last_error: null,
-      }).eq("id", item.id);
+      }).eq("id", item.id).eq("status", "pending");
       if (updateError) throw updateError;
       sent++;
     } catch (err) {
       const message = err instanceof Error ? err.message : "Email delivery failed.";
-      await admin.from("email_outbox").update({
+      const { error: updateError } = await admin.from("email_outbox").update({
         attempts: Number(item.attempts || 0) + 1,
         last_error: message.slice(0, 1000),
-      }).eq("id", item.id);
+      }).eq("id", item.id).eq("status", "pending");
+      if (updateError) console.error("Could not record email delivery failure:", updateError.message);
       console.error("Referral email delivery failed:", message);
     }
   }
@@ -139,6 +144,91 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.rpc("admin_financial_summary");
       if (error) return json({ error: "Financial summary could not be loaded: " + error.message }, 400);
       return json({ ok: true, summary: data });
+    }
+
+    if (action === "get_activation_config") {
+      const [packages, channels] = await Promise.all([
+        admin.from("activation_package_prices")
+          .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx,updated_at")
+          .order("country_group").order("package_code"),
+        admin.from("activation_payment_channels")
+          .select("id,country_group,currency,payment_method,display_name,instructions,enabled,updated_at")
+          .order("country_group").order("display_name"),
+      ]);
+      if (packages.error || channels.error) {
+        return json({ error: "Activation settings could not be loaded: " + (packages.error?.message || channels.error?.message) }, 400);
+      }
+      return json({ ok: true, packages: packages.data || [], channels: channels.data || [] });
+    }
+
+    if (action === "update_activation_package") {
+      const countryGroup = String(body.country_group || "");
+      const packageCode = String(body.package_code || "");
+      const feeCurrency = countryGroup === "international" ? "USD" : "UGX";
+      const feeAmount = Number(body.fee_amount);
+      const commissions = [Number(body.commission_l1_ugx), Number(body.commission_l2_ugx), Number(body.commission_l3_ugx)];
+      if (!["uganda", "east_africa", "other_africa", "international"].includes(countryGroup) ||
+          !["basic", "standard", "premium"].includes(packageCode) ||
+          !Number.isFinite(feeAmount) || feeAmount <= 0 || feeAmount > 100000000 ||
+          (feeCurrency === "UGX" && !Number.isInteger(feeAmount)) ||
+          commissions.some((amount) => !Number.isInteger(amount) || amount < 0 || amount > 100000000) ||
+          (feeCurrency === "UGX" && commissions.reduce((total, amount) => total + amount, 0) > feeAmount)) {
+        return json({ error: "Enter valid package pricing and whole-UGX commission amounts." }, 400);
+      }
+      const { data, error } = await admin.from("activation_package_prices").update({
+        fee_amount: feeAmount,
+        fee_currency: feeCurrency,
+        commission_l1_ugx: commissions[0],
+        commission_l2_ugx: commissions[1],
+        commission_l3_ugx: commissions[2],
+        updated_at: now,
+        updated_by: caller.id,
+      }).eq("country_group", countryGroup).eq("package_code", packageCode)
+        .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx").maybeSingle();
+      if (error || !data) return json({ error: "Package configuration could not be saved: " + (error?.message || "package not found") }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "activation_package_updated", target_type: "activation_package",
+        target_id: countryGroup + ":" + packageCode, details: data,
+      });
+      if (auditError) return json({ error: "Package was saved, but its audit record failed: " + auditError.message }, 503);
+      return json({ ok: true, package: data, message: "Activation package settings saved." });
+    }
+
+    if (action === "save_activation_channel") {
+      const countryGroup = String(body.country_group || "");
+      const currency = String(body.currency || "").toUpperCase();
+      const paymentMethod = String(body.payment_method || "");
+      const displayName = String(body.display_name || "").trim();
+      const enabled = body.enabled === true;
+      const instructions = body.instructions;
+      let serializedInstructions = "";
+      try { serializedInstructions = JSON.stringify(instructions); } catch { serializedInstructions = ""; }
+      if (!["uganda", "east_africa", "other_africa", "international"].includes(countryGroup) ||
+          currency !== (countryGroup === "international" ? "USD" : "UGX") ||
+          !["mobile_money", "mtn_mobile_money", "airtel_money", "bank_transfer"].includes(paymentMethod) ||
+          displayName.length < 2 || displayName.length > 100 ||
+          !instructions || typeof instructions !== "object" || Array.isArray(instructions) ||
+          serializedInstructions.length > 5000) {
+        return json({ error: "Enter valid channel details. Payment instructions must be a JSON object under 5 KB." }, 400);
+      }
+      const { data, error } = await admin.from("activation_payment_channels").upsert({
+        country_group: countryGroup,
+        currency,
+        payment_method: paymentMethod,
+        display_name: displayName,
+        instructions,
+        enabled,
+        updated_at: now,
+        updated_by: caller.id,
+      }, { onConflict: "country_group,currency,payment_method" })
+        .select("id,country_group,currency,payment_method,display_name,instructions,enabled,updated_at").single();
+      if (error || !data) return json({ error: "Payment channel could not be saved: " + (error?.message || "No channel was returned") }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "activation_payment_channel_updated", target_type: "activation_payment_channel",
+        target_id: data.id, details: { ...data, instructions: "[configured]" },
+      });
+      if (auditError) return json({ error: "Payment channel was saved, but its audit record failed: " + auditError.message }, 503);
+      return json({ ok: true, channel: data, message: "Payment channel settings saved." });
     }
 
     if (action === "update_member") {
@@ -268,10 +358,38 @@ Deno.serve(async (req: Request) => {
       const note = String(body.note || "").trim().slice(0, 500);
       if (!id || !["verified", "rejected"].includes(status)) return json({ error: "Invalid activation decision." }, 400);
       const { data: current, error: currentError } = await admin.from("activation_payment_submissions")
-        .select("id,user_id,status").eq("id", id).maybeSingle();
+        .select("id,user_id,status,package_code,amount,currency").eq("id", id).maybeSingle();
       if (currentError || !current) return json({ error: currentError?.message || "Activation submission not found." }, 404);
       if (current.status !== "pending") {
         return json({ error: "This activation has already been " + (current.status === "verified" ? "approved" : "rejected") + ". Its decision cannot be changed." }, 409);
+      }
+      if (current.package_code) {
+        const receivedAmount = body.received_amount === undefined || body.received_amount === null
+          ? null : Number(body.received_amount);
+        const receivedCurrency = String(body.received_currency || "").trim().toUpperCase();
+        if (status === "verified" && (!Number.isFinite(receivedAmount) || receivedAmount !== Number(current.amount) ||
+            receivedCurrency !== String(current.currency).toUpperCase())) {
+          return json({ error: "Enter the actual funds received. Amount and currency must match the quoted payment." }, 400);
+        }
+        const { data: review, error: reviewError } = await admin.rpc("admin_review_package_activation", {
+          p_activation_id: id,
+          p_decision: status,
+          p_note: note,
+          p_received_amount: receivedAmount,
+          p_received_currency: receivedCurrency || null,
+          p_admin_id: caller.id,
+        });
+        if (reviewError || !review?.success) {
+          return json({ error: reviewError?.message || "Activation could not be reviewed." }, 400);
+        }
+        const emailDelivery = await dispatchReferralEmails(admin, id, String(caller.email || "").trim());
+        return json({
+          ok: true,
+          message: status === "verified"
+            ? "Payment approved. The activation and referral ledger were processed atomically."
+            : "Payment rejected. The member can submit a corrected payment reference.",
+          referral_emails: emailDelivery,
+        });
       }
       const { data, error } = await admin.from("activation_payment_submissions").update({
         status, admin_note: note || null, reviewed_by: caller.id, reviewed_at: now,
@@ -279,13 +397,36 @@ Deno.serve(async (req: Request) => {
       if (error || !data) return json({ error: error?.message || "Activation could not be reviewed. Refresh and try again." }, 400);
 
       let emailDelivery: { sent: number; queued: number; setupRequired: boolean; error?: string } = { sent: 0, queued: 0, setupRequired: false };
-      if (status === "verified") emailDelivery = await dispatchReferralEmails(admin, id, String(caller.email || "").trim());
+      emailDelivery = await dispatchReferralEmails(admin, id, String(caller.email || "").trim());
 
       await admin.from("admin_audit_logs").insert({
         admin_id: caller.id, action: "activation_" + status, target_type: "activation_submission", target_id: id,
         details: { user_id: data.user_id, note, referral_emails_sent: emailDelivery.sent, referral_emails_queued: emailDelivery.queued },
       });
       return json({ ok: true, message: status === "verified" ? "Activation approved. Referral commissions and platform retention have been recorded." : "Activation rejected.", referral_emails: emailDelivery });
+    }
+
+    if (action === "refund_activation") {
+      const id = String(body.id || "");
+      const refundReference = String(body.refund_reference || "").trim();
+      const refundAmount = Number(body.refund_amount);
+      const refundCurrency = String(body.refund_currency || "").trim().toUpperCase();
+      const note = String(body.note || "").trim().slice(0, 500);
+      if (!id || !/^[0-9a-f-]{36}$/i.test(id) || refundReference.length < 5 ||
+          refundReference.length > 120 || !Number.isFinite(refundAmount) || note.length < 5) {
+        return json({ error: "Enter a valid refund reference, amount, and reason." }, 400);
+      }
+      const { data: refund, error: refundError } = await admin.rpc("admin_refund_package_activation", {
+        p_activation_id: id,
+        p_refund_reference: refundReference,
+        p_refund_amount: refundAmount,
+        p_refund_currency: refundCurrency,
+        p_note: note,
+        p_admin_id: caller.id,
+      });
+      if (refundError || !refund?.success) return json({ error: refundError?.message || "Activation refund could not be recorded." }, 400);
+      const emailDelivery = await dispatchReferralEmails(admin, id, String(caller.email || "").trim());
+      return json({ ok: true, message: "Refund recorded and referral commissions reversed.", email_delivery: emailDelivery });
     }
 
     return json({ error: "Unsupported administrator action." }, 400);
