@@ -11511,11 +11511,155 @@ function refreshMemberTenureCounters(){
  document.querySelectorAll('[data-member-joined]').forEach(el=>{el.textContent=formatMemberTenure(el.dataset.memberJoined);});
  if(!window.memberTenureTimer)window.memberTenureTimer=setInterval(()=>document.querySelectorAll('[data-member-joined]').forEach(el=>{el.textContent=formatMemberTenure(el.dataset.memberJoined);}),60000);
 }
-async function loadMemberNetwork(){if(!supabaseClient)return;const msg=document.getElementById('networkMessage');const signInButton=document.getElementById('networkSignInButton');try{const user=await ensureMemberSession();if(user){
- // Restore the last verified snapshot first, then refresh from Supabase without blocking other dashboard data.
+async function loadMemberNetwork() {
+ if (!supabaseClient) return;
+ const message = document.getElementById('networkMessage');
+ const signInButton = document.getElementById('networkSignInButton');
+ try {
+ const user = await ensureMemberSession();
+ if (!user) {
+  renderNetwork(0, 0);
+  const dashboardIsOpen = authGate?.classList.contains('hidden');
+  if (currentMember?.id || dashboardIsOpen) {
+   message.textContent = 'Your dashboard is open, but the secure Supabase session is reconnecting. Your network data will reload automatically.';
+   signInButton?.classList.remove('visible');
+   if (!networkSessionRetryTimer) {
+    networkSessionRetryTimer = setTimeout(() => {
+     networkSessionRetryTimer = null;
+     loadMemberNetwork();
+    }, 4000);
+   }
+  } else {
+   message.textContent = 'Your member information is private. Sign in to view your network results.';
+   signInButton?.classList.add('visible');
+  }
+  return;
+ }
+
+ signInButton?.classList.remove('visible');
+ currentMember = user;
  restoreCachedWalletSnapshot(user.id);
  void loadMemberWallet(user);
 
+ const [profileResult, totalResult, qualifiedResult, uplineResult, activationResult, dailyTargetResult] = await Promise.all([
+  supabaseClient.from('profiles').select('username,referral_code,phone,contact_email,country,created_at').eq('id', user.id).maybeSingle(),
+  supabaseClient.from('referrals').select('id', { count: 'exact', head: true }).eq('referrer_id', user.id),
+  supabaseClient.from('referrals').select('id', { count: 'exact', head: true }).eq('referrer_id', user.id).eq('status', 'qualified'),
+  supabaseClient.rpc('get_my_upline_username'),
+  supabaseClient.from('activation_payment_submissions')
+   .select('status,admin_note,created_at,reviewed_at,activated_at,package_code,amount,currency,payment_reference,payment_provider,provider_transaction_id')
+   .eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+  supabaseClient.rpc('get_daily_referral_target_progress'),
+ ]);
+ renderAccountActivationStatus(activationResult.data, activationResult.error);
+
+ const profile = profileResult.error ? {} : (profileResult.data || {});
+ const total = totalResult.error ? 0 : (totalResult.count || 0);
+ const qualified = qualifiedResult.error ? 0 : (qualifiedResult.count || 0);
+ const joinedAt = user.created_at || profile.created_at;
+ currentDirectActiveReferrals = qualified;
+ renderNetwork(total, qualified);
+ renderDailyReferralTarget(dailyTargetResult?.data?.count || 0, dailyTargetResult?.error);
+ if (!window.dailyReferralTargetTimer) {
+  window.dailyReferralTargetTimer = setInterval(refreshDailyReferralTarget, 60000);
+ }
+ renderWithdrawalEligibility();
+ setMemberName(profile.username || (user.email ? user.email.split('@')[0] : 'Member'));
+
+ const setText = (id, value) => {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+ };
+ const joinedLabel = joinedAt
+  ? new Date(joinedAt).toLocaleString('en-GB', { timeZone: 'Africa/Kampala' })
+  : 'Joining date unavailable';
+ setText('profileEmail', profile.contact_email || user.email || '—');
+ setText('profilePhone', profile.phone || user.user_metadata?.phone || '—');
+ setText('profileCountry', profile.country || 'Country not set');
+ setText('profileUpline', uplineResult?.data || 'No upline');
+ setText('profileWhatsAppDisplay', profile.phone || user.user_metadata?.phone || 'Not set');
+ setText('profileJoiningDate', joinedLabel);
+
+ const tenure = document.getElementById('profileMembershipDuration');
+ if (tenure) {
+  tenure.dataset.memberJoined = joinedAt || '';
+  tenure.textContent = formatMemberTenure(joinedAt);
+ }
+ setText('profileTotalReferrals', total.toLocaleString());
+ setText('profileActiveReferrals', qualified.toLocaleString());
+ setText('profileInactiveReferrals', Math.max(0, total - qualified).toLocaleString());
+
+ const referralProgress = Math.min(3, qualified);
+ const progressValue = document.getElementById('profileReferralProgressValue');
+ const progressBar = document.getElementById('profileReferralProgressBar');
+ const progressTrack = document.getElementById('profileReferralProgressTrack');
+ const progressNote = document.getElementById('profileReferralProgressNote');
+ if (progressValue) progressValue.textContent = qualified + ' / 3';
+ if (progressBar) progressBar.style.width = (referralProgress / 3 * 100) + '%';
+ if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(referralProgress));
+ if (progressNote) {
+  progressNote.textContent = qualified >= 3
+   ? 'The existing three-active-referral count is met. Available balance and all other withdrawal checks still apply.'
+   : 'You need ' + (3 - qualified) + ' more active direct referral' + (3 - qualified === 1 ? '' : 's') + ' to meet the existing referral-count requirement.';
+ }
+
+ const memberName = profile.username || (user.email ? user.email.split('@')[0] : 'Member');
+ setText('profileMemberName', memberName);
+ setText('profileMemberAvatar', memberName.charAt(0).toUpperCase());
+ setText('profileMemberRole', 'GenZBag Member · ' + (profile.country || 'Country not set'));
+ const whatsAppInput = document.getElementById('profileWhatsAppInput');
+ if (whatsAppInput) whatsAppInput.value = '+' + String(profile.phone || user.user_metadata?.phone || '').replace(/[^0-9]/g, '');
+ const emailInput = document.getElementById('profileEmailInput');
+ if (emailInput) emailInput.value = profile.contact_email || user.email || '';
+
+ const dashboardProfileValues = [
+  ['dashboardProfileEmail', user.email || '—'],
+  ['dashboardProfilePhone', profile.phone || '—'],
+  ['dashboardProfileCountry', profile.country || 'Country not set'],
+  ['dashboardProfileSince', joinedAt ? new Date(joinedAt).toLocaleDateString('en-GB', { timeZone: 'Africa/Kampala' }) : 'Joining date unavailable'],
+  ['dashboardProfileReferrals', total.toLocaleString()],
+ ];
+ dashboardProfileValues.forEach(([id, value]) => setText(id, value));
+ if (profile.username || profile.referral_code) {
+  const referralUrl = new URL(location.origin + location.pathname);
+  referralUrl.searchParams.set('ref', profile.username || profile.referral_code);
+  syncReferralLinks(referralUrl.toString());
+  const profileReferralLink = document.getElementById('profileReferralLink');
+  if (profileReferralLink) profileReferralLink.value = referralUrl.toString();
+ }
+
+ const issues = [];
+ if (profileResult.error) issues.push('profile: ' + profileResult.error.message);
+ if (totalResult.error) issues.push('referrals: ' + totalResult.error.message);
+ if (qualifiedResult.error) issues.push('qualified referrals: ' + qualifiedResult.error.message);
+ if (dailyTargetResult?.error) issues.push('daily target: ' + dailyTargetResult.error.message);
+ message.textContent = issues.length
+  ? 'You are signed in, but some network data could not be loaded. ' + issues.join(' · ')
+  : 'Your network data is up to date.';
+ if (user.app_metadata?.role === 'admin') {
+  await loadAdminProfileDirectory();
+ } else {
+  const adminDirectory = document.getElementById('adminProfileDirectory');
+  if (adminDirectory) adminDirectory.hidden = true;
+ }
+ refreshMemberTenureCounters();
+ const profileUpdated = document.getElementById('profileLastUpdated');
+ if (profileUpdated) {
+  profileUpdated.textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', {
+   timeZone: 'Africa/Kampala',
+   hour: '2-digit',
+   minute: '2-digit',
+  }) + ' EAT';
+ }
+ if (issues.length) console.warn('Partial member network data:', issues);
+ } catch (error) {
+ console.warn('Member network data is temporarily unavailable:', error);
+ if (message) message.textContent = 'Your account is signed in, but some member details could not load. ' + (error?.message || 'Please retry shortly.');
+ const profileUpdated = document.getElementById('profileLastUpdated');
+ if (profileUpdated) profileUpdated.textContent = 'Could not refresh · try again';
+ signInButton?.classList.remove('visible');
+ }
+}
 let dashboardFxRates={UGX:1},dashboardFxUpdated=null,dashboardCurrencyRenderBusy=false;
 const dashboardCurrencySelect=document.getElementById('dashboardCurrency'),dashboardOriginalMoneyNodes=new WeakMap();
 function getDashboardCurrency(){return dashboardCurrencySelect?.value||'UGX';}
