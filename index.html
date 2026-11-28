@@ -11696,23 +11696,23 @@ async function loadExchangeRate(){
   if(updated) updated.innerHTML='<span class="rate-dot"></span>Retrying live rate';
  }
 }
-function showSignup404Redirect(hasSession,email){
- const page=document.getElementById('genzSignup404');
- if(!page)return;
- const dashboard=document.getElementById('dashboard');
- if(dashboard)dashboard.hidden=true;
- hideActivationGate();
- authGate.classList.add('hidden');
- /* Registration intentionally ends on the 404 interstitial. Do not open
-    activation, login, or the member dashboard automatically. */
- const countLabel=page.querySelector('.gb404-count-label');
- const countEl=document.getElementById('gbSignup404Count');
- if(countLabel)countLabel.textContent='REGISTRATION COMPLETE';
- if(countEl){countEl.textContent='✓';countEl.setAttribute('aria-label','Account created');}
- const copy=page.querySelector('.gb404-copy');
- if(copy)copy.textContent='Your GenZBag account has been created successfully. This page is where your pre-registration ends.';
- page.classList.add('is-visible');
+async function showSignup404Redirect(hasSession,email){
+  const page=document.getElementById('genzSignup404');
+  if(page)page.classList.remove('is-visible');
+  if(hasSession&&currentMember?.id){
+    authGate.classList.add('hidden');
+    const dashboardReady=await showDashboard();
+    if(dashboardReady){
+      await loadMemberNetwork();
+      await initialiseMemberFeatures({user:currentMember});
+    }
+    return;
+  }
+  setAuthMode('login');
+  requireAuth();
+  showAuthMessage('Your account has been created. Please check '+email+' for the verification link, then sign in.','success');
 }
+
 async function submitAuth(e){
  e.preventDefault();
  if(!supabaseClient){showAuthMessage('The sign-in service did not load. Refresh and try again.','error');return;}
@@ -11754,7 +11754,7 @@ async function submitAuth(e){
    if(error)throw error;
    if(!data?.user?.id)throw Error('Supabase did not confirm account creation. Please try again.');
    if(data.session){currentMember=data.session.user;markSessionAlive(data.session);}
-   showSignup404Redirect(!!data.session,email);
+   await showSignup404Redirect(!!data.session,email);
   }else{
    const identifier=document.getElementById('authLoginEmail').value.trim();
    let data,error;
