@@ -7054,6 +7054,682 @@ html body #dashboardPage section.balance-grid>.balance-card:nth-child(5) .balanc
 </style>
 
 
+<style id="genzbag-professional-ui-system-v1">
+:root{
+ --gb-ui-bg:#f4f7f5;
+ --gb-ui-surface:#fff;
+ --gb-ui-ink:#172923;
+ --gb-ui-muted:#64736a;
+ --gb-ui-line:#e2eae4;
+ --gb-ui-green:#174b39;
+ --gb-ui-green-hover:#103d2d;
+ --gb-ui-gold:#c09a3d;
+}
+html body{background:var(--gb-ui-bg)!important;color:var(--gb-ui-ink)}
+html body .topbar{
+ background:rgba(255,255,255,.97)!important;
+ border-bottom:1px solid var(--gb-ui-line)!important;
+ box-shadow:0 2px 12px rgba(24,55,43,.04)!important;
+}
+html body .brand-button{background:var(--gb-ui-green)!important}
+html body .icon-btn{background:#f0f5f1!important;color:var(--gb-ui-green)!important}
+html body .main,html body .page-view{color:var(--gb-ui-ink)!important}
+html body .main .card:not(.welcome-card):not(.balance-card):not(.network-card):not(.admin-console){
+ background:var(--gb-ui-surface)!important;
+ border:1px solid var(--gb-ui-line)!important;
+ border-radius:18px!important;
+ box-shadow:0 6px 20px rgba(24,55,43,.045)!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+html body .main .card:not(.welcome-card):not(.balance-card):not(.network-card):not(.admin-console) :is(h1,h2,h3,h4,strong){
+ color:#173b2d;
+}
+html body .main .card:not(.welcome-card):not(.balance-card):not(.network-card):not(.admin-console) :is(p,small,label,.muted){
+ color:var(--gb-ui-muted);
+}
+html body .dashboard-action{
+ background:#fff!important;border:1px solid var(--gb-ui-line)!important;
+ border-radius:15px!important;box-shadow:0 4px 14px rgba(24,55,43,.035)!important;
+}
+html body .dashboard-action:hover{box-shadow:0 10px 24px rgba(24,55,43,.08)!important}
+html body .dashboard-action-icon{background:#edf4ee!important;color:var(--gb-ui-green)!important}
+html body #dashboardPage .welcome-card{
+ background:linear-gradient(112deg,#eef5ef,#f7f8f2)!important;
+ border:1px solid #dfe9e1!important;color:#173b2d!important;
+}
+html body #dashboardPage .welcome-info h2{color:#173b2d!important}
+html body #dashboardPage .welcome-info p,
+html body #dashboardPage .welcome-info .welcome-tagline{color:#64736a!important}
+html body #dashboardPage .welcome-rank-badge{background:#fff!important;border-color:#e2eae4!important;color:#66521f!important}
+html body #dashboardPage #activationAccessNote{
+ background:#f7f8f5!important;border:1px solid var(--gb-ui-line)!important;
+ border-radius:14px!important;color:var(--gb-ui-ink)!important;
+}
+html body #dashboardPage .welcome-financials :is(.profit-box,.expenses-card){
+ background:#fff!important;border:1px solid var(--gb-ui-line)!important;
+ border-radius:14px!important;box-shadow:none!important;color:var(--gb-ui-green)!important;
+}
+html body #dashboardPage .welcome-financials :is(.profit-box small,.expenses-title){color:var(--gb-ui-muted)!important}
+html body #dashboardPage .welcome-financials :is(.profit-box strong,.expenses-value){color:var(--gb-ui-green)!important}
+html body #dashboardPage section.balance-grid>.balance-card{
+ background:#fff!important;background-image:none!important;
+ border:1px solid var(--gb-ui-line)!important;border-left:4px solid #287052!important;
+ border-radius:16px!important;box-shadow:0 6px 20px rgba(24,55,43,.045)!important;
+ color:var(--gb-ui-ink)!important;
+}
+html body #dashboardPage section.balance-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:14px!important;align-items:stretch!important;
+}
+html body #dashboardPage section.balance-grid>.balance-card{
+ min-width:0!important;min-height:145px!important;height:auto!important;max-height:none!important;
+ padding:19px!important;overflow:hidden!important;
+}
+html body #dashboardPage section.balance-grid>.balance-card.purple{border-left-color:#648273!important}
+html body #dashboardPage section.balance-grid>.balance-card.red{border-left-color:#b86a5a!important}
+html body #dashboardPage section.balance-grid>.balance-card.orange{border-left-color:var(--gb-ui-gold)!important}
+html body #dashboardPage .balance-card .balance-icon{
+ display:grid!important;place-items:center!important;width:36px!important;height:36px!important;
+ border-radius:11px!important;background:#edf4ee!important;color:var(--gb-ui-green)!important;
+}
+html body #dashboardPage .balance-card small{
+ padding-right:42px!important;color:var(--gb-ui-muted)!important;
+ font-size:10px!important;letter-spacing:.65px!important;line-height:1.45!important;opacity:1!important;
+}
+html body #dashboardPage .balance-card strong{
+ margin-top:20px!important;color:var(--gb-ui-green)!important;
+ font-size:clamp(18px,2.1vw,24px)!important;line-height:1.25!important;
+}
+html body #dashboardPage .balance-card .wave{display:none!important}
+@media(max-width:899px){
+ html body #dashboardPage section.balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #dashboardPage section.balance-grid>.balance-card{min-height:132px!important;padding:16px!important}
+}
+@media(max-width:380px){
+ html body #dashboardPage section.balance-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+}
+html body #dashboardPage #tasks,
+html body #dashboardPage .dashboard-referral-card,
+html body #dashboardPage .dashboard-schedule-card,
+html body #dashboardPage .dashboard-profile-card,
+html body #dashboardPage .dashboard-app-promo{
+ background:#fff!important;background-image:none!important;color:var(--gb-ui-ink)!important;
+ border:1px solid var(--gb-ui-line)!important;border-radius:18px!important;
+ box-shadow:0 6px 20px rgba(24,55,43,.045)!important;
+}
+html body #dashboardPage #tasks .section-heading,
+html body #dashboardPage .dashboard-referral-card .ref-header,
+html body #dashboardPage .dashboard-schedule-card .schedule-header,
+html body #dashboardPage .dashboard-profile-card .profile-header{
+ background:#f2f6f3!important;color:var(--gb-ui-ink)!important;
+ border-bottom:1px solid var(--gb-ui-line)!important;
+}
+html body #dashboardPage :is(#tasks .section-heading h2,#tasks .section-heading small,
+ .dashboard-referral-card .ref-header h2,.dashboard-referral-card .ref-header p,
+ .dashboard-schedule-card .schedule-header h2,.dashboard-schedule-card .schedule-header p,
+ .dashboard-profile-card .profile-header h2,.dashboard-profile-card .profile-header p,
+ .dashboard-app-promo h2,.dashboard-app-promo p){color:var(--gb-ui-ink)!important}
+html body #dashboardPage :is(#tasks .task-list,.dashboard-referral-card .ref-body,
+ .dashboard-schedule-card .schedule-list,.dashboard-profile-card .profile-details){
+ background:#fff!important;
+}
+html body #dashboardPage :is(.dashboard-profile-card .profile-row,.dashboard-schedule-card .schedule-row,#tasks .task-row){
+ border-bottom-color:var(--gb-ui-line)!important;
+}
+html body #dashboardPage .dashboard-app-promo .download-btn{
+ background:var(--gb-ui-green)!important;color:#fff!important;
+}
+html body #featureWorkspace.feature-workspace{
+ width:100%!important;min-width:0!important;padding:clamp(18px,3vw,28px)!important;
+ background:#fff!important;background-image:none!important;color:var(--gb-ui-ink)!important;
+ border:1px solid var(--gb-ui-line)!important;border-radius:20px!important;
+ box-shadow:0 8px 26px rgba(24,55,43,.055)!important;
+}
+html body #featureWorkspace .feature-icon{
+ display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+ margin:0 0 14px!important;border-radius:12px!important;background:#edf4ee!important;
+ color:var(--gb-ui-green)!important;font-size:20px!important;
+}
+html body #featureWorkspace .feature-workspace-head{
+ align-items:center!important;gap:12px!important;margin:0 0 8px!important;
+}
+html body #featureWorkspace .feature-workspace-head h2{
+ margin:0!important;color:var(--gb-ui-ink)!important;
+ font-size:clamp(22px,3vw,26px)!important;line-height:1.25!important;letter-spacing:-.4px!important;
+}
+html body #featureWorkspace .feature-status{
+ flex:0 0 auto!important;padding:6px 10px!important;border:1px solid #d5e6da!important;
+ border-radius:999px!important;background:#edf5ee!important;color:#25583b!important;
+ font-size:10px!important;letter-spacing:.35px!important;
+}
+html body #featureWorkspace #featureDescription{
+ margin:8px 0 0!important;color:#53645a!important;font-size:14px!important;
+ font-weight:500!important;line-height:1.7!important;text-shadow:none!important;
+}
+html body #featureWorkspace.feature-workspace :is(h1,h2,h3,h4,h5,strong,b){
+ color:var(--gb-ui-ink)!important;text-shadow:none!important;opacity:1!important;
+}
+html body #featureWorkspace.feature-workspace :is(p,small,span,label,li,td,th,a,.muted,.activity-empty){
+ color:#4b5c51!important;text-shadow:none!important;opacity:1!important;
+}
+html body #featureWorkspace.feature-workspace :is(p,li){
+ font-size:14px!important;line-height:1.65!important;
+}
+html body #featureWorkspace.feature-workspace :is(small,.feature-stat-grid small,.leaderboard-stat small){
+ font-size:11px!important;line-height:1.45!important;
+}
+html body #featureWorkspace :is(.feature-notice,.feature-detail-panel,.feature-stat-grid>div,
+ .leaderboard-hero,.leaderboard-stat,.leaderboard-timer,.leaderboard-window,
+ .withdraw-stat-card,.withdraw-form-card,.withdraw-history-item,.withdraw-summary,
+ .team-level-cards>div,.team-member-row,.feature-table-wrap,.leaderboard-table-wrap,
+ #genzLearningPanel,.referral-bonus-panel){
+ background:#f7f9f7!important;background-image:none!important;
+ border:1px solid var(--gb-ui-line)!important;border-radius:14px!important;
+ box-shadow:none!important;color:#34483b!important;
+}
+html body #featureWorkspace .feature-detail-panel,
+html body #featureWorkspace #genzLearningPanel,
+html body #featureWorkspace .referral-bonus-panel{padding:16px!important}
+html body #featureWorkspace :is(.feature-detail-panel p,.feature-notice p,
+ .leaderboard-hero p,#genzLearningPanel p,.referral-bonus-panel p){
+ color:#53645a!important;font-size:13px!important;line-height:1.65!important;
+}
+html body #featureWorkspace .feature-notice{
+ margin-top:12px!important;padding:12px 14px!important;color:#47594d!important;
+}
+html body #featureWorkspace .feature-stat-grid>div{
+ min-width:0!important;padding:14px!important;background:#f7f9f7!important;
+}
+html body #featureWorkspace .feature-stat-grid :is(small,strong){
+ color:#34483b!important;opacity:1!important;
+}
+html body #featureWorkspace .feature-stat-grid strong{
+ font-size:clamp(16px,2vw,20px)!important;line-height:1.3!important;overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace :is(.feature-field,.withdraw-eyebrow,.withdraw-stat-card span){
+ color:#46584c!important;font-size:12px!important;font-weight:700!important;
+}
+html body #featureWorkspace :is(input,select,textarea,.feature-field input,.feature-field select){
+ min-height:44px!important;padding:10px 12px!important;border:1px solid #d2ded5!important;
+ border-radius:10px!important;background:#fff!important;color:var(--gb-ui-ink)!important;
+ font-size:14px!important;
+}
+html body #featureWorkspace :is(input,textarea)::placeholder{color:#718078!important;opacity:1!important}
+html body #featureWorkspace :is(input,select,textarea):focus{
+ border-color:#287052!important;box-shadow:0 0 0 3px rgba(40,112,82,.12)!important;outline:none!important;
+}
+html body #featureWorkspace :is(.feature-table-wrap,.leaderboard-table-wrap){overflow-x:auto!important}
+html body #featureWorkspace :is(.feature-table,.leaderboard-table){
+ width:100%!important;border-collapse:collapse!important;background:#fff!important;color:#34483b!important;
+}
+html body #featureWorkspace :is(.feature-table th,.leaderboard-table th){
+ background:#f0f5f1!important;border-color:var(--gb-ui-line)!important;color:#3d5144!important;
+ font-size:10px!important;
+}
+html body #featureWorkspace :is(.feature-table td,.leaderboard-table td){
+ background:#fff!important;border-color:var(--gb-ui-line)!important;color:#34483b!important;
+ font-size:12px!important;
+}
+html body #featureWorkspace :is(.leaderboard-kicker,.leaderboard-window h4,.leaderboard-toolbar h4){
+ color:#34483b!important;
+}
+html body #featureWorkspace .leaderboard-timer{
+ background:#fbf6e8!important;border-color:#e8dcba!important;color:#69551f!important;
+}
+html body #featureWorkspace .leaderboard-timer :is(span,strong){color:#69551f!important}
+html body #featureWorkspace #withdrawalRulesPanel>div>div{
+ background:#f7f9f7!important;border:1px solid var(--gb-ui-line)!important;box-shadow:none!important;
+}
+html body #featureWorkspace #withdrawalRulesPanel>div>div :is(small,strong){color:#34483b!important}
+html body #featureWorkspace .withdraw-quote{
+ background:#f7f9f7!important;border:1px solid var(--gb-ui-line)!important;
+}
+html body #featureWorkspace .withdraw-quote :is(div,strong,.withdraw-net){color:#34483b!important}
+html body #featureWorkspace .withdraw-success-card{
+ background:#e9f4ec!important;border:1px solid #d5e6da!important;color:#25583b!important;
+ box-shadow:none!important;
+}
+html body #featureWorkspace .withdraw-success-card :is(h3,p,strong,span){color:#25583b!important}
+html body #featureWorkspace :is(.activity-btn,.leaderboard-refresh){
+ min-height:42px!important;padding:10px 14px!important;border:1px solid var(--gb-ui-green)!important;
+ border-radius:10px!important;background:var(--gb-ui-green)!important;color:#fff!important;
+ box-shadow:none!important;font-size:13px!important;font-weight:750!important;
+}
+html body #featureWorkspace button:not(.activity-btn):not(.leaderboard-refresh):not(.voucher-tab){
+ min-height:40px!important;padding:9px 12px!important;border:1px solid #d6e1d9!important;
+ border-radius:10px!important;background:#fff!important;color:var(--gb-ui-green)!important;
+ box-shadow:none!important;
+}
+html body #featureWorkspace .voucher-tabs{
+ padding:5px!important;border:1px solid var(--gb-ui-line)!important;border-radius:12px!important;
+ background:#f7f9f7!important;
+}
+html body #featureWorkspace .voucher-tab{
+ min-height:44px!important;border:1px solid transparent!important;border-radius:9px!important;
+ background:transparent!important;color:#46584c!important;
+}
+html body #featureWorkspace .voucher-tab.active{
+ background:var(--gb-ui-green)!important;color:#fff!important;
+}
+html body #featureWorkspace :is(.activity-btn,.leaderboard-refresh,.voucher-tab.active) :is(span,strong){
+ color:inherit!important;
+}
+html body #featureWorkspace :is(.activity-btn,.leaderboard-refresh):disabled{
+ opacity:.55!important;cursor:not-allowed!important;
+}
+html body #featureWorkspace #genzPipResult{
+ background:#edf5ee!important;border:1px solid #d5e6da!important;color:#25583b!important;
+}
+html body #featureWorkspace #genzSportsFeedback{color:#25583b!important}
+@media(max-width:899px){
+ html body #featureWorkspace .feature-workspace-head{align-items:flex-start!important;flex-direction:column!important}
+}
+@media(max-width:520px){
+ html body #featureWorkspace.feature-workspace{padding:17px!important;border-radius:16px!important}
+ html body #featureWorkspace .feature-detail-panel,
+ html body #featureWorkspace #genzLearningPanel{padding:13px!important}
+ html body #featureWorkspace .feature-stat-grid>div{padding:10px!important}
+ html body #featureWorkspace.feature-workspace :is(p,li){font-size:13px!important}
+}
+html body .main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ max-width:100%;border-color:#d6e1d9!important;border-radius:10px!important;
+ background:#fff!important;color:var(--gb-ui-ink)!important;
+}
+html body .main :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{
+ border-color:#287052!important;box-shadow:0 0 0 3px rgba(40,112,82,.12)!important;outline:none!important;
+}
+html body .main :is(input,textarea)::placeholder{color:#77847c!important;opacity:1}
+html body .main :is(button,a,input,select,textarea):focus-visible{
+ outline:3px solid rgba(40,112,82,.42)!important;outline-offset:2px!important;
+}
+html body #authGate{
+ align-items:center!important;padding:16px!important;
+ background:#f2f5f3!important;backdrop-filter:none!important;
+}
+html body #authGate:before,html body #authGate:after{display:none!important}
+html body #authGate .auth-panel-live{
+ width:min(100%,480px)!important;max-width:480px!important;
+ max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;
+ overflow-y:auto!important;margin:auto!important;padding:24px clamp(18px,4vw,30px)!important;
+ border:1px solid #e3ebe5!important;border-radius:20px!important;
+ background:#fff!important;color:var(--gb-ui-ink)!important;
+ box-shadow:0 24px 64px rgba(17,44,31,.2)!important;
+ scrollbar-width:thin!important;scrollbar-color:#cbd8cf transparent!important;
+}
+html body #authGate .auth-panel-live::-webkit-scrollbar{width:7px}
+html body #authGate .auth-panel-live::-webkit-scrollbar-thumb{background:#cbd8cf;border-radius:8px}
+html body #authGate .auth-panel-live:before{height:3px!important;background:var(--gb-ui-gold)!important}
+html body #authGate .auth-brand{gap:6px!important;margin-bottom:14px!important;color:var(--gb-ui-green)!important;font-size:20px!important}
+html body #authGate .auth-brand-mark{width:38px!important;height:38px!important;background:#edf4ee!important;color:var(--gb-ui-green)!important;box-shadow:none!important}
+html body #authGate .auth-brand-mark svg{max-width:28px!important;max-height:28px!important}
+html body #authGate .auth-g-live{animation:none!important;transform:none!important}
+html body #authGate #authTitle{margin:0 0 6px!important;color:var(--gb-ui-ink)!important;font-size:25px!important;letter-spacing:-.5px!important}
+html body #authGate #authIntro{margin:0 0 18px!important;color:var(--gb-ui-muted)!important;font-size:13px!important;font-weight:400!important}
+html body #authGate .auth-form-live{gap:11px!important}
+html body #authGate #signupExtra{gap:11px!important}
+html body #authGate .genz-signup-group{gap:6px!important}
+html body #authGate .auth-form-live .auth-field,
+html body #authGate .auth-form-live .auth-field-label,
+html body #authGate .auth-form label{
+ color:#34483b!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important;
+}
+html body #authGate .auth-field small{color:var(--gb-ui-muted)!important;font-size:10px!important}
+html body #authGate .auth-form-live input:not([type=checkbox]),
+html body #authGate .auth-form-live select,
+html body #authGate .auth-phone-row input,
+html body #authGate .auth-phone-row select{
+ width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;
+ padding:0 12px!important;border:1px solid #d6e1d9!important;border-radius:10px!important;
+ background:#fbfcfb!important;color:var(--gb-ui-ink)!important;
+ font-size:14px!important;font-weight:500!important;box-shadow:none!important;
+}
+html body #authGate .auth-form-live input::placeholder{color:#77847c!important;opacity:1!important}
+html body #authGate .auth-form-live input:focus,
+html body #authGate .auth-form-live select:focus{
+ border-color:#287052!important;box-shadow:0 0 0 3px rgba(40,112,82,.12)!important;
+}
+html body #authGate .auth-phone-row{grid-template-columns:122px minmax(0,1fr)!important;gap:8px!important}
+html body #authGate .genz-password-field .auth-password-toggle{
+ right:9px!important;bottom:7px!important;background:#edf4ee!important;color:var(--gb-ui-green)!important;
+}
+html body #authGate #termsWrap{gap:9px!important;color:#34483b!important;font-size:12px!important;font-weight:600!important}
+html body #authGate #authTerms{width:18px!important;height:18px!important;flex-basis:18px!important;accent-color:var(--gb-ui-green)!important}
+html body #authGate .auth-inline-link,
+html body #authGate .auth-link,
+html body #authGate .auth-forgot{color:var(--gb-ui-green)!important}
+html body #authGate #authSubmit{
+ min-height:48px!important;border:0!important;border-radius:11px!important;
+ background:var(--gb-ui-green)!important;color:#fff!important;
+ font-size:14px!important;box-shadow:0 5px 12px rgba(23,75,57,.15)!important;
+}
+html body #authGate #authSubmit:hover{background:var(--gb-ui-green-hover)!important}
+html body #authGate .auth-switchline{margin:16px 0 0!important;color:#526158!important;font-size:12px!important}
+html body #authGate .auth-message{color:#34483b!important}
+html body #authGate .auth-foot{color:#758179!important;font-size:10px!important}
+html body #genzActivationGate,
+html body .genz-activation-gate{
+ background:#f2f5f3!important;color:var(--gb-ui-ink)!important;
+ backdrop-filter:none!important;
+}
+html body #genzActivationGate .genz-activation-card,
+html body .genz-activation-gate .genz-activation-card{
+ background:#fff!important;border:1px solid var(--gb-ui-line)!important;
+ border-radius:20px!important;color:var(--gb-ui-ink)!important;
+ box-shadow:0 24px 64px rgba(17,44,31,.2)!important;
+}
+html body #genzActivationGate .genz-activation-card h1,
+html body #genzActivationGate .genz-activation-card h2,
+html body .genz-activation-gate .genz-activation-card h1,
+html body .genz-activation-gate .genz-activation-card h2{color:var(--gb-ui-ink)!important}
+html body #genzActivationGate .genz-activation-card p,
+html body .genz-activation-gate .genz-activation-card p{color:var(--gb-ui-muted)!important}
+html body #genzActivationGate .genz-activation-submit,
+html body #genzActivationGate .genz-fast-confirm,
+html body #genzActivationGate .genz-fast-submit,
+html body .genz-activation-gate .genz-activation-submit{
+ background:var(--gb-ui-green)!important;border-color:var(--gb-ui-green)!important;
+ color:#fff!important;border-radius:11px!important;box-shadow:none!important;
+}
+html body #genzActivationGate .genz-activation-form input,
+html body #genzActivationGate input,
+html body #genzActivationGate select{
+ background:#fbfcfb!important;border-color:#d6e1d9!important;border-radius:10px!important;
+ color:var(--gb-ui-ink)!important;
+}
+html body #genzActivationGate .genz-activation-form input:focus,
+html body #genzActivationGate input:focus,
+html body #genzActivationGate select:focus{
+ border-color:#287052!important;box-shadow:0 0 0 3px rgba(40,112,82,.12)!important;
+}
+@media(max-width:520px){
+ html body #authGate{align-items:flex-start!important;padding:12px 10px!important}
+ html body #authGate .auth-panel-live{width:100%!important;max-width:480px!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;padding:21px 17px!important;border-radius:17px!important}
+ html body #authGate #authTitle{font-size:23px!important}
+}
+@media(max-width:360px){
+ html body #authGate .auth-phone-row{grid-template-columns:108px minmax(0,1fr)!important;gap:7px!important}
+ html body #authGate .auth-panel-live{padding-right:14px!important;padding-left:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #authGate .auth-panel-live,html body #authGate .auth-panel-live *{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+:root{
+ --gb-glass-surface:rgba(255,255,255,.72);
+ --gb-glass-surface-soft:rgba(255,255,255,.56);
+ --gb-glass-border:rgba(255,255,255,.84);
+ --gb-glass-shadow:0 14px 34px rgba(28,66,46,.09),inset 0 1px 0 rgba(255,255,255,.78);
+}
+html body{
+ background:
+  radial-gradient(ellipse at 9% 8%,rgba(195,225,202,.72),transparent 36%),
+  radial-gradient(ellipse at 94% 12%,rgba(231,214,166,.31),transparent 32%),
+  radial-gradient(ellipse at 76% 94%,rgba(208,231,219,.6),transparent 38%),
+  #f1f6f2!important;
+ background-attachment:fixed!important;
+}
+html body .topbar,
+html body .sidebar{
+ background:rgba(255,255,255,.66)!important;
+ border-color:var(--gb-glass-border)!important;
+ box-shadow:0 8px 26px rgba(28,66,46,.07)!important;
+ backdrop-filter:blur(18px) saturate(135%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+}
+html body .sidebar .nav-link,
+html body .sidebar .nav-dropdown-toggle{
+ background:transparent!important;
+}
+html body .sidebar .nav-link:hover,
+html body .sidebar .nav-dropdown-toggle:hover{
+ background:rgba(255,255,255,.72)!important;
+}
+html body .sidebar .nav-link.active{
+ background:rgba(226,240,229,.84)!important;
+ border-color:rgba(40,112,82,.18)!important;
+}
+html body .main .card:not(.welcome-card):not(.balance-card):not(.network-card):not(.admin-console),
+html body #dashboardPage :is(.welcome-card,#tasks,.dashboard-referral-card,
+ .dashboard-schedule-card,.dashboard-profile-card,.dashboard-app-promo),
+html body #dashboardPage .welcome-financials :is(.profit-box,.expenses-card),
+html body .dashboard-action,
+html body #featureWorkspace.feature-workspace{
+ background:var(--gb-glass-surface)!important;
+ border-color:var(--gb-glass-border)!important;
+ box-shadow:var(--gb-glass-shadow)!important;
+ backdrop-filter:blur(16px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(130%)!important;
+}
+html body #dashboardPage .welcome-card{
+ background:linear-gradient(120deg,rgba(236,246,238,.78),rgba(255,255,255,.58))!important;
+}
+html body #dashboardPage section.balance-grid>.balance-card{
+ background:var(--gb-glass-surface)!important;
+ border-color:var(--gb-glass-border)!important;
+ box-shadow:var(--gb-glass-shadow)!important;
+ backdrop-filter:blur(14px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(130%)!important;
+}
+html body #dashboardPage #tasks .section-heading,
+html body #dashboardPage .dashboard-referral-card .ref-header,
+html body #dashboardPage .dashboard-schedule-card .schedule-header,
+html body #dashboardPage .dashboard-profile-card .profile-header{
+ background:rgba(239,246,240,.66)!important;
+ border-color:rgba(255,255,255,.7)!important;
+}
+html body #dashboardPage :is(#tasks .task-list,.dashboard-referral-card .ref-body,
+ .dashboard-schedule-card .schedule-list,.dashboard-profile-card .profile-details){
+ background:rgba(255,255,255,.3)!important;
+}
+html body #featureWorkspace :is(.feature-notice,.feature-detail-panel,.feature-stat-grid>div,
+ .leaderboard-hero,.leaderboard-stat,.leaderboard-timer,.leaderboard-window,
+ .withdraw-stat-card,.withdraw-form-card,.withdraw-history-item,.withdraw-summary,
+ .team-level-cards>div,.team-member-row,.feature-table-wrap,.leaderboard-table-wrap,
+ #genzLearningPanel,.referral-bonus-panel,.voucher-tabs,.withdraw-quote){
+ background:var(--gb-glass-surface-soft)!important;
+ border-color:var(--gb-glass-border)!important;
+ box-shadow:0 8px 22px rgba(28,66,46,.045),inset 0 1px 0 rgba(255,255,255,.7)!important;
+ backdrop-filter:blur(12px) saturate(125%)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+}
+html body #featureWorkspace :is(.feature-table,.leaderboard-table),
+html body #featureWorkspace :is(.feature-table td,.leaderboard-table td){
+ background:rgba(255,255,255,.32)!important;
+}
+html body #featureWorkspace :is(input,select,textarea,.feature-field input,.feature-field select){
+ background:rgba(255,255,255,.82)!important;
+}
+html body #featureWorkspace .voucher-tab.active{
+ background:var(--gb-ui-green)!important;
+}
+html body #authGate{
+ background:rgba(236,243,238,.56)!important;
+ backdrop-filter:blur(12px)!important;
+ -webkit-backdrop-filter:blur(12px)!important;
+}
+html body #authGate .auth-panel-live,
+html body #genzActivationGate .genz-activation-card,
+html body .genz-activation-gate .genz-activation-card{
+ background:rgba(255,255,255,.82)!important;
+ border-color:var(--gb-glass-border)!important;
+ box-shadow:0 22px 58px rgba(27,63,44,.16),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ backdrop-filter:blur(18px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+}
+html body #genzActivationGate,
+html body .genz-activation-gate{
+ background:
+  radial-gradient(ellipse at 10% 12%,rgba(195,225,202,.72),transparent 36%),
+  radial-gradient(ellipse at 90% 16%,rgba(231,214,166,.32),transparent 34%),
+  #eff5f0!important;
+}
+@media(prefers-reduced-transparency:reduce){
+ html body .topbar,html body .sidebar,
+ html body .main .card:not(.welcome-card):not(.balance-card):not(.network-card):not(.admin-console),
+ html body #dashboardPage :is(.welcome-card,#tasks,.dashboard-referral-card,
+  .dashboard-schedule-card,.dashboard-profile-card,.dashboard-app-promo),
+ html body #dashboardPage section.balance-grid>.balance-card,
+ html body #featureWorkspace.feature-workspace,
+ html body #featureWorkspace :is(.feature-notice,.feature-detail-panel,.feature-stat-grid>div,
+  .leaderboard-hero,.leaderboard-stat,.leaderboard-timer,.leaderboard-window,
+  .withdraw-stat-card,.withdraw-form-card,.withdraw-history-item,.withdraw-summary,
+  .team-level-cards>div,.team-member-row,.feature-table-wrap,.leaderboard-table-wrap,
+  #genzLearningPanel,.referral-bonus-panel,.voucher-tabs,.withdraw-quote),
+ html body #authGate .auth-panel-live,
+ html body #genzActivationGate .genz-activation-card,
+ html body .genz-activation-gate .genz-activation-card{
+  background:rgba(255,255,255,.96)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+ }
+}
+</style>
+<style id="genzbag-horizontal-overflow-root-cause-fix-v2">
+/* Remove viewport-width sizing that can exceed the usable mobile layout width. */
+@media(max-width:700px){
+ html,body{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-x:none!important;
+ }
+ body{position:relative!important}
+ .main,#dashboard,#dashboardPage,.page-view{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+ }
+ #genzActivationGate.visible,.genz-activation-gate.visible{
+  left:0!important;
+  right:0!important;
+  width:auto!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+ }
+}
+</style>
+<style id="genzbag-stop-horizontal-page-scroll-v1">
+/* Keep the page fixed to the viewport width on phones and tablets.
+   Constrain the document itself while allowing intentional vertical scrolling. */
+html,body{
+ width:100%!important;
+ max-width:100%!important;
+ overflow-x:clip!important;
+}
+body{
+ position:relative;
+}
+@supports not (overflow:clip){
+ html,body{overflow-x:hidden!important}
+}
+#authGate,.main,.topbar,.overlay,.genz-activation-gate,
+#genzActivationGate,.dashboard-content,.page-content{
+ max-width:100%;
+}
+.main,.card,.balance-grid,.dashboard-insights-card,
+.network-card,.welcome-card,.ref-body,.task-list{
+ min-width:0;
+}
+img,video,canvas,svg,iframe{
+ max-width:100%;
+}
+input,select,textarea,button{
+ max-width:100%;
+}
+</style>
+<style id="genzbag-background-aware-text-contrast">
+/* Platform text contrast: dark text on light surfaces, white text on dark surfaces. */
+html body{
+ color:#111827!important;
+}
+html body :is(.card,.dashboard-profile-card,.dashboard-app-promo,.feature-detail-panel,
+.feature-notice,.feature-stat-grid>div,.activity-card,.notifications-panel,
+.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card,.withdraw-quote,
+.withdraw-qualification,.withdraw-history-item,.withdraw-success-card,
+.withdraw-page-heading,.withdraw-state,.admin-console-table-wrap,
+.admin-submission,.admin-task-form,.gb-chat-reward){
+ color:#111827!important;
+}
+html body :is(.card,.dashboard-profile-card,.dashboard-app-promo,.feature-detail-panel,
+.feature-notice,.feature-stat-grid>div,.activity-card,.notifications-panel,
+.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card,.withdraw-quote,
+.withdraw-qualification,.withdraw-history-item,.withdraw-success-card,
+.withdraw-page-heading,.withdraw-state,.admin-console-table-wrap,
+.admin-submission,.admin-task-form,.gb-chat-reward)
+:is(h1,h2,h3,h4,h5,h6,p,span,small,label,strong,b,li,td,th){
+ color:#111827!important;
+ -webkit-text-fill-color:#111827!important;
+}
+/* Explicit dark-background areas across member, feature, chat and admin pages. */
+html body :is(#globalChat .chat-header,#globalChat .gb-chat-directory,
+#globalChat .gb-chat-conversation,#globalChat .gb-chat-history,
+#globalChat .gb-chat-compose,#globalChat .gb-chat-person,
+#globalChat .gb-chat-bubble,#activityPage .activity-filter.active,
+#activityPage #activityList .genz-inline-video,
+#activityPage #activityList .genz-native-video,
+#activityPage #activityList .spotify-reward-section,
+#activityPage #activityList .genz-video-player-wrap,
+#notificationsPage .notification-state,
+.admin-console .admin-console-table-wrap,.admin-console th,
+.admin-console .admin-submission,.admin-console-tabs button,
+#genzActivationGate .genz-fast-hero,#genzActivationGate #genzActivationTitle,
+#genzActivationGate .genz-activation-status,
+#genzActivationGate .genz-fast-method,#genzActivationGate .genz-fast-amount,
+#genzActivationGate .genz-fast-instruction,#genzActivationGate .genz-fast-confirm,
+#genzActivationGate .genz-fast-input-wrap input){
+ color:#fff!important;
+}
+html body :is(#globalChat .chat-header,#globalChat .gb-chat-directory,
+#globalChat .gb-chat-conversation,#globalChat .gb-chat-history,
+#globalChat .gb-chat-compose,#globalChat .gb-chat-person,
+#globalChat .gb-chat-bubble,#activityPage .activity-filter.active,
+#activityPage #activityList .genz-inline-video,
+#activityPage #activityList .genz-native-video,
+#activityPage #activityList .spotify-reward-section,
+#activityPage #activityList .genz-video-player-wrap,
+#notificationsPage .notification-state,
+.admin-console .admin-console-table-wrap,.admin-console th,
+.admin-console .admin-submission,.admin-console-tabs button,
+#genzActivationGate .genz-fast-hero,#genzActivationGate #genzActivationTitle,
+#genzActivationGate .genz-activation-status,
+#genzActivationGate .genz-fast-method,#genzActivationGate .genz-fast-amount,
+#genzActivationGate .genz-fast-instruction,#genzActivationGate .genz-fast-confirm){
+ color:#fff!important;
+}
+html body :is(#globalChat .chat-header,#globalChat .gb-chat-directory,
+#globalChat .gb-chat-conversation,#globalChat .gb-chat-history,
+#globalChat .gb-chat-compose,#globalChat .gb-chat-person,
+#globalChat .gb-chat-bubble,#activityPage .activity-filter.active,
+#notificationsPage .notification-state,.admin-console .admin-console-table-wrap,
+.admin-console th,.admin-console .admin-submission,.admin-console-tabs button,
+#genzActivationGate .genz-fast-hero,#genzActivationGate #genzActivationTitle,
+#genzActivationGate .genz-activation-status,#genzActivationGate .genz-fast-method,
+#genzActivationGate .genz-fast-amount,#genzActivationGate .genz-fast-instruction,
+#genzActivationGate .genz-fast-confirm)
+:is(h1,h2,h3,h4,h5,h6,p,span,small,label,strong,b,li,td,th){
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+}
+/* Inputs keep a light field and dark typed text, even inside dark panels. */
+html body :is(input,select,textarea){
+ background:#fff!important;
+ color:#111827!important;
+ -webkit-text-fill-color:#111827!important;
+}
+html body :is(input,select,textarea)::placeholder{
+ color:#596579!important;
+ -webkit-text-fill-color:#596579!important;
+ opacity:1!important;
+}
+/* Preserve white labels on filled primary/dark buttons. */
+html body :is(button,.btn,.activity-btn,.action-btn,.download-btn){
+ text-shadow:none!important;
+}
+</style>
 <style id="genzbag-activation-landing-theme">
 /* Fresh GenZBag activation experience — legacy activation themes removed */
 html body #genzActivationGate{box-sizing:border-box!important;position:fixed!important;inset:0!important;z-index:999999!important;display:none;overflow-x:hidden!important;overflow-y:auto!important;align-items:flex-start!important;justify-content:center!important;padding:0!important;background:#f3f6f1!important;color:#173b2b!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;isolation:isolate!important}
