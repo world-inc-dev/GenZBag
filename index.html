@@ -9087,7 +9087,25 @@ function launchSignupCelebration(){const modal=document.getElementById('signupSu
 function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();}
 function setPublicShellInert(inert){['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
 function showPublicLanding(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;}
-async function showDashboard(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(false);removeSessionNotice();if(currentMember?.app_metadata?.role==='admin'){hideActivationGate();}else{await refreshActivationGate();}authGate.classList.add('hidden');const ready=!activationGate?.classList.contains('visible');if(dashboard)dashboard.hidden=!ready;return ready;}
+let dashboardEntryPromise=null;
+async function showDashboard(){
+ if(dashboardEntryPromise)return dashboardEntryPromise;
+ dashboardEntryPromise=(async()=>{
+  const dashboard=document.getElementById('dashboard');
+  if(dashboard)dashboard.hidden=true;
+  if(publicLanding)publicLanding.hidden=true;
+  setPublicShellInert(false);
+  removeSessionNotice();
+  if(currentMember?.app_metadata?.role==='admin')hideActivationGate();
+  else await refreshActivationGate();
+  authGate.classList.add('hidden');
+  const ready=!activationGate?.classList.contains('visible');
+  if(dashboard)dashboard.hidden=!ready;
+  return ready;
+ })();
+ try{return await dashboardEntryPromise;}
+ finally{dashboardEntryPromise=null;}
+}
 function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(false);hideActivationGate();authGate.style.visibility='';authGate.classList.remove('hidden');}
 const ACTIVATION_FEE_UGANDA=18500;
 function normalizeCountryName(country){return String(country||'').trim().toLowerCase();}
