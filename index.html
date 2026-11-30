@@ -13652,5 +13652,32 @@ input::placeholder,textarea::placeholder{color:#73788c!important}
 @media(prefers-reduced-transparency:reduce){.topbar,.sidebar,.card,.panel,.metric,.modal-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
 </style>
 
+
+<style id="genzbag-full-dashboard-theme-v3">
+/* Complete dashboard skin: the platform gradient is the page canvas; dashboard surfaces stay light and readable. */
+:root{color-scheme:light;--gb-canvas:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--gb-ink:#202333;--gb-muted:#62677b;--gb-surface:rgba(255,255,255,.91);--gb-line:rgba(91,83,130,.16);--gb-shadow:0 10px 28px rgba(47,43,76,.09)}
+html,body{min-height:100%;background:var(--gb-canvas)!important;background-attachment:fixed!important;background-repeat:no-repeat!important;background-size:cover!important;color:var(--gb-ink)!important}
+body{background-image:var(--gb-canvas)!important}
+#dashboard,#dashboardPage,#wallet,#teamWorkspace,#teamPage,#memberPlanPage,#activityPage,#notificationsPage,#chatPage,#uplinePage,.page-view,.page-content,.dashboard-content,.main-content,.content-area,.workspace,.feature-workspace{background:transparent!important;color:var(--gb-ink)!important}
+#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar{background:rgba(255,255,255,.88)!important;color:var(--gb-ink)!important;border-color:rgba(255,255,255,.96)!important;box-shadow:0 6px 24px rgba(47,43,76,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sidebar-brand,.sidebar-brand *,#sidebar :is(a,button,span),.sidebar :is(a,button,span),.topbar :is(a,button,span),.nav-link,.nav-label{color:var(--gb-ink)!important}
+.nav-link:hover,.nav-link.active,#sidebar .active{background:rgba(255,255,255,.96)!important;color:#5146a8!important;border-color:rgba(112,99,177,.22)!important}
+#dashboard [class*="card"],#dashboard [class*="panel"],#dashboard [class*="box"],#dashboard [class*="stat"],#dashboard [class*="metric"],#dashboard [class*="workspace"],#dashboard [class*="table"],
+.page-view [class*="card"],.page-view [class*="panel"],.page-view [class*="box"],.page-view [class*="stat"],.page-view [class*="metric"],.page-view [class*="workspace"],.page-view [class*="table"],
+#wallet [class*="card"],#wallet [class*="panel"],#teamWorkspace [class*="card"],#teamWorkspace [class*="panel"],
+.card,.panel,.metric,.welcome-card,.network-card,.balance-card,.profit-box,.expenses-card,.dashboard-insights-card,.profile-card,.section-card,.member-plan-panel,.member-plan-feature,.task-card,.activity-card,.quick-action-card,.stat-card,.chart-card,.table-wrap,.empty-state,.profile-row,.profile-stat-card,.withdraw-info-card,.feature-detail-panel,.feature-workspace,.ref-body,.schedule-row,.team-member-row,.leaderboard-stat,.challenge-launch-card,.app-promo{
+ background:var(--gb-surface)!important;background-image:none!important;color:var(--gb-ink)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:var(--gb-shadow)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px
+}
+#dashboard [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span,div),#dashboard [class*="panel"] :is(h1,h2,h3,h4,p,label,small,strong,span),
+.page-view [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span),.page-view [class*="panel"] :is(h1,h2,h3,h4,p,label,small,strong,span),
+#dashboard :is(h1,h2,h3,h4,p,label,small,.muted,.eyebrow),.page-view :is(h1,h2,h3,h4,p,label,small,.muted,.eyebrow){color:var(--gb-ink)!important;-webkit-text-fill-color:var(--gb-ink)!important}
+#dashboard .muted,#dashboard .admin-muted,#dashboard small,.page-view .muted,.page-view small{color:var(--gb-muted)!important;-webkit-text-fill-color:var(--gb-muted)!important}
+#dashboard .balance-card,#dashboard .balance-card.blue,#dashboard .balance-card.purple,#dashboard .balance-card.red,#dashboard .balance-card.green,#dashboard .balance-card.orange,#dashboard .network-card{background:var(--gb-surface)!important;background-image:none!important;color:var(--gb-ink)!important}
+#dashboard input,#dashboard select,#dashboard textarea,.page-view input,.page-view select,.page-view textarea,#wallet input,#wallet select,#wallet textarea{background:rgba(255,255,255,.97)!important;color:var(--gb-ink)!important;border:1px solid var(--gb-line)!important}
+#dashboard input::placeholder,#dashboard textarea::placeholder,.page-view input::placeholder,.page-view textarea::placeholder{color:#73788c!important}
+#dashboard button,.page-view button{border-radius:10px}
+@media(max-width:760px){#dashboard [class*="card"],.page-view [class*="card"],.page-view [class*="panel"]{border-radius:14px}}
+@media(prefers-reduced-transparency:reduce){#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar,#dashboard [class*="card"],.page-view [class*="card"],.page-view [class*="panel"]{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.98)!important}}
+</style>
 </body>
 </html>
