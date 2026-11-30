@@ -206,6 +206,19 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(quoteId) || payerPhone.length > 32) {
         return json({ error: "Enter a valid quote and payer phone number." }, 400);
       }
+      const { data: quote, error: quoteError } = await admin.from("activation_payment_quotes")
+        .select("payment_method")
+        .eq("id", quoteId)
+        .eq("user_id", caller.id)
+        .maybeSingle();
+      if (quoteError) {
+        console.error("Activation collection quote lookup failed:", quoteError.message);
+        return json({ error: "The payment quote could not be verified." }, 503);
+      }
+      if (!quote) return json({ error: "This activation quote is invalid or belongs to another account." }, 400);
+      if (!["mobile_money", "mtn_mobile_money", "airtel_money"].includes(quote.payment_method)) {
+        return json({ error: "This payment method cannot use Mobile Money prompt collection." }, 400);
+      }
       const obpaySecret = Deno.env.get("OBPAY_SECRET_KEY");
       if (!obpaySecret) return json({ error: "Automatic Mobile Money payment is temporarily unavailable." }, 503);
       const { data: attempt, error: attemptError } = await admin.rpc("create_obpay_activation_attempt", {
