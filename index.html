@@ -8243,6 +8243,17 @@ html body #dashboard[aria-busy="true"]::before{
     grid-row:auto!important;
   }
 }
+
+/* Keep the member workspace genuinely hidden until the activation check passes.
+   Some .main display rules can otherwise override the browser's default [hidden]. */
+html body #dashboard[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+html body #genzActivationGate[aria-hidden="true"]{
+  display:none!important;
+}
 </style>
 </head>
 
