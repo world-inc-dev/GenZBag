@@ -9947,16 +9947,19 @@ function getActivationPackageCode(record){
  return ['basic','standard','premium'].includes(requested)?requested:'basic';
 }
 async function loadMemberActivationPricing(member=currentMember){
- if(!member?.id)return null;
- if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages))return activationOptions;
- const result=await callActivationCheckout({action:'get_options'});
- if(!Array.isArray(result?.packages)||!result.packages.length)throw Error('Activation prices are unavailable.');
+ if(!member?.id||!supabaseClient)return null;
+ if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages)&&activationOptions.packages.length)return activationOptions;
+ // Read-only pricing endpoint: dashboard display does not depend on payment-channel configuration.
+ const {data,error}=await supabaseClient.functions.invoke('activation-price-display',{body:{}});
+ if(error)throw Error(data?.error||error.message||'Activation prices are unavailable.');
+ if(data?.error)throw Error(data.error);
+ if(!Array.isArray(data?.packages)||!data.packages.length)throw Error('Activation prices are unavailable.');
  if(currentMember?.id===member.id){
-  activationOptions=result;
+  activationOptions=data;
   activationOptionsUserId=member.id;
-  updateActivationCountry(result.country);
+  updateActivationCountry(data.country);
  }
- return result;
+ return data;
 }
 function renderDashboardActivationStatus(record,error,country,pricing){
  const element=document.getElementById('dashboardActivationStatusValue');
