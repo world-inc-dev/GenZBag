@@ -1432,6 +1432,23 @@ $('activationTable').addEventListener('click',async e=>{
 $('withdrawalTable').addEventListener('click',async e=>{const b=e.target.closest('[data-withdraw-action]');if(!b)return;const row=b.closest('[data-withdrawal]'),decision=b.dataset.withdrawAction;if(!confirm('Confirm '+decision.replace('_',' ')+' for this withdrawal?'))return;let provider_reference='';if(decision==='paid'){provider_reference=String(prompt('Enter the genuine mobile-money transaction reference:')||'').trim();if(provider_reference.length<5){alert('A valid transaction reference is required.');return;}}const note=prompt('Optional administrator note:');if(note===null)return;b.disabled=true;try{const r=await adminAction({action:'review_withdrawal',id:row.dataset.withdrawal,status:decision,note,provider_reference});alert(r.message||'Withdrawal decision saved.');await loadWithdrawals();await loadOverview();}catch(err){alert(err.message);b.disabled=false;}});
 if(adminSupabase){adminSupabase.auth.getSession().then(({data,error})=>{if(error){showLogin();return;}if(data.session)requireAdmin(data.session);else showLogin();});adminSupabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showLogin();});}else{showLogin();setMsg('loginMessage',supabaseInitError||'Sign-in service did not load. Check your connection and try again; your details will stay on this page.',true);}
 </script>
+
+<style id="genzbag-admin-live-theme-override-v2">
+:root{color-scheme:light;--bg:#f7f5ff;--panel:rgba(255,255,255,.88);--panel2:rgba(255,255,255,.94);--line:rgba(104,94,150,.18);--text:#202333;--muted:#596078;--gold:#6656a8;--gold2:#5146a8;--green:#28734c;--red:#b93855}
+html,body{min-height:100%;background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-attachment:fixed!important;color:#202333!important}
+body{background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;color:#202333!important}
+.shell,.layout,.main{background:transparent!important;color:#202333!important}
+.top,.side{background:rgba(255,255,255,.86)!important;color:#202333!important;border-color:rgba(255,255,255,.95)!important;box-shadow:0 8px 28px rgba(55,50,90,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand,.side-label,.nav a,.nav button,.top :is(span,a,button){color:#202333!important}
+.nav a.active,.nav button.active,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.95)!important;color:#5146a8!important}
+.panel,.metric,.login-card,.modal-card,.chart-panel,.task-form-panel,.task-list-panel,.task-review-panel,.finance-report-panel,.finance-statement-card,.withdrawal-diagram-card,.recent-panel,.queue-panel,.table-wrap,.notice{background:rgba(255,255,255,.88)!important;color:#202333!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 12px 32px rgba(55,50,90,.09)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span),.login-card :is(h1,h2,h3,h4,p,label,small,strong,span),.chart-panel :is(h1,h2,h3,h4,p,label,small,strong,span){color:#202333!important}
+input,select,textarea{background:#fff!important;color:#202333!important;border-color:rgba(104,94,150,.22)!important}
+input::placeholder,textarea::placeholder{color:#73788c!important}
+.btn:not(.danger),button.secondary{color:#342d62!important;border-color:rgba(104,94,150,.24)!important}
+@media(prefers-reduced-transparency:reduce){.top,.side,.panel,.metric,.login-card,.modal-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
+</style>
+
 </body>
 </html>
 <!-- Pages deployment refresh: 2026-11-26 -->
