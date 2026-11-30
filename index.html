@@ -9496,9 +9496,11 @@ async function showDashboard(){
   setPublicShellInert(false);
   removeSessionNotice();
   authGate.classList.add('hidden');
-  if(currentMember?.app_metadata?.role==='admin')hideActivationGate();
-  else await refreshActivationGate();
-  const ready=!activationGate?.classList.contains('visible');
+  let ready=false;
+  if(currentMember?.app_metadata?.role==='admin'){
+   hideActivationGate();
+   ready=true;
+  }else ready=await refreshActivationGate();
   if(dashboard)dashboard.hidden=!ready;
   document.documentElement.classList.remove('genz-app-booting');
   return ready;
@@ -9821,8 +9823,8 @@ function renderActivationGate(record,error,country){
  void loadActivationOptions(status==='rejected'||status==='refunded');
 }async function refreshActivationGate(){
  const version=++activationCheckVersion,member=currentMember;
- if(!member)return;
- if(member.app_metadata?.role==='admin'){hideActivationGate();return;}
+ if(!member)return false;
+ if(member.app_metadata?.role==='admin'){hideActivationGate();return true;}
  if(activationPendingAttempt?.userId!==member.id)activationPendingAttempt=null;
  const firstAttemptCheck=activationAttemptCheckUserId!==member.id;
  const previousPendingAttempt=activationPendingAttempt?.userId===member.id;
@@ -9830,7 +9832,7 @@ function renderActivationGate(record,error,country){
   supabaseClient.from('activation_payment_submissions').select('status,admin_note,created_at,reviewed_at,activated_at,package_code,amount,currency,payment_method,payment_reference,payment_provider,provider_transaction_id').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
   supabaseClient.from('profiles').select('country,country_code').eq('id',member.id).maybeSingle()
  ]);
- if(version!==activationCheckVersion||currentMember?.id!==member.id)return;
+ if(version!==activationCheckVersion||currentMember?.id!==member.id)return false;
  let activationResult=initialActivationResult;
  const initialStatus=String(initialActivationResult.data?.status||'').toLowerCase();
  const providerCheckDue=Date.now()-activationLastProviderCheckAt>=45000;
@@ -9871,13 +9873,15 @@ function renderActivationGate(record,error,country){
   }catch(error){console.warn('Mobile Money status check:',error);}
  }
  const country=String(profileResult.data?.country||member.user_metadata?.country||'').trim();
- renderActivationGate(activationResult.data,activationResult.error||profileResult.error||null,country);
+ const activationError=activationResult.error||profileResult.error||null;
+ renderActivationGate(activationResult.data,activationError,country);
  if(activationAttemptFailed&&!activationResult.data&&!activationResult.error){
   activationAttemptNotice='The payment was not completed. Choose a package to try again.';
   activationStatusEl.textContent=activationAttemptNotice;
  }
  renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null,profileResult.data?.country);
  void loadMemberReferralCommissions(member);
+ return !activationError&&String(activationResult.data?.status||'').toLowerCase()==='verified';
 }
 activationGate?.addEventListener('click',async event=>{
  const retryButton=event.target.closest('[data-activation-retry]');
