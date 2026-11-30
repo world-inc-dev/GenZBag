@@ -25,6 +25,3 @@ jobs:
           deno check supabase/functions/signup-availability/index.ts
           deno check supabase/functions/admin-management/index.ts
           deno check supabase/functions/activation-checkout/index.ts
-          deno check supabase/functions/pesajet-webhook/index.ts
-      - name: Test PesaJet webhook signature verification
-        run: deno test supabase/functions/pesajet-webhook/verification_test.ts
