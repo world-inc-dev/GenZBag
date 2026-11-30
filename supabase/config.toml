@@ -12,6 +12,12 @@ verify_jwt = false
 [functions.activation-checkout]
 verify_jwt = true
 
+[functions.wallet-topup]
+verify_jwt = true
+
+[functions.withdrawal-payout]
+verify_jwt = true
+
 [functions.obpay-webhook]
 verify_jwt = false
 

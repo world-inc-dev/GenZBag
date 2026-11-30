@@ -1048,7 +1048,10 @@ async function loadFinanceSnapshot(){
   {label:'Member commissions · outstanding',value:financialAmount(summary,'referral_commissions_outstanding','referral commissions outstanding'),kind:'obligation'},
   {label:'Other rewards · credited',value:financialAmount(summary,'other_rewards_credited','other rewards credited'),kind:'credit'},
   {label:'Other rewards · outstanding',value:financialAmount(summary,'other_rewards_outstanding','other rewards outstanding'),kind:'obligation'},
-  {label:'Withdrawals · reserved',value:financialAmount(summary,'withdrawals_reserved','withdrawals reserved'),kind:'obligation'}
+  {label:'Withdrawals · reserved',value:financialAmount(summary,'withdrawals_reserved','withdrawals reserved'),kind:'obligation'},
+  {label:'Wallet top-ups · gross member payments',value:financialAmount(summary,'wallet_topups_gross','gross wallet top-ups'),kind:'obligation'},
+  {label:'Wallet top-ups · ObPay fees',value:financialAmount(summary,'wallet_topup_provider_fees','wallet top-up provider fees'),kind:'out'},
+  {label:'Wallet top-ups · net spend-only credits',value:financialAmount(summary,'wallet_topups_net_credited','net wallet top-ups'),kind:'obligation'}
  ];
  const max=Math.max(1,...entries.map(entry=>Math.abs(entry.value)));
  const retained=financialAmount(summary,'platform_retained_before_expenses','platform retained before expenses');

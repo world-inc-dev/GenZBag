@@ -8243,7 +8243,6 @@ html body #dashboard[aria-busy="true"]::before{
     grid-row:auto!important;
   }
 }
-
 /* Keep the member workspace genuinely hidden until the activation check passes.
    Some .main display rules can otherwise override the browser's default [hidden]. */
 html body #dashboard[hidden]{
@@ -8293,6 +8292,30 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFxNote{
  margin:8px 0 0!important;
 }
+</style>
+<style id="genzbag-wallet-topup-v1">
+#walletTopupPanel{
+  margin-top:14px;
+  padding:clamp(16px,3vw,24px);
+  border:1px solid #dfe7ef;
+  border-radius:18px;
+  background:#fff;
+  color:#18263b;
+  box-shadow:0 12px 30px rgba(27,48,78,.08);
+}
+#walletTopupPanel h3{margin:0 0 8px;color:#17243b;font-size:18px}
+#walletTopupPanel>p{color:#607086;font-size:12px;line-height:1.6}
+#walletTopupForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-top:16px}
+#walletTopupForm .feature-field{margin:0;color:#3d4d62;font-size:11px;font-weight:800}
+#walletTopupForm .feature-field input{min-height:44px;padding:10px 12px;border:1px solid #d7e0ea;border-radius:10px;background:#fff;color:#17243b;font-size:14px}
+#walletTopupForm .activity-btn{grid-column:1/-1;min-height:46px;border:0;border-radius:11px;background:#087f63;color:#fff;font-weight:900}
+#walletTopupPanel .activity-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1f7f5;color:#4f6c63;font-size:10px;line-height:1.55}
+#walletTopupFeedback{min-height:18px;color:#12654e;font-size:11px;font-weight:800}
+#walletTopupCheckButton{width:100%;margin:4px 0 8px;border:1px solid #b7d4ca;border-radius:10px;background:#eef8f3;color:#11634d}
+.wallet-topup-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:11px;border:1px solid #e3e9f0;border-radius:11px;background:#fbfcfe}
+.wallet-topup-history-item strong{display:block;color:#18263b;font-size:12px}
+.wallet-topup-history-item small{display:block;margin-top:4px;color:#718096;font-size:9px;line-height:1.5}
+@media(max-width:560px){#walletTopupForm{grid-template-columns:1fr;gap:8px}#walletTopupForm .activity-btn{grid-column:auto}.wallet-topup-history-item{align-items:flex-start}}
 </style>
 </head>
 
@@ -9234,7 +9257,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
     <div class="wallet-body">
       <div class="deposit-box">
-        <small>TOTAL DEPOSIT</small>
+        <small>TOTAL TOP-UP CREDITED</small>
         <strong>UGX 0</strong>
       </div>
 
@@ -9256,6 +9279,23 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
     <div class="feature-workspace-head"><h2 id="featureTitle">Leaderboard</h2><span class="feature-status" id="featureStatus">PREVIEW · SETUP REQUIRED</span></div>
     <p id="featureDescription">See how members are progressing across GenZBag.</p>
     <div class="feature-notice" id="featureNotice">This section is being prepared. No balance changes or payments are made from this preview.</div>
+    <section class="feature-detail-panel wallet-topup-panel" id="walletTopupPanel" hidden>
+      <h3>Add funds to your GenZBag wallet</h3>
+      <p>Enter a UGX amount and an MTN or Airtel number. ObPay will send a payment prompt; approve it on your phone. Your spend-only wallet credit is the payment amount minus ObPay's confirmed fee.</p>
+      <form id="walletTopupForm">
+        <label class="feature-field">Amount (UGX)
+          <input id="walletTopupAmount" type="number" min="1" max="10000000" step="1" inputmode="numeric" required placeholder="Enter amount">
+        </label>
+        <label class="feature-field">MTN or Airtel number
+          <input id="walletTopupPhone" type="tel" maxlength="16" inputmode="tel" autocomplete="tel" required placeholder="07XXXXXXXX">
+        </label>
+        <button class="activity-btn" id="walletTopupSubmit" type="submit">＋ Add funds</button>
+      </form>
+      <p class="activity-note">Top-up funds can be spent on eligible GenZBag wallet purchases but are not withdrawable. Never share your mobile-money PIN.</p>
+      <p id="walletTopupFeedback" class="withdraw-status-line" role="status" aria-live="polite"></p>
+      <button class="activity-btn" id="walletTopupCheckButton" type="button" hidden>Check payment status</button>
+      <div id="walletTopupHistory" aria-live="polite"></div>
+    </section>
     <section class="referral-bonus-panel" id="referralBonusPanel" hidden style="margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(145deg,#0a2a6b,#123f70);color:#fff">
       <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#9fe8e2">DIRECT REFERRAL REWARD</div>
       <h3 style="margin:8px 0;color:#fff;font-size:25px">UGX 10,500</h3>
@@ -9299,7 +9339,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
     </div>
     <div id="withdrawalRulesPanel" class="withdrawal-page" hidden>
       <header class="withdraw-page-heading"><div><span class="withdraw-page-kicker">GENZBAG WALLET</span><h2>Withdraw Funds</h2><p>Request a secure mobile-money payout.</p></div><span class="withdraw-heading-icon">↗</span></header>
-      <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your balance of <strong id="withdrawWarningBalance">UGX 0</strong> is below the minimum withdrawal of <strong>UGX 23,000</strong>. Top up your balance to withdraw.</p></div>
+      <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your withdrawable reward balance of <strong id="withdrawWarningBalance">UGX 0</strong> is below the minimum withdrawal of <strong>UGX 23,000</strong>. Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
       <div class="withdraw-form-card">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">MOBILE MONEY</span><h3>Amount to Withdraw (UGX)</h3></div><span class="withdraw-live-pill">SECURE</span></div>
         <label class="withdraw-amount-field"><span class="withdraw-currency-label">UGX</span><input id="withdrawAmountInput" type="number" min="23000" step="1" inputmode="numeric" placeholder="Enter amount.."></label>
@@ -9312,12 +9352,12 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
           <div><span>Requested Amount</span><strong id="withdrawRequestedAmount">—</strong></div>
           <div class="withdraw-fee-row"><span>Service Fees (0.80%)</span><strong id="withdrawServiceFee">—</strong></div>
           <div class="withdraw-total-row"><span>Total Deducted from Balance</span><strong id="withdrawTotalDeducted">—</strong></div>
-          <div class="withdraw-net"><span>You Will Receive</span><strong id="withdrawNetReceive">—</strong></div>
+          <div class="withdraw-net"><span>Requested payout before ObPay fee</span><strong id="withdrawNetReceive">—</strong></div>
         </div>
         <p id="withdrawEligibilityStatus" class="withdraw-status-line">Sign in to check eligibility.</p>
         <div class="withdraw-qualification"><span>Active direct referrals</span><strong id="withdrawDirectActiveCount">0 / 3</strong><small>3 active direct referrals are required.</small></div>
         <button class="activity-btn" id="withdrawRequestButton" type="button" disabled>➤ &nbsp; Submit Withdrawal Request</button>
-        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">Your request is reviewed before payout. The requested amount plus the 0.80% service fee is deducted from your wallet.</p>
+        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">Automatic payout is paused until ObPay’s saved fee mode is confirmed. Requests remain under manual review. ObPay’s fee is deducted from the requested payout amount; the final received amount is confirmed by the provider.</p>
       </div>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
       <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 23,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>0.80%</strong></div></div>
@@ -9325,9 +9365,9 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <section id="withdrawSuccessCard" class="withdraw-success-card" role="status" aria-live="polite" hidden>
         <div class="withdraw-success-heading"><span class="withdraw-success-check">✓</span><h3>Withdrawal Initiated Successfully</h3></div>
         <p>Your request for <strong id="withdrawSuccessAmount">UGX 0</strong> has been queued for processing.</p>
-        <p>Request ID: <strong id="withdrawSuccessRequestId">—</strong> · Status: <strong>Pending approval</strong></p>
+        <p>Request ID: <strong id="withdrawSuccessRequestId">—</strong> · Status: <strong id="withdrawSuccessStatus">Pending review</strong></p>
         <p>A total of <strong id="withdrawSuccessReserved">UGX 0</strong> has been deducted from your available balance, including a service fee of <strong id="withdrawSuccessFee">UGX 0</strong>.</p>
-        <p>You'll receive <strong id="withdrawSuccessNet">UGX 0</strong> to <strong id="withdrawSuccessNetwork">MTN</strong> <strong id="withdrawSuccessPhone"></strong> after approval and payout.</p>
+        <p>Requested payout before ObPay’s provider fee: <strong id="withdrawSuccessNet">UGX 0</strong> to <strong id="withdrawSuccessNetwork">MTN</strong> <strong id="withdrawSuccessPhone"></strong>. Final amount is confirmed by the provider after payout.</p>
         <button type="button" id="withdrawAnotherButton" class="activity-btn">Make another request</button>
       </section>
     </div>
@@ -10215,7 +10255,7 @@ const featureContent={
  leaderboard:{icon:'🏆',title:'E-Tournament Leaderboard',description:'Weekly ranking of the top 20 GenZBag recruiters, refreshed from verified referral registration records.',notice:'Your weekly direct-referral count and the top 20 recruiters are shown below. The tournament week runs Monday to Sunday in East Africa Time.'},
  voucher:{icon:'🎟️',title:'Voucher',description:'A place to view and redeem official GenZBag vouchers when voucher campaigns are available.',notice:'Voucher issuance and redemption are not enabled yet. Do not pay anyone for a voucher code or share your account password.'},
  'pay-client':{icon:'🤝',title:'Pay for Client',description:'Pay any amount toward a direct downline member’s activation fee. Instalments are supported.',notice:'Secure wallet payments are processed server-side. A client is activated automatically after the full UGX 18,500 fee is paid.'},
- deposit:{icon:'➕',title:'Deposit',description:'A planned area for adding funds to your GenZBag account and viewing deposit instructions.',notice:'Deposits are not enabled from this screen. No mobile-money or bank payment should be sent to an unofficial number. Official payment instructions will be shown only after verification and payment integration.'},
+ deposit:{icon:'➕',title:'Add Funds',description:'Add spend-only funds to your GenZBag wallet using a verified MTN or Airtel mobile-money collection.',notice:'Top-ups are credited only after ObPay confirms payment and its fee. The net credit is spendable in GenZBag but cannot be withdrawn. Do not share your mobile-money PIN.'},
  'withdraw-balance':{icon:'💰',title:'Withdraw balance',description:'Request a mobile-money payout from your eligible referral balance.',notice:'Minimum UGX 23,000 and 3 active direct referrals. Requests are reviewed by the GenZBag team; approval is not an instant payout.'},
  'withdraw-chat':{icon:'💬',title:'Withdraw chat with foreigners',description:'View eligible rewards associated with approved Chat with Foreigners activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Only approved and funded rewards can become withdrawable.'},
  'withdraw-tiktok':{icon:'🎬',title:'Withdraw TikTok videos',description:'View eligible rewards associated with approved TikTok video activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on fake views or engagement.'},
@@ -10431,7 +10471,7 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   const featureNotice=document.getElementById('featureNotice');
   featureNotice.textContent=feature.notice;
   featureNotice.hidden=featureKey==='leaderboard';
-  document.getElementById('featureStatus').textContent=featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(featureKey==='withdraw-balance'?'LIVE WITHDRAWAL REQUESTS':'PREVIEW · SETUP REQUIRED'))));
+  document.getElementById('featureStatus').textContent=featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED')))));
 
   let learningPanel=document.getElementById('genzLearningPanel');
   if(!learningPanel){
@@ -10452,13 +10492,13 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   }
 
   document.getElementById('withdrawalRulesPanel').hidden=featureKey!=='withdraw-balance';
-  const panelMap={'leaderboard':'leaderboardPanel','pay-client':'payClientPanel','voucher-buy':'voucherBuyPanel','voucher-activate':'voucherActivatePanel','voucher-history':'voucherHistoryPanel','withdraw-history':'withdrawHistoryPanel','welcome-bonus':'referralBonusPanel'};
+  const panelMap={'leaderboard':'leaderboardPanel','pay-client':'payClientPanel','voucher-buy':'voucherBuyPanel','voucher-activate':'voucherActivatePanel','voucher-history':'voucherHistoryPanel','withdraw-history':'withdrawHistoryPanel','welcome-bonus':'referralBonusPanel','deposit':'walletTopupPanel'};
   const isVoucherFeature=['voucher-buy','voucher-activate','voucher-history'].includes(featureKey);
   document.getElementById('voucherTabs').hidden=!isVoucherFeature;
   document.getElementById('featureWorkspace').classList.toggle('voucher-mode',isVoucherFeature);
   document.getElementById('featureWorkspace').classList.toggle('pay-client-mode',featureKey==='pay-client');
   document.getElementById('featureWorkspace').classList.toggle('withdraw-mode',['withdraw-balance','withdraw-history'].includes(featureKey));
-  ['leaderboardPanel','payClientPanel','voucherBuyPanel','voucherActivatePanel','voucherHistoryPanel','withdrawHistoryPanel','referralBonusPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=panelMap[featureKey]!==id;});
+  ['leaderboardPanel','payClientPanel','voucherBuyPanel','voucherActivatePanel','voucherHistoryPanel','withdrawHistoryPanel','referralBonusPanel','walletTopupPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=panelMap[featureKey]!==id;});
   if(isVoucherFeature)setVoucherTab(featureKey);
   if(featureKey==='leaderboard')loadWeeklyLeaderboard();
   if(featureKey==='welcome-bonus')loadDirectReferralBonusStatus();
@@ -10466,6 +10506,7 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   if(featureKey==='voucher-buy')document.getElementById('voucherAccountBalance').textContent='UGX '+Math.max(0,currentAvailableBalance).toLocaleString();
   if(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey))loadVoucherSummary();
   if(featureKey==='withdraw-history')loadWithdrawalHistory();
+  if(featureKey==='deposit')loadWalletTopupHistory();
  }
  const category=a.dataset.activityCategory;
  if(category){
@@ -11697,6 +11738,74 @@ function renderWithdrawalQuote(){
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
+document.querySelector('#wallet .wallet-btn.add-funds')?.addEventListener('click',()=>document.querySelector('[data-feature="deposit"]')?.click());
+document.querySelector('#wallet .wallet-btn.withdraw')?.addEventListener('click',()=>document.querySelector('[data-feature="withdraw-balance"]')?.click());
+async function loadWalletTopupHistory(){
+ const box=document.getElementById('walletTopupHistory');if(!box)return;
+ if(!currentMember){box.textContent='Sign in to view wallet top-ups.';return;}
+ box.textContent='Loading top-up history…';
+ const {data,error}=await supabaseClient.from('wallet_topup_intents')
+  .select('transaction_reference,expected_amount,provider_fee,credited_amount,status,created_at')
+  .eq('user_id',currentMember.id).order('created_at',{ascending:false}).limit(10);
+ if(error){box.textContent='Top-up history is unavailable.';console.warn('Wallet top-up history:',error);return;}
+ if(!data?.length){box.textContent='No wallet top-ups yet.';return;}
+ const hasOpenTopup=data.some(x=>['initiating','pending','processing'].includes(String(x.status||'')));
+ const checkButton=document.getElementById('walletTopupCheckButton');if(checkButton)checkButton.hidden=!hasOpenTopup;
+ if(hasOpenTopup){const feedback=document.getElementById('walletTopupFeedback');if(feedback&&!feedback.textContent)feedback.textContent='A top-up is still awaiting confirmation. Check its status before starting another.';}
+ box.innerHTML='<h3 style="margin:18px 0 8px">Recent top-ups</h3>'+data.map(x=>{
+  const status=String(x.status||'pending'),confirmed=status==='confirmed';
+  const amount=Number(x.expected_amount||0),fee=Number(x.provider_fee||0),credit=Number(x.credited_amount||0);
+  const details=confirmed?'ObPay fee UGX '+fee.toLocaleString()+' · Wallet credited UGX '+credit.toLocaleString():'Status: '+escapeText(status.replace(/_/g,' '));
+  return '<article class="wallet-topup-history-item"><div><strong>UGX '+amount.toLocaleString()+'</strong><small>'+details+'<br>'+escapeText(x.transaction_reference)+' · '+new Date(x.created_at).toLocaleString('en-GB')+'</small></div><span class="withdraw-state '+(confirmed?'paid':status==='failed'?'rejected':'')+'">'+escapeText(status.replace(/_/g,' ').toUpperCase())+'</span></article>';
+ }).join('');
+}
+document.getElementById('walletTopupForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const amount=Number(document.getElementById('walletTopupAmount')?.value||0);
+ const phone=String(document.getElementById('walletTopupPhone')?.value||'').trim();
+ const button=document.getElementById('walletTopupSubmit'),feedback=document.getElementById('walletTopupFeedback');
+ const checkButton=document.getElementById('walletTopupCheckButton');
+ if(!currentMember){feedback.textContent='Sign in to add wallet funds.';return;}
+ if(!Number.isSafeInteger(amount)||amount<1||amount>10000000){feedback.textContent='Enter a whole UGX amount from 1 to 10,000,000.';return;}
+ if(phone.replace(/[^0-9]/g,'').length<9||phone.replace(/[^0-9]/g,'').length>15){feedback.textContent='Enter a valid MTN or Airtel number.';return;}
+ button.disabled=true;button.textContent='Starting payment…';feedback.textContent='Creating a secure payment request…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('wallet-topup',{body:{action:'collect',amount,payer_phone:phone}});
+  if(error)throw new Error(data?.error||error.message||'Could not start the wallet top-up.');
+  if(data?.error)throw new Error(data.error);
+  const status=String(data?.status||'processing');
+  feedback.textContent=status==='failed'?'ObPay could not start this payment. Check the number and try again.':(status==='confirmed'?'Payment confirmed. Wallet credit: UGX '+Number(data.credited_amount||0).toLocaleString()+' after the ObPay fee.':(data?.message||'Approve the payment prompt on your phone, then check its status.'));
+  checkButton.hidden=!['pending','processing'].includes(status);
+  if(status==='confirmed')await loadMemberWallet();
+  await loadWalletTopupHistory();
+ }catch(error){feedback.textContent=error.message||'Could not start the wallet top-up.';}
+ finally{button.disabled=false;button.textContent='＋ Add funds';}
+});
+document.getElementById('walletTopupCheckButton')?.addEventListener('click',async event=>{
+ const button=event.currentTarget,feedback=document.getElementById('walletTopupFeedback');
+ button.disabled=true;button.textContent='Checking…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('wallet-topup',{body:{action:'check'}});
+  if(error)throw new Error(data?.error||error.message||'Could not check the top-up.');
+  if(data?.error)throw new Error(data.error);
+  const status=String(data?.status||'pending');
+  if(status==='confirmed'){
+   feedback.textContent='Payment confirmed. ObPay fee: UGX '+Number(data.fee||0).toLocaleString()+' · Wallet credited: UGX '+Number(data.credited_amount||0).toLocaleString()+'.';
+   button.hidden=true;await loadMemberWallet();
+  }else if(status==='failed'){
+   feedback.textContent='ObPay confirmed that the payment failed. You can start a new top-up.';
+   button.hidden=true;
+  }else if(status==='not_found'){
+   feedback.textContent='No top-up payment was found.';
+   button.hidden=true;
+  }else{
+   feedback.textContent='Payment is still pending. Do not start another top-up until this one is confirmed or failed.';
+   button.hidden=false;
+  }
+  await loadWalletTopupHistory();
+ }catch(error){feedback.textContent=error.message||'Could not check the top-up status.';}
+ finally{button.disabled=false;button.textContent='Check payment status';}
+});
 function renderWithdrawalEligibility(){
  const count=Number(currentDirectActiveReferrals||0),balance=Number(currentWithdrawableBalance||0);
  const countEl=document.getElementById('withdrawDirectActiveCount'),balanceEl=document.getElementById('withdrawAvailableBalance');
@@ -11715,20 +11824,23 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
  const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
  if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
- if(!confirm('Submit UGX '+amount.toLocaleString()+' withdrawal to '+network.toUpperCase()+' '+mobile+'? Service fee (0.80%): UGX '+fee.toLocaleString()+'. You will receive UGX '+net.toLocaleString()+'. Total wallet deduction: UGX '+total.toLocaleString()+'.'))return;
+ if(!confirm('Submit UGX '+amount.toLocaleString()+' withdrawal to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (0.80%): UGX '+fee.toLocaleString()+'. ObPay’s provider fee is deducted from the requested payout, so the final received amount may be lower. Total wallet deduction: UGX '+total.toLocaleString()+'.'))return;
  button.disabled=true;button.textContent='Submitting…';msg.textContent='Securing your request…';
  try{
-  const {data,error}=await supabaseClient.rpc('create_withdrawal_request',{p_amount:amount,p_network:network,p_mobile_number:mobile});
-  if(error)throw error;
+  const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'submit',amount,network,mobile_number:mobile}});
+  if(error)throw new Error(data?.error||error.message||'Could not submit your withdrawal request.');
+  if(data?.error)throw new Error(data.error);
   const actualFee=Number(data.service_fee??fee),actualNet=Number(data.net_receive??net),actualTotal=Number(data.total_deducted??(amount+actualFee));
   const money=n=>'UGX '+Number(n).toLocaleString('en-UG');
   document.getElementById('withdrawSuccessAmount').textContent=money(amount);
   document.getElementById('withdrawSuccessRequestId').textContent=String(data.request_id||'Submitted');
+  document.getElementById('withdrawSuccessStatus').textContent=String(data.status||'pending').replace(/_/g,' ');
   document.getElementById('withdrawSuccessReserved').textContent=money(actualTotal);
   document.getElementById('withdrawSuccessFee').textContent=money(actualFee);
   document.getElementById('withdrawSuccessNet').textContent=money(actualNet);
   document.getElementById('withdrawSuccessNetwork').textContent=network.toUpperCase();
   document.getElementById('withdrawSuccessPhone').textContent=mobile;
+  msg.textContent=data.message||'Your withdrawal request has been submitted.';
   document.getElementById('withdrawSuccessCard').hidden=false;
   document.querySelector('#featureWorkspace.withdraw-mode .withdraw-form-card').hidden=true;
   document.getElementById('withdrawAmountInput').value='';
@@ -11747,14 +11859,25 @@ async function loadWithdrawalHistory(){
  const member=await ensureMemberSession();
  if(!member){box.textContent='Sign in to view your requests.';return;}
  box.textContent='Loading…';
- const {data,error}=await supabaseClient.from('withdrawal_requests').select('amount,currency,status,created_at,admin_note,payout_details,provider_reference').eq('user_id',currentMember.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await supabaseClient.from('withdrawal_requests').select('id,amount,currency,status,created_at,admin_note,payout_details,provider_reference,payout_reference,recipient_gets,provider_fee').eq('user_id',currentMember.id).order('created_at',{ascending:false}).limit(50);
  if(error){box.textContent='History unavailable.';console.warn(error);return;}
  if(!data?.length){box.textContent='No withdrawal requests yet.';return;}
  box.innerHTML=data.map(x=>{
-  const d=x.payout_details||{},state=String(x.status||'pending'),fee=Number(d.service_fee||0),net=Number(d.net_receive||Number(x.amount)-fee);
-  return '<article class="withdraw-history-item"><div><strong>UGX '+Number(x.amount).toLocaleString()+' · '+escapeText(String(d.network||'mobile money').toUpperCase())+'</strong><small>'+escapeText(d.mobile_number||'')+' · Net UGX '+net.toLocaleString()+'<br>'+new Date(x.created_at).toLocaleString('en-GB')+(x.admin_note?' · '+escapeText(x.admin_note):'')+(x.provider_reference?' · Ref: '+escapeText(x.provider_reference):'')+'</small></div><span class="withdraw-state '+(state==='paid'?'paid':state==='rejected'?'rejected':'')+'">'+escapeText(state.replace(/_/g,' ').toUpperCase())+'</span></article>';
+  const d=x.payout_details||{},state=String(x.status||'pending'),fee=Number(d.service_fee||0),net=Number(x.recipient_gets??d.provider_recipient_gets??d.net_receive??Number(x.amount)-fee);
+  const payoutLine=state==='paid'?'Received UGX '+net.toLocaleString()+' · ObPay fee UGX '+Number(x.provider_fee??d.provider_fee??0).toLocaleString():'Requested before ObPay fee: UGX '+Number(d.net_receive||x.amount).toLocaleString();
+  return '<article class="withdraw-history-item"><div><strong>UGX '+Number(x.amount).toLocaleString()+' · '+escapeText(String(d.network||'mobile money').toUpperCase())+'</strong><small>'+escapeText(d.mobile_number||'')+' · '+payoutLine+'<br>'+new Date(x.created_at).toLocaleString('en-GB')+(x.admin_note?' · '+escapeText(x.admin_note):'')+((x.provider_reference||x.payout_reference)?' · Ref: '+escapeText(x.provider_reference||x.payout_reference):'')+'</small>'+(state==='processing'?'<button type="button" class="activity-btn" data-withdrawal-check="'+escapeText(x.id)+'" style="margin-top:8px">Check payout status</button>':'')+'</div><span class="withdraw-state '+(state==='paid'?'paid':state==='rejected'?'rejected':'')+'">'+escapeText(state.replace(/_/g,' ').toUpperCase())+'</span></article>';
  }).join('');
 }
+document.getElementById('withdrawHistoryList')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-withdrawal-check]');if(!button)return;
+ button.disabled=true;button.textContent='Checking…';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'check',request_id:button.dataset.withdrawalCheck}});
+  if(error)throw new Error(data?.error||error.message||'Could not check payout status.');
+  if(data?.error)throw new Error(data.error);
+  await loadMemberWallet();await loadWithdrawalHistory();
+ }catch(error){button.disabled=false;button.textContent=error.message||'Check payout status';}
+});
 async function updateTaskEarningsFromLedger(ledgerRows){
  const definitions=[
   {key:'foreign-chat',match:['foreign chat','chat with foreigners']},
@@ -11949,7 +12072,7 @@ function restoreCachedWalletSnapshot(memberId){
   put(cards[0],snapshot.available);put(cards[1],snapshot.withdrawn);put(cards[2],snapshot.pending);put(cards[3],snapshot.team);put(cards[4],snapshot.welcome);
   put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit);
   const taskEls=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(taskEls[index],value));
-  if(snapshot.availableRaw!==undefined){currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=currentAvailableBalance;}
+  if(snapshot.availableRaw!==undefined){currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=Math.max(0,Number(snapshot.withdrawableRaw??snapshot.availableRaw)||0);}
   return true;
  }catch(cacheError){return false;}
 }
@@ -11963,7 +12086,7 @@ async function loadMemberWallet(member=currentMember){
   put(cards[0],snapshot.available||'UGX 0');put(cards[1],snapshot.withdrawn||'UGX 0');put(cards[2],snapshot.pending||'UGX 0');put(cards[3],snapshot.team||'UGX 0');put(cards[4],snapshot.welcome||'UGX 0');
   put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit||'UGX 0');
   const tasks=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(tasks[index],value));
-  currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=currentAvailableBalance;
+  currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=Math.max(0,Number(snapshot.withdrawableRaw??snapshot.availableRaw)||0);
  };
  try{const cached=localStorage.getItem(walletCacheKey);if(cached)paintWalletSnapshot(JSON.parse(cached));}catch(cacheError){}
  // This maintenance RPC must not block visible dashboard values.
@@ -11993,9 +12116,9 @@ async function loadMemberWallet(member=currentMember){
  window.genzbagLatestLedgerRows=rows;
  renderDashboardWalletInsights(rows);
  const signed=items=>items.reduce((n,x)=>n+(x.direction==='credit'?1:-1)*Number(x.amount),0);
- const availableRows=ugx.filter(x=>['referral_commission','withdrawal_debit','withdrawal_reversal','voucher_purchase','client_activation_debit'].includes(x.entry_type));
+ const availableRows=ugx.filter(x=>['referral_commission','withdrawal_debit','withdrawal_reversal','voucher_purchase','client_activation_debit','wallet_topup'].includes(x.entry_type));
  const referralRows=ugx.filter(x=>x.entry_type==='referral_commission');
- const withdrawRows=availableRows;
+ const withdrawRows=availableRows.filter(x=>x.entry_type!=='wallet_topup');
  currentWithdrawableBalance=Math.max(0,signed(withdrawRows));
  const profitRows=ugx.filter(x=>['task_reward','welcome_bonus','direct_referral_bonus','referral_commission','tap_reward','spin_reward'].includes(x.entry_type));
  const welcomeRows=ugx.filter(x=>x.entry_type==='welcome_bonus');
@@ -12009,12 +12132,13 @@ async function loadMemberWallet(member=currentMember){
  const profit=document.getElementById('dashboardNetProfitsValue');if(profit)profit.textContent=money(earned);
  // Keep account activation status separate from wallet totals.
  let withdrawals=[],withdrawalError=null,withdrawalOffset=0;while(true){const page=await supabaseClient.from('withdrawal_requests').select('amount,currency,status,created_at').eq('user_id',member.id).order('created_at',{ascending:false}).range(withdrawalOffset,withdrawalOffset+999);if(page.error){withdrawalError=page.error;break;}const batch=page.data||[];withdrawals.push(...batch);if(batch.length<1000)break;withdrawalOffset+=1000;}
- if(!withdrawalError){const pending=withdrawals.filter(x=>x.currency==='UGX'&&['pending','under_review','approved'].includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const paid=withdrawals.filter(x=>x.currency==='UGX'&&x.status==='paid').reduce((n,x)=>n+Number(x.amount||0),0);if(strong[1])strong[1].textContent=money(paid);if(strong[2])strong[2].textContent=money(pending);}else{console.warn('Dashboard withdrawals refresh failed; retaining the last confirmed withdrawal figures:',withdrawalError);}
- const deposit=document.querySelector('#wallet .deposit-box strong');if(deposit)deposit.textContent=money(0);
+ if(!withdrawalError){const pending=withdrawals.filter(x=>x.currency==='UGX'&&['pending','under_review','approved','processing'].includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const paid=withdrawals.filter(x=>x.currency==='UGX'&&x.status==='paid').reduce((n,x)=>n+Number(x.amount||0),0);if(strong[1])strong[1].textContent=money(paid);if(strong[2])strong[2].textContent=money(pending);}else{console.warn('Dashboard withdrawals refresh failed; retaining the last confirmed withdrawal figures:',withdrawalError);}
+ const topupCredits=ugx.filter(x=>x.entry_type==='wallet_topup'&&x.direction==='credit').reduce((n,x)=>n+Number(x.amount||0),0);
+ const deposit=document.querySelector('#wallet .deposit-box strong');if(deposit)deposit.textContent=money(topupCredits);
  renderWithdrawalEligibility();
  try{
   const cardsNow=document.querySelectorAll('.balance-grid .balance-card strong'),taskValues=[...document.querySelectorAll('#tasks .task-row .task-amount')].map(el=>el.textContent);
-  localStorage.setItem(walletCacheKey,JSON.stringify({available:cardsNow[0]?.textContent||money(balance),withdrawn:cardsNow[1]?.textContent||money(0),pending:cardsNow[2]?.textContent||money(0),team:cardsNow[3]?.textContent||money(teamEarnings),welcome:cardsNow[4]?.textContent||money(welcomeBonus),profit:profit?.textContent||money(earned),tasks:taskValues,availableRaw:balance,updatedAt:Date.now()}));
+  localStorage.setItem(walletCacheKey,JSON.stringify({available:cardsNow[0]?.textContent||money(balance),withdrawn:cardsNow[1]?.textContent||money(0),pending:cardsNow[2]?.textContent||money(0),team:cardsNow[3]?.textContent||money(teamEarnings),welcome:cardsNow[4]?.textContent||money(welcomeBonus),profit:profit?.textContent||money(earned),tasks:taskValues,availableRaw:balance,withdrawableRaw:currentWithdrawableBalance,updatedAt:Date.now()}));
  }catch(cacheError){}
 }
 function chatTime(v){return new Date(v).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
@@ -12453,13 +12577,16 @@ async function loadAdminFinancials(){
   ['Referral commissions credited',d.referral_commissions_credited,'owed','Total referral commission credits ever issued.'],  ['Referral commissions still owed',d.referral_commissions_outstanding,'owed','Net referral balance remaining after recorded ledger debits.'],
   ['Other rewards still owed',d.other_rewards_outstanding,'owed','Outstanding task rewards and ledger adjustments.'],
   ['Scheduled rewards pending',d.scheduled_rewards_pending,'owed','Rewards earned but awaiting their scheduled credit date.'],
-  ['Withdrawals reserved',d.withdrawals_reserved,'owed','Pending, under-review and approved requests; included in member liabilities above.'],
+  ['Withdrawals reserved',d.withdrawals_reserved,'owed','Pending, under-review, approved and processing requests.'],
+  ['Wallet top-ups collected',d.wallet_topups_gross,'owed','Gross ObPay collections; these are member funds, not platform revenue.'],
+  ['Top-up provider fees',d.wallet_topup_provider_fees,'owed','ObPay collection fees confirmed and deducted from top-up credits.'],
+  ['Top-up wallet credits issued',d.wallet_topups_net_credited,'owed','Net spend-only credits confirmed to member wallets.'],
   ['Platform unallocated referral income',d.platform_unallocated_referral_income,'owned','Level commissions with no eligible upline, retained by GenZBag.'],
   ['Platform retained before expenses',d.platform_retained_before_expenses,'owned','Activation income less recorded reward credits and scheduled reward commitments; before operating expenses.']
  ];
  host.innerHTML=cards.map(([label,value,kind,caption])=>'<article class="admin-finance-card '+kind+'"><small>'+adminSafe(label)+'</small><strong>'+adminSafe(money(value))+'</strong><span class="finance-caption">'+adminSafe(caption)+'</span></article>').join('');
  const openCount=Number(d.open_withdrawal_count||0),paidCount=Number(d.paid_withdrawal_count||0);
- if(details)details.innerHTML='<strong>Additional records</strong><br>Verified paid activations: '+adminSafe(Number(d.verified_paid_activations||0).toLocaleString())+'<br>Open withdrawal requests: '+adminSafe(openCount.toLocaleString())+' · Paid withdrawal records: '+adminSafe(paidCount.toLocaleString())+'<br>Withdrawals marked paid: '+adminSafe(money(d.withdrawals_paid))+'<br>Welcome bonus: excluded from withdrawable liabilities and platform retained calculations.';
+ if(details)details.innerHTML='<strong>Additional records</strong><br>Verified paid activations: '+adminSafe(Number(d.verified_paid_activations||0).toLocaleString())+'<br>Open withdrawal requests: '+adminSafe(openCount.toLocaleString())+' · Paid withdrawal records: '+adminSafe(paidCount.toLocaleString())+'<br>Withdrawals marked paid: '+adminSafe(money(d.withdrawals_paid))+'<br>Wallet top-ups are member funds; only the net amount after confirmed ObPay fees is credited for spending.<br>Welcome bonus: excluded from withdrawable liabilities and platform retained calculations.';
  const updated=document.getElementById('adminFinancialUpdated');if(updated)updated.textContent='Last refreshed: '+(d.updated_at?new Date(d.updated_at).toLocaleString('en-GB'):'just now');
 }
 document.getElementById('adminFinancialRefresh')?.addEventListener('click',loadAdminFinancials);async function adminFetchAllPages(makeQuery,pageSize=1000){

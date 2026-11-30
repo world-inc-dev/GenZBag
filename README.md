@@ -21,7 +21,9 @@ GenZBag is a mobile-first activities and rewards platform built for Uganda, Nige
   - `username-signin` — resolves a username to its account email and authenticates with Supabase Auth.
   - `signup-availability` — performs registration availability checks behind a server-side IP rate limit.
   - `activation-checkout` — issues server-priced activation options and one-use payment quotes, starts ObPay collections and checks transaction status.
-  - `obpay-webhook` — verifies signed ObPay event notifications and delegates exact payment matching and one-time activation to a service-role-only database function.
+  - `wallet-topup` — starts authenticated member wallet collections and credits only verified net amounts after confirmed ObPay fees.
+  - `withdrawal-payout` — submits eligible withdrawal requests and contains an idempotent payout path that stays disabled until the merchant fee mode is confirmed.
+  - `obpay-webhook` — verifies signed ObPay event notifications and delegates exact payment matching, wallet crediting and payout completion to service-role-only database functions.
   - `admin-management` — verifies the trusted administrator claim and performs privileged management actions.
 - Browser code must contain only the Supabase publishable/anon key. Never commit a service-role key, password, OTP, mobile-money PIN or other secret.
 
@@ -34,7 +36,7 @@ GenZBag is a mobile-first activities and rewards platform built for Uganda, Nige
 - Server-issued Math, Colour and Trivia challenge questions.
 - Task submissions and administrator review.
 - Reward history, available-balance view and net-profit tracking.
-- Mobile-money withdrawal requests, status history and eligibility checks.
+- Spend-only member wallet top-ups, mobile-money withdrawal requests, status history and eligibility checks.
 - Vouchers, client activation support, notifications and member messaging.
 
 ## Account activation and referral commissions
@@ -52,9 +54,11 @@ Referral allocations are package-based and accounted in UGX: Basic UGX 8,000 / 4
 
 Uganda mobile-money checkout offers one MTN/Airtel option. Members use their registered phone number; ObPay detects the carrier from that number and sends the approval prompt through MTN or Airtel. The server verifies the exact transaction reference, collection type, amount and currency before activating the account; the dashboard opens automatically when verification reaches the member checkout. Both Uganda network channels must be enabled for automatic routing. Bank transfers use a separate manual-review flow: members submit the bank transaction reference against their quote, and an administrator confirms the actual funds and matching amount/currency before approval. A reference or screenshot alone is not proof of payment. Configure a verified beneficiary and transfer instructions before enabling the `bank_transfer` channel. Rejection requires a reason and allows resubmission. Approval, commissions, and ledger writes are atomic and idempotent; refunds require an actual refund reference and reverse the recorded ledger entries.
 
-The ObPay checkout and webhook integration is implemented. Store `OBPAY_SECRET_KEY` and `OBPAY_WEBHOOK_SECRET` only in Supabase Edge Function secrets; keep `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` server-side. Configure `RESEND_API_KEY` and `GENZBAG_FROM_EMAIL` for activation and referral email delivery. Never put secrets in the static frontend. A successful provider test ping confirms callback reachability only, not a real payment or activation.
+The ObPay checkout, spend-only wallet top-up and webhook integrations are implemented. Top-ups are credited only after a provider lookup confirms the exact collection amount, fee, net amount and currency; the credited net balance can fund eligible GenZBag purchases but is excluded from withdrawal eligibility. Store `OBPAY_SECRET_KEY` and `OBPAY_WEBHOOK_SECRET` only in Supabase Edge Function secrets; keep `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` server-side. Configure `RESEND_API_KEY` and `GENZBAG_FROM_EMAIL` for activation and referral email delivery. Never put secrets in the static frontend. A successful provider test ping confirms callback reachability only, not a real payment or activation.
 
-Before enabling live collections, back up and inspect the existing Supabase schema, confirm the country-fees and referral-commissions migrations are applied, apply `20261130_obpay_auto_activation.sql` and `20261130_obpay_mobile_money_auto_routing.sql`, verify the merchant instructions and payment channels, deploy `activation-checkout` and `obpay-webhook`, register `https://PROJECT.supabase.co/functions/v1/obpay-webhook` in ObPay, and complete an authorized end-to-end collection with signed callback and transaction lookup. Do not apply database patches blindly to production.
+Automatic ObPay payouts are guarded and remain off until the merchant account is confirmed to use `fee_mode=amount` (the provider fee is deducted from the requested payout). Only after verifying that saved provider setting should an operator set both `OBPAY_PAYOUT_FEE_MODE_CONFIRMED=amount` and `OBPAY_AUTO_PAYOUTS_ENABLED=true` as Edge Function secrets. Do not set these flags as part of routine deployment. A payout is marked paid only after a provider transaction lookup confirms its reference, type, status, amount, currency, fee mode and recipient amount; uncertain outcomes remain in processing and are never resent automatically.
+
+Before enabling live collections, back up and inspect the existing Supabase schema, confirm the country-fees and referral-commissions migrations are applied, apply `20261130_obpay_auto_activation.sql`, `20261130_obpay_mobile_money_auto_routing.sql` and `20261201_wallet_topups_and_guarded_payouts.sql`, verify merchant instructions and payment channels, deploy `activation-checkout`, `wallet-topup`, `withdrawal-payout` and `obpay-webhook`, register `https://PROJECT.supabase.co/functions/v1/obpay-webhook` in ObPay, and complete an authorized end-to-end collection with signed callback and transaction lookup. Do not apply database patches blindly to production or enable automatic payouts before the saved fee mode is verified.
 
 Automatic activation occurs only after exact reference, type, amount and currency verification. Pending prompts and browser redirects are not proof of payment.
 
@@ -74,16 +78,16 @@ All reward rules are implemented in database functions; browser-side timers and 
 
 ## Wallet and withdrawals
 
-The member's **Available Balance** is calculated from referral commission credits and the corresponding withdrawal, reversal, voucher-purchase and client-activation ledger entries. Task rewards and welcome bonuses are tracked separately and are not automatically withdrawable.
+The member's **Available Balance** includes referral commissions and confirmed net wallet top-ups, less withdrawal reservations, reversals, voucher purchases and client activation payments. Wallet top-ups are spend-only and are excluded from the separate **Withdrawable Balance** calculation. Top-up credits cannot be withdrawn. Task rewards and welcome bonuses are tracked separately and are not automatically withdrawable.
 
 The withdrawal flow:
 1. Checks activation, at least 3 active direct referrals, minimum amount, network, mobile number and available balance.
 2. Reserves the requested amount plus the configured 0.80% service fee in the reward ledger.
-3. Creates a withdrawal request for administrator review.
+3. Creates a withdrawal request for administrator review. Automatic ObPay submission stays disabled until the merchant fee mode is confirmed and the guarded server flags are deliberately enabled.
 4. Returns reserved funds through a ledger reversal if the request is rejected.
 5. Allows an administrator to mark an approved request as paid only after entering a transaction reference.
 
-**Important:** GenZBag does not currently have an automated MTN or Airtel payout-provider integration. A withdrawal request is not a payment. An administrator must execute any real transfer separately through an approved provider and record the genuine transaction reference. Do not advertise wallet credits as guaranteed cash or claim that a payout occurred merely because a request was submitted or approved.
+**Important:** A withdrawal request is not a payment. While automatic payouts are disabled, an administrator must execute any real transfer separately through an approved provider and record the genuine transaction reference. If automation is enabled after the ObPay fee-mode gate is verified, a request is still not marked paid until ObPay confirms success. Do not advertise wallet credits as guaranteed cash or claim that a payout occurred merely because a request was submitted or approved.
 
 ## Administrator console
 

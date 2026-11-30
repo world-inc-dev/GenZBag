@@ -8,6 +8,10 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 async function readBoundedBody(req: Request, maxBytes: number): Promise<string> {
   const reader = req.body?.getReader();
   if (!reader) return "";
@@ -63,50 +67,103 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Webhook body is invalid." }, 400);
   }
   if (payload.event === "test.ping") return json({ received: true, ignored: true });
-  if (!["collection.success", "collection.failed"].includes(payload.event)) {
+  const isCollection = ["collection.success", "collection.failed"].includes(payload.event);
+  const isPayout = ["payout.success", "payout.failed"].includes(payload.event);
+  if (!isCollection && !isPayout) {
     return json({ error: "Unsupported payment event." }, 400);
   }
   const data = payload.data;
-  if (!data?.reference || data.type !== "collection" ||
-      !["success", "failed", "pending"].includes(data.status || "") ||
+  const expectedType = isPayout ? "payout" : "collection";
+  const expectedStatus = payload.event.endsWith(".success") ? "success" : "failed";
+  if (!data?.reference || data.type !== expectedType ||
+      data.status !== expectedStatus ||
       typeof data.amount !== "number" || data.amount <= 0 ||
       typeof data.currency !== "string") {
     return json({ error: "Required payment fields are invalid." }, 400);
   }
 
-  let verifiedStatus = data.status;
-  if (payload.event === "collection.success") {
+  const isWalletTopup = data.reference.toUpperCase().startsWith("GB-TU-");
+  const isAutomaticPayout = data.reference.toUpperCase().startsWith("GB-WD-");
+  if (isPayout && !isAutomaticPayout) return json({ received: true, ignored: true });
+  let lookupData: Record<string, unknown> | null = null;
+  const requiresLookup = payload.event === "collection.success" || isPayout;
+  if (requiresLookup) {
     const lookup = await fetch(
       "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(data.reference),
       { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
     );
-    const lookupBody = await lookup.json().catch(() => ({}));
-    if (!lookup.ok || lookupBody?.success !== true) {
+    const lookupValue: unknown = await lookup.json().catch(() => ({}));
+    if (!lookup.ok || !isRecord(lookupValue) || lookupValue.success !== true || !isRecord(lookupValue.data)) {
       return json({ error: "ObPay transaction could not be verified." }, 503);
     }
-    const lookupData = lookupBody.data;
-    if (lookupData?.reference !== data.reference ||
-        lookupData?.type !== "collection" ||
-        lookupData?.status !== "success" ||
-        Number(lookupData?.amount) !== data.amount ||
-        String(lookupData?.currency || "").toUpperCase() !== String(data.currency).toUpperCase()) {
+    const candidate = lookupValue.data;
+    const lookupStatus = String(candidate?.status || "").toLowerCase();
+    if (candidate?.reference !== data.reference ||
+        candidate?.type !== expectedType ||
+        lookupStatus !== expectedStatus ||
+        Number(candidate?.amount) !== data.amount ||
+        String(candidate?.currency || "").toUpperCase() !== String(data.currency).toUpperCase()) {
       return json({ error: "ObPay transaction did not match the signed webhook." }, 409);
     }
-    verifiedStatus = "success";
+    lookupData = candidate;
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: result, error } = await admin.rpc("process_obpay_activation_webhook", {
-    p_reference: data.reference,
-    p_event: payload.event,
-    p_status: verifiedStatus,
-    p_amount: data.amount,
-    p_currency: data.currency,
-    p_provider_reference: req.headers.get("X-ObPay-Event") || payload.event,
-    p_payload_sha256: await sha256Hex(rawBody),
-  });
+  const payloadHash = await sha256Hex(rawBody);
+  let result: unknown;
+  let error: { message: string } | null = null;
+  if (isWalletTopup) {
+    const fee = lookupData?.fee_amount;
+    const net = lookupData?.net_amount;
+    if (expectedStatus === "success" &&
+        (typeof fee !== "number" || !Number.isSafeInteger(fee) ||
+          typeof net !== "number" || !Number.isSafeInteger(net) ||
+          Number(lookupData?.amount) - fee !== net)) {
+      return json({ error: "ObPay top-up fee details could not be verified." }, 503);
+    }
+    const processed = await admin.rpc("process_obpay_wallet_topup_status", {
+      p_reference: data.reference,
+      p_event: payload.event,
+      p_status: expectedStatus,
+      p_amount: lookupData ? Number(lookupData.amount) : data.amount,
+      p_provider_fee: typeof fee === "number" ? fee : null,
+      p_net_amount: typeof net === "number" ? net : null,
+      p_currency: lookupData ? String(lookupData.currency || "") : data.currency,
+      p_provider_reference: data.reference,
+      p_payload_sha256: payloadHash,
+    });
+    result = processed.data;
+    error = processed.error;
+  } else if (isAutomaticPayout) {
+    const fee = lookupData?.fee_amount ?? lookupData?.fee;
+    const processed = await admin.rpc("process_obpay_withdrawal_status", {
+      p_reference: data.reference,
+      p_status: expectedStatus,
+      p_amount: Number(lookupData?.amount),
+      p_provider_fee: typeof fee === "number" ? fee : null,
+      p_recipient_gets: typeof lookupData?.recipient_gets === "number" ? lookupData.recipient_gets : null,
+      p_total_debit: typeof lookupData?.total_debit === "number" ? lookupData.total_debit : null,
+      p_currency: String(lookupData?.currency || ""),
+      p_fee_mode: String(lookupData?.fee_mode || ""),
+      p_payload_sha256: payloadHash,
+    });
+    result = processed.data;
+    error = processed.error;
+  } else {
+    const processed = await admin.rpc("process_obpay_activation_webhook", {
+      p_reference: data.reference,
+      p_event: payload.event,
+      p_status: expectedStatus,
+      p_amount: data.amount,
+      p_currency: data.currency,
+      p_provider_reference: req.headers.get("X-ObPay-Event") || payload.event,
+      p_payload_sha256: payloadHash,
+    });
+    result = processed.data;
+    error = processed.error;
+  }
   if (error) {
     console.error("ObPay webhook processing failed:", error.message);
     return json({ error: "Payment notification could not be processed." }, 503);

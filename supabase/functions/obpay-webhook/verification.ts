@@ -7,7 +7,11 @@ export type ObPayWebhook = {
     status?: string;
     amount?: number;
     fee?: number;
+    fee_amount?: number;
     net_amount?: number;
+    recipient_gets?: number;
+    total_debit?: number;
+    fee_mode?: string;
     currency?: string;
     phone_number?: string;
     metadata?: Record<string, unknown>;
@@ -33,7 +37,11 @@ export function parseObPayWebhook(rawBody: string): ObPayWebhook {
       status: typeof data.status === "string" ? data.status : undefined,
       amount: typeof data.amount === "number" ? data.amount : undefined,
       fee: typeof data.fee === "number" ? data.fee : undefined,
+      fee_amount: typeof data.fee_amount === "number" ? data.fee_amount : undefined,
       net_amount: typeof data.net_amount === "number" ? data.net_amount : undefined,
+      recipient_gets: typeof data.recipient_gets === "number" ? data.recipient_gets : undefined,
+      total_debit: typeof data.total_debit === "number" ? data.total_debit : undefined,
+      fee_mode: typeof data.fee_mode === "string" ? data.fee_mode : undefined,
       currency: typeof data.currency === "string" ? data.currency : undefined,
       phone_number: typeof data.phone_number === "string" ? data.phone_number : undefined,
       metadata: isRecord(data.metadata) ? data.metadata : undefined,
