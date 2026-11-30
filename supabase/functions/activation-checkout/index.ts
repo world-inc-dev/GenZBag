@@ -237,7 +237,7 @@ Deno.serve(async (req: Request) => {
           phone_number: payerPhone,
           customer_name: customerName,
           customer_email: customerEmail,
-          callback_url: supabaseUrl.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
+          callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
           description: String(attempt.package_code).toUpperCase() + " GenZBag activation",
           metadata: { activation_attempt_id: attempt.attempt_id, user_id: caller.id },
         }),
