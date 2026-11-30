@@ -70,9 +70,12 @@ html.genz-app-booting:before {
   background:#f3f6fb;
   color:#34415a;
   font:700 14px Inter,"Segoe UI",Arial,sans-serif;
-  animation:genzBootFade .18s ease-out;
+  pointer-events:none;
+  animation:genzBootDismiss .25s ease 0.85s forwards;
 }
-@keyframes genzBootFade{from{opacity:1}to{opacity:1}}
+@keyframes genzBootDismiss {
+  to { opacity:0; visibility:hidden; }
+}
 
 button,input {font:inherit}
 button {cursor:pointer}
@@ -8253,7 +8256,7 @@ html body #dashboard[aria-busy="true"]::before{
   <p class="genz-offline-hint">Your account information will appear once your connection is restored.</p>
  </div>
 </div>
-<div class="public-landing" id="publicLanding" hidden>
+<div class="public-landing" id="publicLanding">
  <header class="landing-header">
   <a class="landing-brand" href="#landingTop" aria-label="GenZBag home">
    <span class="landing-brand-mark" aria-hidden="true">G</span>
