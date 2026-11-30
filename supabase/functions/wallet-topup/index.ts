@@ -129,9 +129,10 @@ Deno.serve(async (req: Request) => {
     }
     if (transaction.status !== "success") return { status: "pending" as const };
 
-    const fee = typeof transaction.fee_amount === "number" ? transaction.fee_amount : Number.NaN;
-    const net = typeof transaction.net_amount === "number" ? transaction.net_amount : Number.NaN;
-    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(fee) || !Number.isSafeInteger(net) ||
+    const fee = transaction.fee_amount;
+    const net = transaction.net_amount;
+    if (!Number.isSafeInteger(amount) || typeof fee !== "number" ||
+        typeof net !== "number" || !Number.isSafeInteger(fee) || !Number.isSafeInteger(net) ||
         amount < 1 || fee < 0 || fee > amount || net !== amount - fee || currency !== "UGX") {
       console.error("ObPay wallet top-up verification did not include consistent amount, fee, and net fields.");
       return { status: "pending" as const };
