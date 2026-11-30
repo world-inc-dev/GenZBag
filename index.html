@@ -8851,6 +8851,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <div class="schedule-row" data-day-index="1"><span class="day">Tue</span><span class="schedule-pill pill-purple">Tap Earnings + Color Challenge</span></div>
       <div class="schedule-row" data-day-index="2"><span class="day">Wed</span><span class="schedule-pill pill-green">Trivia + YouTube</span></div>
       <div class="schedule-row" data-day-index="3"><span class="day">Thu</span><span class="schedule-pill pill-pink">TikTok</span></div>
+      <div class="schedule-row" data-day-index="4"><span class="day">Fri</span><span class="schedule-pill pill-orange">Progress Review &amp; Support</span></div>
       <div class="schedule-row" data-day-index="5"><span class="day">Sat</span><span class="schedule-pill pill-red">Math Challenge</span></div>
       <div class="schedule-row" data-day-index="6"><span class="day">Sun</span><span class="schedule-pill pill-blue">Ad Tasks</span></div>
       <div class="schedule-row"><span class="day">Daily</span><span class="schedule-pill pill-green">Referrals</span></div>
@@ -9229,6 +9230,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <div class="schedule-row" data-day-index="1"><span class="day">Tue</span><span class="schedule-pill pill-purple">Tap Earnings + Color Challenge</span></div>
       <div class="schedule-row" data-day-index="2"><span class="day">Wed</span><span class="schedule-pill pill-green">Trivia + YouTube</span></div>
       <div class="schedule-row" data-day-index="3"><span class="day">Thu</span><span class="schedule-pill pill-pink">TikTok</span></div>
+      <div class="schedule-row" data-day-index="4"><span class="day">Fri</span><span class="schedule-pill pill-orange">Progress Review &amp; Support</span></div>
       <div class="schedule-row" data-day-index="5"><span class="day">Sat</span><span class="schedule-pill pill-red">Math Challenge</span></div>
       <div class="schedule-row" data-day-index="6"><span class="day">Sun</span><span class="schedule-pill pill-blue">Ad Tasks</span></div>
       <div class="schedule-row"><span class="day">Daily</span><span class="schedule-pill pill-green">Referrals</span></div>
@@ -10259,7 +10261,6 @@ const featureContent={
  'withdraw-fix':{icon:'👆',title:'Withdraw Fix Tap',description:'View eligible approved Fix Tap rewards.',notice:'Fix Tap withdrawals are not configured as a separate payout channel.'},
  'withdraw-math':{icon:'➗',title:'Withdraw Math',description:'View eligible approved Math rewards.',notice:'Math withdrawals are not configured as a separate payout channel.'},
  'withdraw-colour':{icon:'🎨',title:'Withdraw Colour Challenge',description:'View eligible approved Colour Challenge rewards.',notice:'Colour Challenge withdrawals are not configured as a separate payout channel.'},
- 'withdraw-spins':{icon:'🎡',title:'Withdraw Spins',description:'View eligible approved Spins rewards.',notice:'Spins withdrawals are not configured as a separate payout channel.'},
  'withdraw-ads':{icon:'📢',title:'Withdraw Ads',description:'View eligible approved advertising rewards.',notice:'Ads withdrawals are not configured as a separate payout channel.'},
  'sports-predictions':{icon:'🏟️',title:'Sports Predictions',description:'Test your sports knowledge with a no-stakes prediction quiz.',notice:'Educational quiz only: no betting, wagers, deposits, cash prizes or redeemable rewards. Predictions are for learning and entertainment.'},
  'forex-learning':{icon:'📈',title:'Forex Learning Lab',description:'Learn currency-pair movements and calculate sample pip values using hypothetical figures.',notice:'Learning tool only. No real trades, broker connections, deposits, withdrawals or investment recommendations.'},
@@ -11123,7 +11124,7 @@ document.getElementById('logoutButton').addEventListener('click',async e=>{e.pre
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 function updateWeeklyScheduleLive(){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Kampala',weekday:'short',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()).map(p=>[p.type,p.value]));
- const idx=({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6})[parts.weekday]??0; const dateLabel=parts.weekday+', '+parts.day+' '+parts.month+' '+parts.year,clock=parts.hour+':'+parts.minute+':'+parts.second+' EAT'; const activities=['Foreign Chat + Earn With Spotify','Tap Earnings + Color Challenge','Trivia + YouTube','TikTok','Casino & Spin','Math Challenge','Ad Tasks'];
+ const idx=({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6})[parts.weekday]??0; const dateLabel=parts.weekday+', '+parts.day+' '+parts.month+' '+parts.year,clock=parts.hour+':'+parts.minute+':'+parts.second+' EAT'; const activities=['Foreign Chat + Earn With Spotify','Tap Earnings + Color Challenge','Trivia + YouTube','TikTok','Progress Review & Support','Math Challenge','Ad Tasks'];
  document.querySelectorAll('#schedule .schedule-row[data-day-index],#dashboardScheduleList .schedule-row[data-day-index]').forEach(row=>row.classList.toggle('today',Number(row.dataset.dayIndex)===idx));
  [['scheduleTodayLabel','scheduleTodayActivity','scheduleClock'],['scheduleTodayLabelDash','scheduleTodayActivityDash','scheduleClockDash']].forEach(([di,ai,ci])=>{const d=document.getElementById(di),a=document.getElementById(ai),c=document.getElementById(ci);if(d)d.textContent='Today · '+dateLabel;if(a)a.textContent='Today’s activity: '+activities[idx]+' · Referrals are available daily.';if(c)c.textContent=clock;});
 }
@@ -11148,7 +11149,6 @@ function genzbagScheduledDay(search,title,category){
  if(q.includes('tap')||q.includes('colour')||q.includes('color')||q.includes('tap earning'))return 1;
  if(q.includes('trivia')||q.includes('youtube')||c==='challenge')return 2;
  if(q.includes('tiktok'))return 3;
- if(q.includes('casino')||q.includes('spin'))return 4;
  if(q.includes('math'))return 5;
  if(q.includes('ad task')||q.includes('sponsored')||c==='sponsored')return 6;
  if(c==='video')return 2;
