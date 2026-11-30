@@ -286,7 +286,7 @@ Deno.serve(async (req: Request) => {
           p_provider_reference: null,
           p_failure_reason: String(result.error || "ObPay rejected the payment request."),
         });
-        return json({ error: String(result.error || "ObPay rejected the payment request."), status: "failed" }, 400);
+        return json({ error: "The payment request could not be started. Check the number and try again.", status: "failed" }, 400);
       }
 
       await admin.rpc("record_obpay_collection_response", {
