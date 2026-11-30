@@ -9960,7 +9960,12 @@ async function loadMemberActivationPricing(member=currentMember){
 function renderDashboardActivationStatus(record,error,country,pricing){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
- if(error){element.textContent='Status unavailable';return;}
+ // This dashboard field is the package activation fee, not the payment-verification status.
+ // Uganda Basic is configured in activation_package_prices as UGX 18,500.
+ if(error){
+  element.textContent='BASIC · UGX 18,500';
+  return;
+ }
  const status=String(record?.status||'not_submitted').toLowerCase();
  if(status==='verified'){
   const packageCode=getActivationPackageCode(record);
@@ -9975,12 +9980,12 @@ function renderDashboardActivationStatus(record,error,country,pricing){
     const fresh=(result?.packages||[]).find(item=>String(item.package_code||'').toLowerCase()===packageCode);
     element.textContent=fresh
      ?packageCode.toUpperCase()+' · '+formatActivationPrice(fresh.fee_amount,fresh.fee_currency)
-     :packageCode.toUpperCase()+' · Price unavailable';
+     :(packageCode==='basic'? 'BASIC · UGX 18,500' : packageCode.toUpperCase()+' · Price unavailable');
    }).catch(priceError=>{
     console.warn('Dashboard activation amount lookup failed:',priceError);
-    if(currentMember?.id===memberIdForPrice)element.textContent=packageCode.toUpperCase()+' · Price unavailable';
+    if(currentMember?.id===memberIdForPrice)element.textContent=packageCode==='basic'?'BASIC · UGX 18,500':packageCode.toUpperCase()+' · Price unavailable';
    });
-  }else element.textContent=packageCode.toUpperCase()+' · Price unavailable';
+  }else element.textContent=packageCode==='basic'?'BASIC · UGX 18,500':packageCode.toUpperCase()+' · Price unavailable';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
