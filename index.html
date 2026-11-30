@@ -13287,6 +13287,26 @@ html body #genzActivationGate #genzActivationMethods .genz-activation-method[dat
 
 
 
+
+<style id="genzbag-final-payment-text-black-v2">
+/* Force every visible label and word on the final payment step to solid black. */
+html body #genzActivationGate[data-activation-step="instructions"],
+html body #genzActivationGate[data-activation-step="instructions"] *,
+html body #genzActivationGate[data-activation-step="instructions"] *::before,
+html body #genzActivationGate[data-activation-step="instructions"] *::after {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  font-weight:700!important;
+  text-shadow:none!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] input,
+html body #genzActivationGate[data-activation-step="instructions"] input::placeholder {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  font-weight:700!important;
+  opacity:1!important;
+}
+</style>
 <style id="genzbag-activation-simplified-payment-v1">
 /* Keep the final Mobile Money step focused on the phone number and approval. */
 html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading>span,
