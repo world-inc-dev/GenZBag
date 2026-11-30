@@ -13285,5 +13285,26 @@ html body #genzActivationGate #genzActivationMethods .genz-activation-method[dat
 }
 </style>
 
+
+<style id="genzbag-activation-all-black-bold-v1">
+/* Make every visible word in the activation flow black and bold. */
+html body #genzActivationGate,
+html body #genzActivationGate :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  font-weight:700!important;
+  text-shadow:none!important;
+}
+html body #genzActivationGate input,
+html body #genzActivationGate input::placeholder {
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  font-weight:700!important;
+}
+html body #genzActivationGate svg {
+  color:#000!important;
+}
+</style>
+
 </body>
 </html>
