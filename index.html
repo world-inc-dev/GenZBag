@@ -8470,13 +8470,6 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
      <h3>Tap Earnings</h3><p>Take part in the daily tap activity within its published limit.</p>
      <span class="landing-feature-link">A quick daily activity <b>↗</b></span>
     </article>
-    <article class="landing-feature-card feature-blue" data-landing-category="daily">
-     <img class="landing-feature-image" src="https://images.pexels.com/photos/7915437/pexels-photo-7915437.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Colourful game wheel" loading="lazy">
-     <span class="landing-feature-icon">✦</span><span class="landing-feature-kicker">DAILY SPIN</span>
-     <span class="landing-reward-pill">UGX 100–5,000 per spin · max 2 daily</span>
-     <h3>Spin &amp; Win</h3><p>Try the daily spin activity and check the rules shown in your member area.</p>
-     <span class="landing-feature-link">See activity rules <b>↗</b></span>
-    </article>
    </div>
    <p class="landing-reward-note" id="landingRewardOverview">Displayed amounts are platform reward credits, not guaranteed cash payments. Rewards depend on availability, eligibility, activity limits and completion; some tasks require review or are credited later. Read the current in-app instructions before participating.</p>
   </section>
@@ -8674,7 +8667,6 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
     <a class="nav-link" href="#featureWorkspace" data-feature="withdraw-math"><span class="nav-icon">➗</span>Withdraw Math</a>
     <a class="nav-link" href="#featureWorkspace" data-feature="withdraw-spotify"><span class="nav-icon">🎧</span>Withdraw Spotify</a>
     <a class="nav-link" href="#featureWorkspace" data-feature="withdraw-colour"><span class="nav-icon">🎨</span>Withdraw Colour Challenge</a>
-    <a class="nav-link" href="#featureWorkspace" data-feature="withdraw-spins"><span class="nav-icon">🎰</span>Withdraw Spins</a>
     <a class="nav-link" href="#featureWorkspace" data-feature="withdraw-ads"><span class="nav-icon">📢</span>Withdraw Ads</a>
   </div>
   <div class="nav-label">MAIN MENU</div>
@@ -8711,7 +8703,6 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
   <a class="nav-link" href="#activityPage" data-activity-category="challenge" data-activity-search="trivia" data-activity-title="Trivia"><span class="nav-icon">🧠</span>Trivia</a>
   <a class="nav-link" href="#activityPage" data-activity-category="video" data-activity-search="youtube" data-activity-title="YouTube"><span class="nav-icon">▶️</span>YouTube</a>
   <a class="nav-link" href="#activityPage" data-activity-category="video" data-activity-search="tiktok" data-activity-title="TikTok"><span class="nav-icon">🎬</span>TikTok</a>
-  <a class="nav-link" href="#activityPage" data-activity-category="game" data-activity-search="casino spin" data-activity-title="Casino &amp; Spin"><span class="nav-icon">🎰</span>Casino &amp; Spin</a>
   <a class="nav-link" href="#activityPage" data-activity-category="game" data-activity-search="math" data-activity-title="Math Challenge"><span class="nav-icon">➗</span>Math Challenge</a>
   <a class="nav-link" href="#activityPage" data-activity-category="sponsored"  data-activity-title="Ad Tasks"><span class="nav-icon">📢</span>Ad Tasks</a>
   <a class="nav-link" href="#activityPage" data-activity-category="general" data-activity-search="like comment" data-activity-title="Social Likes &amp; Comments"><span class="nav-icon">💬</span>Social Likes &amp; Comments</a>
@@ -11480,13 +11471,8 @@ async function renderTapEarnings(){
  }catch(error){activityListEl.innerHTML='<div class="activity-empty">Could not load Tap Earnings: '+escapeText(error.message||'Please retry.')+'</div>';}
 }
 async function renderSpinAndWin(){
- activityListEl.innerHTML='<div class="activity-empty">Loading Spin &amp; Win…</div>';
- try{
-  const status=await getDailyActivityStatus(),used=Number(status.spin_used||0),remaining=Number(status.spin_remaining||0);
-  activityCountEl.textContent=remaining+' of 2 spins remaining today';
-  const amounts=[100,200,500,1000,2000,5000];
-  activityListEl.innerHTML='<section class="tap-spin-panel"><div class="tap-spin-head"><div><span class="tap-spin-kicker">GENZBAG • LUCKY WHEEL</span><h2>🎰 Spin &amp; Win</h2><p>Tap SPIN and watch the wheel land on your reward. Each result is added to your Net Profits.</p></div><div class="tap-spin-counter"><strong>'+used+'</strong> / 2 used</div></div><div class="spin-stage"><div class="spin-pointer" aria-hidden="true"></div><div class="spin-wheel" data-spin-wheel role="img" aria-label="Prize wheel with six possible amounts">'+amounts.map((a,i)=>'<span class="spin-wheel-label l'+i+'">UGX '+a.toLocaleString()+'</span>').join('')+'</div></div><div class="spin-result" data-spin-result aria-live="polite">Your next spin is ready.</div><button class="tap-spin-action" type="button" data-spin-action '+(remaining===0?'disabled':'')+'>'+(remaining===0?'Daily limit reached':'🎰 SPIN NOW')+'</button><p class="tap-spin-note">Possible results: UGX 100 · 200 · 500 · 1,000 · 2,000 · 5,000. Maximum two spins per Uganda day.</p></section>';
- }catch(error){activityListEl.innerHTML='<div class="activity-empty">Could not load Spin &amp; Win: '+escapeText(error.message||'Please retry.')+'</div>';}
+ activityCountEl.textContent='';
+ activityListEl.innerHTML='<div class="activity-empty">This activity is unavailable.</div>';
 }
 async function creditSponsoredReward(taskId,button,statusLabel){
  const key=String(taskId||'');
@@ -11532,6 +11518,7 @@ function renderActivities(){
  if(currentActivityFilter==='challenge'){renderChallengeDirectory();return;}
  if(currentActivityFilter==='rewards'){renderMemberRewards();return;}
  let rows=currentActivityFilter==='all'?activityRows:activityRows.filter(x=>x.category===currentActivityFilter);
+ rows=rows.filter(x=>!(/casino|spin/i.test(String(x.title||'')+' '+String(x.description||''))));
  if(currentActivitySearch){const terms=currentActivitySearch.toLowerCase().split(/\\s+/).filter(Boolean);rows=rows.filter(x=>{const hay=(x.title+' '+(x.description||'')+' '+(x.instructions||'')+' '+(x.content_url||'')).toLowerCase();return terms.some(term=>hay.includes(term));});}
  activityCountEl.textContent=rows.length+' available';
  if(!rows.length){
@@ -11680,8 +11667,6 @@ activityListEl.addEventListener('click',async e=>{
  }
  const tapClaim=e.target.closest('[data-tap-claim]');
  if(tapClaim){tapClaim.disabled=true;const {data,error}=await supabaseClient.rpc('claim_tap_earnings');if(error){alert(error.message||'Tap reward could not be recorded.');await renderTapEarnings();return;}await loadMemberWallet();await renderTapEarnings();alert(data?.message||'UGX 500 added to your Net Profits.');return;}
- const spinAction=e.target.closest('[data-spin-action]');
- if(spinAction){spinAction.disabled=true;const {data,error}=await supabaseClient.rpc('spin_and_win');if(error){alert(error.message||'Spin could not be completed.');await renderSpinAndWin();return;}const wheel=activityListEl.querySelector('[data-spin-wheel]'),result=activityListEl.querySelector('[data-spin-result]');if(!wheel||!result){await renderSpinAndWin();return;}const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;const angle=(reduced?0:8*360)+(360-Number(data.segment_index||0)*60);requestAnimationFrame(()=>{wheel.style.transform='rotate('+angle+'deg)';});const finish=async()=>{if(result)result.textContent=data.message||('🎉 UGX '+Number(data.amount).toLocaleString()+' reward recorded.');if(spinAction)spinAction.textContent='Spin recorded';await loadMemberWallet();const status=await getDailyActivityStatus();const counter=activityListEl.querySelector('.tap-spin-counter');if(counter)counter.innerHTML='<strong>'+status.spin_used+'</strong> / 2 used';if(spinAction){spinAction.disabled=Number(status.spin_remaining)<=0;if(spinAction.disabled)spinAction.textContent='Daily limit reached';}};if(reduced){await finish();}else{setTimeout(finish,4450);}return;}
  const retryChallenge=e.target.closest('[data-challenge-retry]');if(retryChallenge){await startBuiltInChallenge(retryChallenge.dataset.challengeRetry,retryChallenge.dataset.challengeRetry==='math'?'math-challenge':'colour-challenge');return;}
  const openMath=e.target.closest('[data-open-math-challenge]');if(openMath){openBuiltInChallenge('math');return;}
  const openColour=e.target.closest('[data-open-colour-challenge]');if(openColour){openBuiltInChallenge('colour');return;}
@@ -11887,7 +11872,6 @@ async function updateTaskEarningsFromLedger(ledgerRows){
   {key:'trivia',match:['trivia']},
   {key:'youtube',match:['youtube']},
   {key:'tiktok',match:['tiktok']},
-  {key:'casino-spin',match:['casino','spin']},
   {key:'math',match:['math challenge','math for fun']},
   {key:'ads',match:['ad task','click ads','sponsored task','sponsored ad view reward']}
  ];
