@@ -8777,7 +8777,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
     <div class="welcome-financials">
       <div class="profit-box"><small>NET PROFITS</small><strong id="dashboardNetProfitsValue">—</strong></div>
-      <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">Checking…</strong></div>
+      <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">BASIC · UGX 18,500</strong></div>
     </div>
 
   </section>
@@ -9974,7 +9974,7 @@ function renderDashboardActivationStatus(record,error,country,pricing){
    element.textContent=packageCode.toUpperCase()+' · '+formatActivationPrice(packagePrice.fee_amount,packagePrice.fee_currency);
   }else if(currentMember?.id){
    const memberIdForPrice=currentMember.id;
-   element.textContent=packageCode.toUpperCase()+' · Loading amount…';
+   element.textContent=packageCode==='basic'?'BASIC · UGX 18,500':packageCode.toUpperCase()+' · Fee';
    loadMemberActivationPricing(currentMember).then(result=>{
     if(currentMember?.id!==memberIdForPrice)return;
     const fresh=(result?.packages||[]).find(item=>String(item.package_code||'').toLowerCase()===packageCode);
