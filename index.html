@@ -13747,5 +13747,129 @@ footer,.landing-footer,.profile-page-footer,.genz-fast-footer,.sidebar-footer,.s
 footer :is(p,span,small,strong,a,button),.landing-footer :is(p,span,small,strong,a,button),.profile-page-footer :is(p,span,small,strong,a),.genz-fast-footer :is(p,span,small,strong,a),.sidebar-footer :is(p,span,small,strong,a),.side-footer :is(p,span,small,strong,a),.terminal-footer :is(p,span,small,strong,a){color:var(--gb-final-ink)!important;-webkit-text-fill-color:var(--gb-final-ink)!important}
 </style>
 
+
+<style id="genzbag-exact-platform-design-v7">
+/* Apply the requested gradient directly to every member-app canvas layer.
+   This avoids relying on a transparent child revealing the body background. */
+:root{
+  --gb-platform-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);
+  --gb-platform-ink:#171717;
+}
+html,body{
+  min-height:100%!important;
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+  color:var(--gb-platform-ink)!important;
+}
+body{position:relative!important}
+body #dashboard,
+body main#dashboard,
+body #dashboardPage,
+body #dashboard .page-view,
+body main.main,
+body .main,
+body .page-content,
+body .dashboard-content,
+body .dashboard-main,
+body .dashboard-shell,
+body .main-content,
+body .content-area,
+body .workspace,
+body #wallet,
+body #teamWorkspace,
+body #teamPage,
+body #memberPlanPage,
+body #activityPage,
+body #notificationsPage,
+body #chatPage,
+body #uplinePage{
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  color:var(--gb-platform-ink)!important;
+}
+body #dashboardPage>section:not(.card):not(.panel),
+body .page-view>section:not(.card):not(.panel){
+  background:transparent!important;
+}
+body .card,
+body .panel,
+body .metric,
+body .welcome-card,
+body .network-card,
+body .balance-card,
+body .profit-box,
+body .expenses-card,
+body .dashboard-insights-card,
+body .profile-card,
+body .section-card,
+body .member-plan-panel,
+body .member-plan-feature,
+body .task-card,
+body .activity-card,
+body .quick-action-card,
+body .stat-card,
+body .chart-card,
+body .table-wrap,
+body .empty-state,
+body .profile-row,
+body .profile-stat-card,
+body .withdraw-info-card,
+body .feature-detail-panel,
+body .feature-workspace,
+body .ref-body,
+body .schedule-row,
+body .team-member-row,
+body .leaderboard-stat,
+body .challenge-launch-card,
+body .app-promo,
+body #dashboard [class*="card"],
+body #dashboard [class*="panel"],
+body .page-view [class*="card"],
+body .page-view [class*="panel"]{
+  background:rgba(255,255,255,.78)!important;
+  background-image:none!important;
+  color:var(--gb-platform-ink)!important;
+  border-color:rgba(255,255,255,.92)!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+}
+body #sidebar,
+body .sidebar,
+body .topbar,
+body .dashboard-topbar,
+body .mobile-topbar,
+body .landing-header,
+body .landing-nav{
+  background:rgba(255,255,255,.76)!important;
+  color:var(--gb-platform-ink)!important;
+}
+body footer,
+body .landing-footer,
+body .profile-page-footer,
+body .genz-fast-footer,
+body .sidebar-footer,
+body .side-footer,
+body .terminal-footer{
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  color:var(--gb-platform-ink)!important;
+}
+body footer *,
+body .landing-footer *,
+body .profile-page-footer *,
+body .genz-fast-footer *,
+body .sidebar-footer *,
+body .side-footer *,
+body .terminal-footer *{
+  color:var(--gb-platform-ink)!important;
+  -webkit-text-fill-color:var(--gb-platform-ink)!important;
+}
+</style>
+
 </body>
 </html>
