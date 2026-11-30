@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="genz-app-booting">
+<html lang="en" class="genz-app-booting genz-app-shell-hidden">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -76,6 +76,9 @@ html.genz-app-booting:before {
 @keyframes genzBootDismiss {
   to { opacity:0; visibility:hidden; }
 }
+html.genz-app-shell-hidden .topbar,
+html.genz-app-shell-hidden #sidebar,
+html.genz-app-shell-hidden #overlay { display:none!important; }
 
 button,input {font:inherit}
 button {cursor:pointer}
@@ -9583,8 +9586,8 @@ function updateSignupReferralInvite(){
 }
 function showAuthMessage(m,t){authMessage.textContent=m||'';authMessage.className='auth-message'+(t?' '+t:'');}
 function launchSignupCelebration(){const modal=document.getElementById('signupSuccessModal');if(!modal)return;const layer=document.createElement('div');layer.className='signup-confetti-layer';layer.setAttribute('aria-hidden','true');const pieces=['🎉','🥳','🎊','✨','💫','🎈','🌟','💖'];for(let i=0;i<38;i++){const piece=document.createElement('span');piece.className='signup-confetti-piece';piece.textContent=pieces[i%pieces.length];piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',((Math.random()-.5)*220)+'px');piece.style.setProperty('--duration',(2.1+Math.random()*2.3)+'s');piece.style.setProperty('--delay',(Math.random()*.65)+'s');piece.style.setProperty('--spin',(Math.random()*720-360)+'deg');layer.appendChild(piece);}modal.appendChild(layer);setTimeout(()=>layer.remove(),5200);}
-function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();}
-function setPublicShellInert(inert){['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
+function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();if(s)prepareSignupCountries();}
+function setPublicShellInert(inert){document.documentElement.classList.toggle('genz-app-shell-hidden',inert);['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
 function showPublicLanding(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;document.documentElement.classList.remove('genz-app-booting');}
 let dashboardEntryPromise=null;
 let dashboardDataLoadPromise=null,dashboardDataLoadUserId='';
@@ -9593,6 +9596,7 @@ function startDashboardDataLoads(session){
  if(!user?.id)return Promise.resolve();
  if(dashboardDataLoadPromise&&dashboardDataLoadUserId===user.id)return dashboardDataLoadPromise;
  dashboardDataLoadUserId=user.id;
+ if(getDashboardCurrency()!=='UGX'&&!dashboardFxRates[getDashboardCurrency()])void loadExchangeRate();
  const load=Promise.all([
   loadMemberNetwork(),
   initialiseMemberFeatures({user})
@@ -9610,7 +9614,7 @@ async function showDashboard(){
   const dashboard=document.getElementById('dashboard');
   if(dashboard)dashboard.hidden=true;
   if(publicLanding)publicLanding.hidden=true;
-  setPublicShellInert(false);
+  setPublicShellInert(true);
   removeSessionNotice();
   authGate.classList.add('hidden');
   let ready=false;
@@ -9619,13 +9623,14 @@ async function showDashboard(){
    ready=true;
   }else ready=await refreshActivationGate();
   if(dashboard)dashboard.hidden=!ready;
+  setPublicShellInert(!ready);
   document.documentElement.classList.remove('genz-app-booting');
   return ready;
  })();
  try{return await dashboardEntryPromise;}
  finally{dashboardEntryPromise=null;}
 }
-function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(false);hideActivationGate();document.documentElement.classList.remove('genz-app-booting');authGate.style.visibility='';authGate.classList.remove('hidden');}
+function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(true);hideActivationGate();document.documentElement.classList.remove('genz-app-booting');authGate.style.visibility='';authGate.classList.remove('hidden');}
 const ACTIVATION_FEE_UGANDA=18500;
 function normalizeCountryName(country){return String(country||'').trim().toLowerCase();}
 function updateSignupActivationFee(){
@@ -10900,38 +10905,50 @@ async function loadMemberNetwork() {
  signInButton?.classList.remove('visible');
  }
 }
-let dashboardFxRates={UGX:1},dashboardFxUpdated=null,dashboardCurrencyRenderBusy=false;
+let dashboardFxRates={UGX:1},dashboardFxUpdated=null,dashboardFxLastLoadedAt=0,dashboardFxLastAttemptAt=0,dashboardFxLoadPromise=null,dashboardCurrencyRenderBusy=false;
 const dashboardCurrencySelect=document.getElementById('dashboardCurrency'),dashboardOriginalMoneyNodes=new WeakMap();
 function getDashboardCurrency(){return dashboardCurrencySelect?.value||'UGX';}
 function formatDashboardMoney(ugx,currency){const rate=Number(dashboardFxRates[currency]||0);if(!rate)return 'Rate unavailable';const amount=Number(ugx)*rate;try{return new Intl.NumberFormat(undefined,{style:'currency',currency,maximumFractionDigits:['UGX','TZS','KES','RWF','BIF','CDF','NGN','SSP','JPY'].includes(currency)?0:2}).format(amount);}catch(e){return currency+' '+amount.toFixed(2);}}
 function updateDashboardMoneyNode(node){if(!node||node.nodeType!==Node.TEXT_NODE)return;let saved=dashboardOriginalMoneyNodes.get(node);if(!saved){const template=node.nodeValue;const matches=[...template.matchAll(/UGX\s*([\d,]+(?:\.\d+)?)/g)];if(!matches.length)return;saved={template,matches:matches.map(m=>({token:m[0],amount:Number(m[1].replace(/,/g,''))}))};dashboardOriginalMoneyNodes.set(node,saved);}let rendered=saved.template;for(const item of saved.matches){const value=getDashboardCurrency()==='UGX'?'UGX '+item.amount.toLocaleString():formatDashboardMoney(item.amount,getDashboardCurrency());rendered=rendered.replace(item.token,value);}if(node.nodeValue!==rendered)node.nodeValue=rendered;}
 function scanDashboardMoney(root){if(!root)return;if(root.nodeType===Node.TEXT_NODE){updateDashboardMoneyNode(root);return;}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))updateDashboardMoneyNode(node);}
-function refreshDashboardCurrency(){if(!dashboardCurrencySelect)return;dashboardCurrencyRenderBusy=true;scanDashboardMoney(document.body);dashboardCurrencyRenderBusy=false;}
+function refreshDashboardCurrency(){const dashboard=document.getElementById('dashboard');if(!dashboard||!dashboardCurrencySelect)return;dashboardCurrencyRenderBusy=true;scanDashboardMoney(dashboard);dashboardCurrencyRenderBusy=false;}
 const dashboardMoneyObserver=new MutationObserver(records=>{if(dashboardCurrencyRenderBusy)return;dashboardCurrencyRenderBusy=true;for(const record of records){if(record.type==='characterData')updateDashboardMoneyNode(record.target);else record.addedNodes?.forEach(scanDashboardMoney);}dashboardCurrencyRenderBusy=false;});
-dashboardMoneyObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+const dashboardMoneyRoot=document.getElementById('dashboard');
+if(dashboardMoneyRoot)dashboardMoneyObserver.observe(dashboardMoneyRoot,{subtree:true,childList:true,characterData:true});
 dashboardCurrencySelect?.addEventListener('change',async()=>{try{localStorage.setItem('genzbag:display-currency',getDashboardCurrency());}catch(e){}refreshDashboardCurrency();if(getDashboardCurrency()!=='UGX'&&!dashboardFxRates[getDashboardCurrency()]){await loadExchangeRate();}refreshDashboardCurrency();});
 try{const savedCurrency=localStorage.getItem('genzbag:display-currency');if(savedCurrency&&dashboardCurrencySelect?.querySelector('option[value="'+savedCurrency+'"]'))dashboardCurrencySelect.value=savedCurrency;}catch(e){}
-async function loadExchangeRate(){
- const value=document.getElementById('exchangeRateValue');
- const updated=document.getElementById('exchangeRateUpdated');
- try{
-  const response=await fetch('https://open.er-api.com/v6/latest/UGX',{cache:'no-store'});
-  if(!response.ok) throw Error('Rate API '+response.status);
-  const data=await response.json();
-  const rates=data?.rates||{};
-  const usdRate=Number(rates.USD);
-  if(!Number.isFinite(usdRate)||usdRate<=0) throw Error('Invalid exchange rate');
-  dashboardFxRates={UGX:1,...rates};
-  dashboardFxUpdated=data.time_last_update_utc||new Date().toISOString();
-  if(value) value.textContent='1,000 UGX ≈ '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:3}).format(1000*usdRate);
-  if(updated) updated.innerHTML='<span class="rate-dot"></span>LIVE MARKET DATA · Updated '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Kampala'})+' EAT · refreshes every 15 min';
-  if(typeof updateDashboardCurrencyDisplays==='function') updateDashboardCurrencyDisplays();
- }catch(error){
-  console.warn('Live exchange rate unavailable:',error);
-  if(value&&(!value.textContent||value.textContent==='Loading rate…')) value.textContent='Rate temporarily unavailable';
-  if(updated) updated.innerHTML='<span class="rate-dot"></span>Retrying live rate';
- }
+function loadExchangeRate(){
+ if(dashboardFxLoadPromise)return dashboardFxLoadPromise;
+ dashboardFxLastAttemptAt=Date.now();
+ dashboardFxLoadPromise=(async()=>{
+  const value=document.getElementById('exchangeRateValue');
+  const updated=document.getElementById('exchangeRateUpdated');
+  try{
+   const response=await fetch('https://open.er-api.com/v6/latest/UGX',{cache:'no-store'});
+   if(!response.ok) throw Error('Rate API '+response.status);
+   const data=await response.json();
+   const rates=data?.rates||{};
+   const usdRate=Number(rates.USD);
+   if(!Number.isFinite(usdRate)||usdRate<=0) throw Error('Invalid exchange rate');
+   dashboardFxRates={UGX:1,...rates};
+   dashboardFxUpdated=data.time_last_update_utc||new Date().toISOString();
+   dashboardFxLastLoadedAt=Date.now();
+   if(value) value.textContent='1,000 UGX ≈ '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:3}).format(1000*usdRate);
+   if(updated) updated.innerHTML='<span class="rate-dot"></span>LIVE MARKET DATA · Updated '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Kampala'})+' EAT';
+   refreshDashboardCurrency();
+  }catch(error){
+   console.warn('Live exchange rate unavailable:',error);
+   if(value&&(!value.textContent||value.textContent==='Loading rate…')) value.textContent='Rate temporarily unavailable';
+   if(updated) updated.innerHTML='<span class="rate-dot"></span>Rate unavailable · select a currency to retry';
+  }
+ })().finally(()=>{dashboardFxLoadPromise=null;});
+ return dashboardFxLoadPromise;
 }
+function refreshDashboardExchangeRateIfStale(){
+ if(document.visibilityState==='visible'&&getDashboardCurrency()!=='UGX'&&Date.now()-Math.max(dashboardFxLastLoadedAt,dashboardFxLastAttemptAt)>=30*60*1000)void loadExchangeRate();
+}
+setInterval(refreshDashboardExchangeRateIfStale,30*60*1000);
+document.addEventListener('visibilitychange',refreshDashboardExchangeRateIfStale);
 async function showSignup404Redirect(hasSession,email){
   const page=document.getElementById('genzSignup404');
   if(page)page.classList.remove('is-visible');
@@ -11106,8 +11123,8 @@ function setSignupCountryCode(){
  }
  updateSignupProgress();updateSignupActivationFee();
 }
-function populateSignupCountries(list,select){
- const selected=select.value,priority=new Map(PRIORITY_COUNTRIES.map((name,index)=>[name,index]));
+function populateSignupCountries(list,select,preferredCode){
+ const selected=select.value,selectedCode=preferredCode||window.genzbagCountries?.find(item=>item.name===selected)?.code||COUNTRY_FALLBACK.find(item=>item[0]===selected)?.[1],priority=new Map(PRIORITY_COUNTRIES.map((name,index)=>[name,index]));
  list.sort((a,b)=>(priority.has(a.name)?priority.get(a.name):1000)-(priority.has(b.name)?priority.get(b.name):1000)||a.name.localeCompare(b.name));
  select.innerHTML='';
  const east=document.createElement('optgroup');east.label='East Africa · shown first';
@@ -11119,28 +11136,42 @@ function populateSignupCountries(list,select){
   region.appendChild(option);
  }
  select.append(east,africa,rest);
- select.value=[...select.options].some(option=>option.value===selected)?selected:'Uganda';
+ select.value=[...select.options].some(option=>option.value===selected)?selected:list.find(item=>item.code===selectedCode)?.name||'Uganda';
  setSignupCountryCode();
 }
 async function loadAllSignupCountries(){
- const select=document.getElementById('authCountry');if(!select)return;
- try{
-  const response=await fetch('https://countriesnow.space/api/v0.1/countries/codes',{cache:'force-cache'});
-  if(!response.ok)throw Error('Country list unavailable');
-  const result=await response.json();
-  if(result.error||!Array.isArray(result.data))throw Error('Country list response was not usable');
-  const list=result.data.map(item=>({name:item.name||'',code:item.code||'',dial:String(item.dial_code||'').replace(/[^\d+]/g,'')})).filter(item=>item.name&&item.dial.startsWith('+'));
-  if(!list.length)throw Error('Country list contained no usable entries');
-  window.genzbagCountries=list;populateSignupCountries(list,select);
- }catch(error){
-  console.warn('Could not load the full country list; using regional choices.',error);
+ const select=document.getElementById('authCountry');if(!select)return Promise.resolve();
+ if(signupCountriesLoaded)return Promise.resolve();
+ if(signupCountriesLoadPromise)return signupCountriesLoadPromise;
+ signupCountriesLoadPromise=(async()=>{
+  try{
+   const response=await fetch('https://countriesnow.space/api/v0.1/countries/codes',{cache:'force-cache'});
+   if(!response.ok)throw Error('Country list unavailable');
+   const result=await response.json();
+   if(result.error||!Array.isArray(result.data))throw Error('Country list response was not usable');
+   const list=result.data.map(item=>({name:item.name||'',code:item.code||'',dial:String(item.dial_code||'').replace(/[^\d+]/g,'')})).filter(item=>item.name&&item.dial.startsWith('+'));
+   if(!list.length)throw Error('Country list contained no usable entries');
+   const selectedCountry=select.value,selectedCode=window.genzbagCountries?.find(item=>item.name===selectedCountry)?.code||COUNTRY_FALLBACK.find(item=>item[0]===selectedCountry)?.[1];
+   window.genzbagCountries=list;populateSignupCountries(list,select,selectedCode);signupCountriesLoaded=true;
+  }catch(error){
+   console.warn('Could not load the full country list; using regional choices.',error);
+   const fallback=COUNTRY_FALLBACK.map(([name,code,dial])=>({name,code,dial}));
+   window.genzbagCountries=fallback;populateSignupCountries(fallback,select);
+  }
+ })().finally(()=>{signupCountriesLoadPromise=null;});
+ return signupCountriesLoadPromise;
+}
+let signupCountriesLoaded=false,signupCountriesLoadPromise=null;
+function prepareSignupCountries(){
+ const select=document.getElementById('authCountry');
+ if(select&&!window.genzbagCountries){
   const fallback=COUNTRY_FALLBACK.map(([name,code,dial])=>({name,code,dial}));
   window.genzbagCountries=fallback;populateSignupCountries(fallback,select);
  }
+ void loadAllSignupCountries();
 }
 document.getElementById('authCountry').addEventListener('change',setSignupCountryCode);
 document.getElementById('authPhoneCode').addEventListener('change',updateSignupProgress);
-loadAllSignupCountries();
 document.getElementById('togglePassword').addEventListener('click',()=>{const p=document.getElementById('authPassword'),show=p.type==='password';p.type=show?'text':'password';document.getElementById('togglePassword').textContent=show?'Hide':'Show';});
 const termsPreview=document.getElementById('termsPreview');
 function openTermsPreview(){termsPreview.classList.add('open');termsPreview.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('termsClose').focus();}
@@ -11162,7 +11193,6 @@ function updateWeeklyScheduleLive(){
 }
 updateWeeklyScheduleLive();setInterval(updateWeeklyScheduleLive,1000);
 document.getElementById('dashboardAppButton').addEventListener('click',()=>{const a=document.querySelector('.nav-link[href="#app"]');if(a)a.click();});
-loadExchangeRate();setInterval(loadExchangeRate,30*60*1000);
 
 /* GENZBAG ACTIVITIES + GLOBAL CHAT */
 const activityListEl=document.getElementById('activityList');
@@ -12538,7 +12568,7 @@ async function initialiseMemberFeatures(session){
 
 /* AUTH-GATED ENTRY: restore a persisted session before exposing the sign-in screen. */
 authGate.style.visibility='hidden';
-setAuthMode('signup');
+setAuthMode('login');
 renderNetwork(0,0);
 if(supabaseClient){
   /* Never hold the entire app behind a slow auth/network request. Show the public shell
@@ -12573,7 +12603,7 @@ if(supabaseClient){
       if(intentionalSignOut){
         currentMember=null;renderNetwork(0,0);initialiseMemberFeatures(null);intentionalSignOut=false;lastAuthenticatedAt=0;
         try{sessionStorage.removeItem(LAST_AUTH_KEY);}catch(e){}
-        removeSessionNotice();setAuthMode('signup');requireAuth();
+        removeSessionNotice();setAuthMode('login');requireAuth();
       }else if(!authRecoveryInProgress){
         authRecoveryInProgress=true;
         setTimeout(async()=>{
