@@ -20,7 +20,8 @@ GenZBag is a mobile-first activities and rewards platform built for Uganda, Nige
 - Edge Functions:
   - `username-signin` — resolves a username to its account email and authenticates with Supabase Auth.
   - `signup-availability` — performs registration availability checks behind a server-side IP rate limit.
-  - `activation-checkout` — issues server-priced activation options and one-use payment quotes, then submits references for manual review.
+  - `activation-checkout` — issues server-priced activation options and one-use payment quotes, starts ObPay collections and checks transaction status.
+  - `obpay-webhook` — verifies signed ObPay event notifications and delegates exact payment matching and one-time activation to a service-role-only database function.
   - `admin-management` — verifies the trusted administrator claim and performs privileged management actions.
 - Browser code must contain only the Supabase publishable/anon key. Never commit a service-role key, password, OTP, mobile-money PIN or other secret.
 
@@ -51,9 +52,11 @@ Referral allocations are package-based and accounted in UGX: Basic UGX 8,000 / 4
 
 The existing member flow submits a transaction reference and payer phone after receiving a short-lived server quote. A reference or screenshot is not payment verification: an administrator must confirm actual funds and matching amount/currency before approval. Rejection requires a reason and allows resubmission. Approval, commissions, and ledger writes are atomic and idempotent; refunds require an actual refund reference and reverse the recorded ledger entries.
 
-ObPay is the intended payment gateway for GenZBag. The current webhook receiver is restricted to explicit test payloads and returns a simulation-only result: it does not verify live ObPay signatures, look up settled transactions, process real payments or activate accounts. The repository's ObPay mock tests are isolated tests, not proof of a completed provider integration. Keep all ObPay API and webhook secrets in Supabase server-side secrets; never place them in the frontend or repository. Do not enable live collections or automatic activation until the provider contract, signature verification, transaction lookup, idempotency and database fulfilment path have been independently reviewed and tested in an approved sandbox.
+The ObPay checkout and webhook integration is implemented. Store `OBPAY_SECRET_KEY` and `OBPAY_WEBHOOK_SECRET` only in Supabase Edge Function secrets; keep `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` server-side. Configure `RESEND_API_KEY` and `GENZBAG_FROM_EMAIL` for activation and referral email delivery. Never put secrets in the static frontend. A successful provider test ping confirms callback reachability only, not a real payment or activation.
 
-Payment channels seed disabled. Do not enable one or instruct members to pay until the merchant recipient and instructions have been verified. Before deployment, back up and inspect the existing Supabase schema, apply `database/patches/20261128_activation_country_fees.sql` if it is not already applied, then review and apply `database/patches/20261129_activation_referral_commissions.sql` and deploy the updated Edge Functions. Do not apply these patches blindly to production; the new migration intentionally aborts if it finds duplicate email idempotency keys.
+Before enabling live collections, back up and inspect the existing Supabase schema, confirm the country-fees and referral-commissions migrations are applied, apply `20261130_obpay_auto_activation.sql`, verify the merchant instructions and payment channels, deploy `activation-checkout` and `obpay-webhook`, register `https://PROJECT.supabase.co/functions/v1/obpay-webhook` in ObPay, and complete an authorized end-to-end collection with signed callback and transaction lookup. Do not apply database patches blindly to production.
+
+Automatic activation occurs only after exact reference, type, amount and currency verification. Pending prompts and browser redirects are not proof of payment.
 
 ## Activity and reward rules
 
@@ -129,7 +132,7 @@ GenZBag is an active software project, not yet a verified profitable business or
 2. Complete a function-by-function review of the authenticated SECURITY DEFINER functions. They are used by member workflows and must not be indiscriminately revoked.
 3. Run end-to-end tests with separate member and administrator accounts, including signup, referrals, challenges, task approvals, wallet reconciliation, voucher purchases, withdrawal rejection/refund and manual payout recording.
 4. Configure `RESEND_API_KEY` and `GENZBAG_FROM_EMAIL` in Supabase and test queued activation and referral email delivery.
-5. Configure and verify ObPay merchant instructions before enabling payment channels. ObPay automatic activation remains inactive until its checkout and webhook contracts, signature verification, transaction lookup and idempotent fulfilment have been reviewed and sandbox-tested; otherwise administrators must verify actual receipts manually.
+5. Configure ObPay live API and webhook secrets, register the HTTPS callback, verify merchant instructions, and complete an authorized end-to-end collection and status lookup. A test ping alone does not confirm payment or activation.
 6. Obtain the appropriate payment-provider approval, business/legal advice, consumer-protection and fraud controls before any real-money payout or financial promotion.
 7. Reconcile actual cash receipts, platform income, member liabilities, expenses and payouts independently. Database ledger credits are not proof of bank or mobile-money funds.
 8. Export a verified database backup, all migrations and Edge Function source, and prepare a secure transfer of GitHub/Supabase ownership and secrets.

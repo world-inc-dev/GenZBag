@@ -153,31 +153,128 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const action = String(body?.action || "");
-    if (!["get_options", "quote", "submit"].includes(action)) {
+    if (!["get_options", "quote", "collect", "check"].includes(action)) {
       return json({ error: "Unsupported activation action." }, 400);
     }
 
-    if (action === "submit") {
-      const quoteId = String(body?.quote_id || "");
-      const reference = String(body?.payment_reference || "").trim();
-      const payerPhone = String(body?.payer_phone || "").trim();
-      if (!/^[0-9a-f-]{36}$/i.test(quoteId) || reference.length < 5 || reference.length > 120 || payerPhone.length > 32) {
-        return json({ error: "Enter a valid quote, payment reference, and payer phone number." }, 400);
+    if (action === "check") {
+      const obpaySecret = Deno.env.get("OBPAY_SECRET_KEY");
+      if (!obpaySecret) return json({ error: "Automatic payment verification is temporarily unavailable." }, 503);
+      const { data: attempt, error: attemptError } = await admin.from("activation_payment_attempts")
+        .select("id,transaction_reference,expected_amount,currency,status")
+        .eq("user_id", caller.id)
+        .in("status", ["initiating", "pending", "processing"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (attemptError) return json({ error: "Payment status could not be loaded." }, 503);
+      if (!attempt) return json({ ok: true, status: "not_in_progress" });
+
+      const lookup = await fetch(
+        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(attempt.transaction_reference),
+        { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
+      );
+      const lookupBody = await lookup.json().catch(() => ({}));
+      if (!lookup.ok && lookup.status !== 404) {
+        return json({ ok: true, status: String(attempt.status), pending: true });
       }
-      const { data, error } = await callerClient.rpc("submit_activation_quote", {
-        p_quote_id: quoteId,
-        p_payment_reference: reference,
-        p_payer_phone: payerPhone || null,
+      if (!lookupBody?.success || lookupBody?.data?.status !== "success") {
+        if (lookupBody?.data?.status === "failed") {
+          await admin.rpc("process_obpay_activation_status", {
+            p_reference: attempt.transaction_reference,
+            p_status: "failed",
+            p_amount: Number(lookupBody.data.amount),
+            p_currency: String(lookupBody.data.currency || attempt.currency),
+          });
+          return json({ ok: true, status: "failed" });
+        }
+        return json({ ok: true, status: "pending", pending: true });
+      }
+      const result = await admin.rpc("process_obpay_activation_status", {
+        p_reference: attempt.transaction_reference,
+        p_status: "success",
+        p_amount: Number(lookupBody.data.amount),
+        p_currency: String(lookupBody.data.currency || attempt.currency),
       });
-      if (error || !data?.success) {
-        return json({ error: error?.message || "Activation submission could not be saved." }, 400);
+      if (result.error) return json({ error: "Verified payment could not be activated." }, 503);
+      return json({ ok: true, status: "verified", result: result.data });
+    }
+
+    if (action === "collect") {
+      const quoteId = String(body?.quote_id || "");
+      const payerPhone = String(body?.payer_phone || "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(quoteId) || payerPhone.length > 32) {
+        return json({ error: "Enter a valid quote and payer phone number." }, 400);
       }
-      const emailDelivery = await dispatchOutboxEmails(admin, String(data.activation_id));
+      const obpaySecret = Deno.env.get("OBPAY_SECRET_KEY");
+      if (!obpaySecret) return json({ error: "Automatic Mobile Money payment is temporarily unavailable." }, 503);
+      const { data: attempt, error: attemptError } = await admin.rpc("create_obpay_activation_attempt", {
+        p_quote_id: quoteId,
+        p_user_id: caller.id,
+        p_payer_phone: payerPhone,
+      });
+      if (attemptError || !attempt?.success) {
+        return json({ error: attemptError?.message || "Payment request could not be created." }, 400);
+      }
+
+      const { data: profile } = await admin.from("profiles")
+        .select("username,contact_email")
+        .eq("id", caller.id)
+        .maybeSingle();
+      const customerName = String(profile?.username || caller.user_metadata?.username || "GenZBag Member").trim();
+      const customerEmail = String(profile?.contact_email || caller.email || "").trim();
+      const response = await fetch("https://obpay.online/api/public/v1/collect", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + obpaySecret,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          reference: attempt.reference,
+          currency: attempt.currency,
+          amount: Number(attempt.amount),
+          phone_number: payerPhone,
+          customer_name: customerName,
+          customer_email: customerEmail,
+          callback_url: supabaseUrl.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
+          description: String(attempt.package_code).toUpperCase() + " GenZBag activation",
+          metadata: { activation_attempt_id: attempt.attempt_id, user_id: caller.id },
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 202 || response.status === 409) {
+        await admin.rpc("record_obpay_collection_response", {
+          p_reference: attempt.reference,
+          p_status: "processing",
+          p_provider_reference: null,
+          p_failure_reason: String(result.error || "The collection outcome is uncertain."),
+        });
+        return json({ ok: true, status: "processing", reference: attempt.reference });
+      }
+      if (!response.ok || result.success !== true) {
+        await admin.rpc("record_obpay_collection_response", {
+          p_reference: attempt.reference,
+          p_status: "failed",
+          p_provider_reference: null,
+          p_failure_reason: String(result.error || "ObPay rejected the payment request."),
+        });
+        return json({ error: String(result.error || "ObPay rejected the payment request."), status: "failed" }, 400);
+      }
+
+      await admin.rpc("record_obpay_collection_response", {
+        p_reference: attempt.reference,
+        p_status: "pending",
+        p_provider_reference: String(result.data?.reference || attempt.reference),
+        p_failure_reason: null,
+      });
       return json({
         ok: true,
-        activation_id: data.activation_id,
-        status: data.status,
-        email_delivery: emailDelivery,
+        status: "pending",
+        reference: attempt.reference,
+        prompt_sent: result.data?.prompt_sent === true,
+        checkout_url: result.data?.checkout_url || null,
+        message: String(result.data?.message || "Approve the payment on your phone."),
       });
     }
 

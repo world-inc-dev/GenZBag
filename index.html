@@ -8987,9 +8987,9 @@ html body #genzActivationGate #genzActivationPaymentUnavailable{display:block;ma
    <section class="genz-fast-progress-section">
     <div class="genz-fast-section-heading"><span>YOUR CHECKLIST</span><h2>Three simple steps to access</h2><p id="genzActivationJoined">Your profile has been created. Complete the steps below to continue.</p></div>
     <div class="genz-activation-progress genz-fast-progress" id="genzActivationProgress">
-     <div class="genz-fast-step-done" data-progress-step="1"><b>01</b><span><strong>Account Created</strong><small>Your sign-up is complete.</small></span></div>
-     <div class="genz-fast-step-current" data-progress-step="2"><b>02</b><span><strong>Choose Package</strong><small>Select your membership plan.</small></span></div>
-     <div class="genz-fast-step-next" data-progress-step="3"><b>03</b><span><strong>Activate Your Account</strong><small>Complete verified payment.</small></span></div>
+     <div class="genz-fast-step-done" data-progress-step="1"><b>01</b><span><strong>Account created</strong><small>Your GenZBag account is registered.</small></span></div>
+     <div class="genz-fast-step-current" data-progress-step="2"><b>02</b><span><strong>Choose a package and payment method</strong><small>Your final amount and payment instructions come from a secure server quote.</small></span></div>
+     <div class="genz-fast-step-next" data-progress-step="3"><b>03</b><span><strong>Start earning</strong><small>Your account opens automatically when the payment is successfully verified.</small></span></div>
     </div>
    </section>
    <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
@@ -9017,18 +9017,13 @@ html body #genzActivationGate #genzActivationPaymentUnavailable{display:block;ma
     <p id="genzActivationFxNote" class="genz-activation-small"></p>
    </section>
    <form class="genz-activation-form genz-fast-confirm" id="genzActivationForm" hidden>
-    <div class="genz-fast-section-heading"><span>03 / CONFIRM</span><h2>Send your payment reference</h2><p id="genzActivationFormHint">Use the transaction reference from your payment receipt.</p></div>
-    <label for="genzActivationPayerPhone">Phone number used for payment<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="Enter the payer's phone number"></label>
-    <label for="genzActivationReference">Transaction reference<input id="genzActivationReference" name="payment_reference" type="text" maxlength="120" autocomplete="off" placeholder="Paste your payment reference" required></label>
-    <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Send details for verification →</button>
-    <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">← Use a different payment option</button>
+    <h2>Approve payment on your phone</h2><p id="genzActivationFormHint">ObPay will send a secure Mobile Money PIN prompt to the payer phone.</p>
+    <label for="genzActivationPayerPhone">Payer phone number<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="Phone used to make payment"></label>
+    <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">✓ &nbsp; Send Mobile Money prompt</button>
+    <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">Choose another method</button>
    </form>
-   <div class="genz-activation-actions">
-    <button class="genz-activation-secondary" id="genzActivationRefresh" type="button">↻ Check account status</button>
-    <button class="genz-activation-secondary" id="genzActivationInstall" type="button">Add app to device</button>
-   </div>
-   <footer class="genz-fast-footer"><span class="genz-fast-footer-mark">N</span><span><strong>MEMBER ACCESS · Your next step starts here.</strong><small>Payment is confirmed by the platform before access is enabled. Never share your Mobile Money PIN, password or one-time security code.</small></span></footer>
-  </main>
+  <div class="genz-activation-actions"><button class="genz-activation-secondary" id="genzActivationRefresh" type="button">Check activation status</button><button class="genz-activation-secondary" id="genzActivationInstall" type="button">Install GenZBag</button></div>
+  <p class="genz-fast-footer">Verified payments activate automatically. A reference or screenshot alone does not verify payment.</p>
  </section>
 </div>
 
@@ -9213,7 +9208,7 @@ function renderActivationInstructions(quote){
  const mobileMoney=['mobile_money','mtn_mobile_money','airtel_money'].includes(quote.payment_method);
  payerPhone.required=mobileMoney;
  activationForm.hidden=false;
- document.getElementById('genzActivationFormHint').textContent='Pay only using these instructions, then enter the transaction reference. A reference is reviewed manually and does not verify payment.';
+ document.getElementById('genzActivationFormHint').textContent='Enter the registered payer phone number. ObPay will send the PIN prompt directly to the phone.';
 }
 async function loadActivationOptions(force=false){
  const member=currentMember;
@@ -9271,28 +9266,43 @@ async function updateActivationUsername(member=currentMember){
 
 document.getElementById('genzActivationLogout')?.addEventListener('click',()=>document.getElementById('logoutButton')?.click());
 
-let activationCheckVersion=0,activationStatusTimer=null;
+let activationCheckVersion=0,activationStatusTimer=null,activationRealtimeChannel=null;
 let activationScrollY=0,activationBodyLocked=false;
 function unlockActivationBody(){if(!activationBodyLocked)return;document.body.classList.remove('activation-body-locked');document.body.style.top='';activationBodyLocked=false;window.scrollTo(0,activationScrollY);}
 function lockActivationBody(){if(activationBodyLocked)return;activationScrollY=window.scrollY||window.pageYOffset||0;document.body.classList.add('activation-body-locked');document.body.style.top='-'+activationScrollY+'px';activationBodyLocked=true;}
-function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
-function renderDashboardActivationStatus(record,error,country){
+function stopActivationRealtime(){
+ if(activationRealtimeChannel&&supabaseClient){
+  supabaseClient.removeChannel(activationRealtimeChannel);
+ }
+ activationRealtimeChannel=null;
+}
+function startActivationRealtime(member){
+ if(!supabaseClient||!member?.id||activationRealtimeChannel)return;
+ activationRealtimeChannel=supabaseClient.channel('activation-status-'+member.id)
+  .on('postgres_changes',{
+   event:'*',
+   schema:'public',
+   table:'activation_payment_submissions',
+   filter:'user_id=eq.'+member.id
+  },()=>{void refreshActivationGate();})
+  .subscribe(status=>{
+   if(status==='CHANNEL_ERROR')console.warn('Activation status realtime subscription disconnected.');
+  });
+}
+function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}stopActivationRealtime();}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);startActivationRealtime(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
+function renderDashboardActivationStatus(record,error){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
- const normalizedCountry=normalizeCountryName(country);
- const fallbackFee=(!country||normalizedCountry==='uganda'||normalizedCountry==='ug')?ACTIVATION_FEE_UGANDA:null;
- if(error){element.textContent=fallbackFee!==null?formatActivationPrice(fallbackFee,'UGX'):'Status unavailable';return;}
+ if(error){element.textContent='Status unavailable';return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
- const storedAmount=record?.amount!=null?Number(record.amount):null;
- const amount=Number.isFinite(storedAmount)&&storedAmount>0?storedAmount:fallbackFee;
- const currency=record?.currency||'UGX';
- if(amount!==null&&amount!==undefined){
+ if(status==='verified'){
   const packageName=record?.package_code?String(record.package_code).toUpperCase()+' · ':'';
-  element.textContent=packageName+formatActivationPrice(amount,currency);
+  element.textContent=record?.amount!=null&&record?.currency
+   ?packageName+formatActivationPrice(record.amount,record.currency)
+   :'Active';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
- else if(status==='verified')element.textContent='Active';
  else element.textContent='Not activated';
 }
 function renderActivationGate(record,error,country){
@@ -9300,13 +9310,19 @@ function renderActivationGate(record,error,country){
  updateActivationCountry(country);
  if(error){lockActivationGate('We could not verify your activation status. Your dashboard remains locked for your security. Check again when your connection is stable.');activationForm.hidden=true;return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
- if(status==='verified'){hideActivationGate();return;}
+ if(status==='verified'){
+  hideActivationGate();
+  const dashboard=document.getElementById('dashboard');
+  if(dashboard)dashboard.hidden=false;
+  setPublicShellInert(false);
+  return;
+ }
  if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}
  document.getElementById('genzActivationInstructions').hidden=true;
  document.getElementById('genzActivationPaymentMethods').hidden=true;
  activationForm.hidden=true;
  if(status==='pending'){
-  lockActivationGate('Payment submitted successfully. Your payment is awaiting administrator verification. This page will update automatically after approval.');
+  lockActivationGate('Payment prompt submitted successfully. ObPay is verifying the payment. This page will update automatically after confirmation.');
   activationStatusEl.className='genz-activation-status pending';
   document.getElementById('genzActivationPackages').textContent=String(record.package_code||'').toUpperCase()+' package · '+formatActivationPrice(record.amount,record.currency);
   if(!activationStatusTimer)activationStatusTimer=setInterval(refreshActivationGate,15000);
@@ -9315,7 +9331,6 @@ function renderActivationGate(record,error,country){
  if(status==='rejected'){
   lockActivationGate('Your previous payment was rejected. '+(record.admin_note||'Review your transaction details and submit a new payment reference.'));
   activationStatusEl.className='genz-activation-status rejected';
-  document.getElementById('genzActivationReference').value='';
   activationQuote=null;
  }else if(status==='refunded'){
   lockActivationGate('Your previous activation was refunded. Select a package to reactivate your account.');
@@ -9331,11 +9346,18 @@ function renderActivationGate(record,error,country){
  const version=++activationCheckVersion,member=currentMember;
  if(!member)return;
  if(member.app_metadata?.role==='admin'){hideActivationGate();return;}
- const [activationResult,profileResult]=await Promise.all([
+ const [initialActivationResult,profileResult]=await Promise.all([
   supabaseClient.from('activation_payment_submissions').select('status,admin_note,created_at,reviewed_at,activated_at,package_code,amount,currency,payment_reference,payment_provider,provider_transaction_id').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
   supabaseClient.from('profiles').select('country,country_code').eq('id',member.id).maybeSingle()
  ]);
  if(version!==activationCheckVersion||currentMember?.id!==member.id)return;
+ let activationResult=initialActivationResult;
+ if(String(initialActivationResult.data?.status||'').toLowerCase()==='pending'){
+  try{
+   await callActivationCheckout({action:'check'});
+   activationResult=await supabaseClient.from('activation_payment_submissions').select('status,admin_note,created_at,reviewed_at,activated_at,package_code,amount,currency,payment_reference,payment_provider,provider_transaction_id').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  }catch(error){console.warn('ObPay status check:',error);}
+ }
  const country=String(profileResult.data?.country||member.user_metadata?.country||'').trim();
  renderActivationGate(activationResult.data,activationResult.error||profileResult.error||null,country);
  renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null,profileResult.data?.country);
@@ -9392,18 +9414,18 @@ activationForm?.addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentMember||currentMember.app_metadata?.role==='admin')return;
  if(!activationQuote){activationStatusEl.textContent='Choose a payment method to request a current secure quote first.';return;}
- const reference=document.getElementById('genzActivationReference').value.trim();
  const payerPhone=document.getElementById('genzActivationPayerPhone').value.trim();
- if(reference.length<5||reference.length>120){activationStatusEl.textContent='Enter a valid payment transaction reference.';return;}
  activationSubmit.disabled=true;activationSubmit.textContent='Submitting…';
  try{
-  await callActivationCheckout({action:'submit',quote_id:activationQuote.quote_id,payment_reference:reference,payer_phone:payerPhone});
-  document.getElementById('genzActivationReference').value='';
+  const result=await callActivationCheckout({action:'collect',quote_id:activationQuote.quote_id,payer_phone:payerPhone});
   document.getElementById('genzActivationPayerPhone').value='';
+  if(result.prompt_sent)activationStatusEl.textContent='A Mobile Money PIN prompt was sent. Approve the payment on your phone.';
+  else if(result.checkout_url)activationStatusEl.textContent='Open the secure ObPay checkout to continue.';
+  else activationStatusEl.textContent='ObPay is confirming the collection. This page will update automatically.';
   clearActivationQuote();
   await refreshActivationGate();
  }catch(err){activationStatusEl.textContent=err.message||'We could not submit your activation reference. Please try again.';}
- finally{activationSubmit.disabled=false;activationSubmit.textContent='✓  Confirm payment';}
+ finally{activationSubmit.disabled=false;activationSubmit.textContent='✓  Send Mobile Money prompt';}
 });
 document.getElementById('genzActivationRefresh')?.addEventListener('click',refreshActivationGate);
 document.getElementById('genzActivationInstall')?.addEventListener('click',()=>document.getElementById('installAppBtn')?.click());

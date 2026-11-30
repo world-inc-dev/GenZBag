@@ -198,7 +198,7 @@ create table if not exists public.activation_payment_attempts (
   country_code text not null check (country_code ~ '^[A-Z]{2}$'),
   country_group text not null check (country_group in ('uganda', 'east_africa')),
   payment_method text not null check (payment_method in ('mtn_mobile_money', 'airtel_money')),
-  payment_provider text not null default 'PesaJet',
+  payment_provider text not null default 'OBPay',
   provider text not null check (provider in ('MTN', 'AIRTEL', 'SANDBOX')),
   expected_amount numeric(14,2) not null check (expected_amount > 0),
   currency text not null check (currency in ('UGX', 'USD')),
@@ -739,7 +739,7 @@ $function$;
 revoke all on function public.submit_activation_quote(uuid, text, text) from public, anon;
 grant execute on function public.submit_activation_quote(uuid, text, text) to authenticated;
 
-create or replace function public.create_pesajet_activation_attempt(
+create or replace function public.create_obpay_activation_attempt(
   p_quote_id uuid,
   p_user_id uuid,
   p_provider text,
@@ -762,7 +762,7 @@ begin
     raise exception 'Trusted payment service authorization required' using errcode = '42501';
   end if;
   if p_user_id is null or p_quote_id is null or v_provider not in ('MTN', 'AIRTEL', 'SANDBOX') then
-    raise exception 'A valid customer, quote, and PesaJet provider are required.';
+    raise exception 'A valid customer, quote, and ObPay provider are required.';
   end if;
   if length(v_payer_digits) < 7 or length(v_payer_digits) > 15 then
     raise exception 'Enter the customer''s registered phone number.';
@@ -786,7 +786,7 @@ begin
     raise exception 'The activation quote is invalid, expired, or already used.';
   end if;
   if v_quote.country_group not in ('uganda', 'east_africa') then
-    raise exception 'PesaJet Mobile Money is not configured for this country group.';
+    raise exception 'ObPay Mobile Money is not configured for this country group.';
   end if;
   if v_provider = 'MTN' and v_quote.payment_method not in ('mtn_mobile_money', 'mobile_money') then
     raise exception 'The selected quote is not configured for MTN Mobile Money.';
@@ -832,10 +832,10 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_pesajet_activation_attempt(uuid, uuid, text, text) from public, anon, authenticated;
-grant execute on function public.create_pesajet_activation_attempt(uuid, uuid, text, text) to service_role;
+revoke all on function public.create_obpay_activation_attempt(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.create_obpay_activation_attempt(uuid, uuid, text, text) to service_role;
 
-create or replace function public.process_pesajet_activation_webhook(
+create or replace function public.process_obpay_activation_webhook(
   p_transaction_id text,
   p_reference text,
   p_event text,
@@ -875,7 +875,7 @@ begin
      or v_currency !~ '^[A-Z]{3}$'
      or v_provider !~ '^[A-Z][A-Z0-9_-]{1,31}$'
      or coalesce(p_payload_sha256, '') !~ '^[0-9a-f]{64}$' then
-    raise exception 'Invalid PesaJet webhook fields.';
+    raise exception 'Invalid ObPay webhook fields.';
   end if;
 
   if exists (
@@ -920,7 +920,7 @@ begin
     v_outcome := 'transaction_id_already_used';
     update public.activation_payment_attempts
        set status = 'disputed',
-           failure_reason = 'PesaJet transaction ID was already associated with another payment attempt.',
+           failure_reason = 'ObPay transaction ID was already associated with another payment attempt.',
            updated_at = now()
      where id = v_attempt.id;
   elsif (v_attempt.provider_transaction_id is not null and v_attempt.provider_transaction_id <> v_transaction_id)
@@ -928,7 +928,7 @@ begin
     v_outcome := 'provider_transaction_mismatch';
     update public.activation_payment_attempts
        set status = 'disputed',
-           failure_reason = 'PesaJet transaction ID or payment provider did not match the recorded attempt.',
+           failure_reason = 'ObPay transaction ID or payment provider did not match the recorded attempt.',
            updated_at = now()
      where id = v_attempt.id;
   elsif p_amount <> v_attempt.expected_amount or v_currency <> upper(v_attempt.currency) then
@@ -937,7 +937,7 @@ begin
        set status = 'disputed',
            provider_transaction_id = v_transaction_id,
            provider_reference = nullif(btrim(coalesce(p_provider_reference, '')), ''),
-           failure_reason = 'Signed PesaJet payment amount or currency did not match the quote.',
+           failure_reason = 'Signed ObPay payment amount or currency did not match the quote.',
            updated_at = now()
      where id = v_attempt.id;
   elsif (p_event = 'payment.completed' and v_event_status <> 'COMPLETED')
@@ -947,7 +947,7 @@ begin
     update public.activation_payment_attempts
        set status = 'disputed',
            provider_transaction_id = v_transaction_id,
-           failure_reason = 'PesaJet event name and transaction status did not agree.',
+           failure_reason = 'ObPay event name and transaction status did not agree.',
            updated_at = now()
      where id = v_attempt.id;
   elsif v_attempt.status = 'completed' then
@@ -965,7 +965,7 @@ begin
     if v_outcome = 'terminal_attempt_conflict' and v_attempt.status <> 'disputed' then
       update public.activation_payment_attempts
          set status = 'disputed',
-             failure_reason = 'A new terminal PesaJet event conflicted with a previously terminal attempt.',
+             failure_reason = 'A new terminal ObPay event conflicted with a previously terminal attempt.',
              updated_at = now()
        where id = v_attempt.id;
     end if;
@@ -1014,8 +1014,8 @@ begin
          v_attempt.accounting_amount_ugx, v_attempt.commission_l1_ugx,
          v_attempt.commission_l2_ugx, v_attempt.commission_l3_ugx,
          v_attempt.fx_rate, v_attempt.fx_provider, v_attempt.fx_as_of,
-         v_attempt.payer_phone, v_attempt.quote_id, 'PesaJet',
-         v_transaction_id, 'pesajet_webhook')
+         v_attempt.payer_phone, v_attempt.quote_id, 'ObPay',
+         v_transaction_id, 'obpay_webhook')
       returning id into v_activation_id;
 
       update public.activation_payment_attempts
@@ -1036,9 +1036,9 @@ begin
       insert into public.email_outbox
         (user_id, recipient_email, subject, html_body, text_body, status, activation_submission_id, idempotency_key)
       select a.user_id, coalesce(p.contact_email, u.email), 'GenZBag activation confirmed',
-        '<p>Your ' || upper(a.package_code) || ' package payment was confirmed by PesaJet. Your GenZBag account is active.</p>',
-        'Your ' || upper(a.package_code) || ' package payment was confirmed by PesaJet. Your GenZBag account is active.',
-        'pending', a.id, 'activation_pesajet_confirmation_email:' || a.id::text
+        '<p>Your ' || upper(a.package_code) || ' package payment was confirmed by ObPay. Your GenZBag account is active.</p>',
+        'Your ' || upper(a.package_code) || ' package payment was confirmed by ObPay. Your GenZBag account is active.',
+        'pending', a.id, 'activation_obpay_confirmation_email:' || a.id::text
         from public.activation_payment_submissions a
         join public.profiles p on p.id = a.user_id
         left join auth.users u on u.id = a.user_id
@@ -1052,7 +1052,7 @@ begin
     update public.activation_payment_attempts
        set status = 'disputed',
            provider_transaction_id = v_transaction_id,
-           failure_reason = 'PesaJet payment event could not be applied to this attempt.',
+           failure_reason = 'ObPay payment event could not be applied to this attempt.',
            updated_at = now()
      where id = v_attempt.id;
   end if;
@@ -1075,8 +1075,8 @@ begin
 end;
 $function$;
 
-revoke all on function public.process_pesajet_activation_webhook(text, text, text, text, numeric, text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.process_pesajet_activation_webhook(text, text, text, text, numeric, text, text, text, text, text) to service_role;
+revoke all on function public.process_obpay_activation_webhook(text, text, text, text, numeric, text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.process_obpay_activation_webhook(text, text, text, text, numeric, text, text, text, text, text) to service_role;
 
 create or replace function public.admin_review_package_activation(
   p_activation_id uuid,

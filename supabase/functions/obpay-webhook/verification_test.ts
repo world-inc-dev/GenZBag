@@ -1,80 +1,52 @@
-const encoder = new TextEncoder();
+import { parseObPayWebhook, verifyObPaySignature } from "./verification.ts";
 
-async function signBody(body: string, secret: string): Promise<string> {
+async function sign(body: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(secret),
+    new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
-
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    encoder.encode(body),
+  const signature = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)),
   );
-
-  return Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+  return Array.from(signature, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function verifyBody(
-  body: string,
-  signature: string,
-  secret: string,
-): Promise<boolean> {
-  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
-
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"],
-  );
-
-  const bytes = new Uint8Array(
-    signature.match(/.{2}/g)!.map((byte) => parseInt(byte, 16)),
-  );
-
-  return crypto.subtle.verify(
-    "HMAC",
-    key,
-    bytes,
-    encoder.encode(body),
-  );
-}
-
-Deno.test("accepts a valid simulated signature", async () => {
-  const secret = "LOCAL-TEST-SECRET-ONLY";
-  const body = '{"event":"collection.success","test_mode":true}';
-  const signature = await signBody(body, secret);
-
-  if (!(await verifyBody(body, signature, secret))) {
-    throw new Error("Valid signature was rejected");
+Deno.test("accepts a correctly signed ObPay webhook", async () => {
+  const body = JSON.stringify({
+    event: "collection.success",
+    data: {
+      reference: "GB-OBP-123",
+      type: "collection",
+      status: "success",
+      amount: 18500,
+      currency: "UGX",
+    },
+  });
+  const secret = "whsec_test_only";
+  const signature = await sign(body, secret);
+  if (!await verifyObPaySignature(body, signature, secret)) {
+    throw new Error("Expected the valid signature to verify.");
+  }
+  if (parseObPayWebhook(body).data?.reference !== "GB-OBP-123") {
+    throw new Error("Expected the webhook reference to parse.");
   }
 });
 
-Deno.test("rejects a modified payload", async () => {
-  const secret = "LOCAL-TEST-SECRET-ONLY";
-  const body = '{"event":"collection.success","test_mode":true}';
-  const signature = await signBody(body, secret);
-
-  if (await verifyBody(body + " ", signature, secret)) {
-    throw new Error("Modified payload was accepted");
+Deno.test("rejects altered ObPay webhook payloads", async () => {
+  const body = '{"event":"collection.success","data":{"reference":"GB-OBP-123","amount":18500}}';
+  const secret = "whsec_test_only";
+  const signature = await sign(body, secret);
+  const altered = body.replace("18500", "1");
+  if (await verifyObPaySignature(altered, signature, secret)) {
+    throw new Error("An altered payload must not verify.");
   }
 });
 
-Deno.test("rejects an invalid signature format", async () => {
-  const accepted = await verifyBody(
-    '{"test_mode":true}',
-    "not-a-valid-signature",
-    "LOCAL-TEST-SECRET-ONLY",
-  );
-
-  if (accepted) {
-    throw new Error("Invalid signature format was accepted");
+Deno.test("rejects malformed signature formats", async () => {
+  if (await verifyObPaySignature("{}", "not-a-signature", "whsec_test_only")) {
+    throw new Error("A malformed signature must not verify.");
   }
 });

@@ -12,6 +12,9 @@ verify_jwt = false
 [functions.activation-checkout]
 verify_jwt = true
 
+[functions.obpay-webhook]
+verify_jwt = false
+
 [functions.launch-notify-signup]
 verify_jwt = false
 
