@@ -9186,38 +9186,25 @@ function renderActivationInstructions(quote){
  const formTitle=document.getElementById('genzActivationFormTitle');
  const formHint=document.getElementById('genzActivationFormHint');
  if(!section||!title||!body||!fxNote||!payerPhone||!paymentReference||!payerPhoneField||!paymentReferenceField||!formTitle||!formHint)return;
+ const network=quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
  section.hidden=false;body.replaceChildren();
- title.textContent=String(quote.package_code||'').toUpperCase()+' package · '+quote.payment_display_name+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
- const instructions=quote.payment_instructions&&typeof quote.payment_instructions==='object'?quote.payment_instructions:{};
- const entries=Object.entries(instructions);
- if(!entries.length){
-  body.textContent='Payment instructions are not configured. Do not send money.';
-  activationForm.hidden=true;
-  return;
- }
- entries.forEach(([key,value])=>{
-  const row=document.createElement('div');row.className='genz-activation-instruction-row';
-  const label=document.createElement('strong');label.textContent=key.replace(/[_-]+/g,' ');
-  const detail=document.createElement('span');detail.textContent=Array.isArray(value)?value.map(String).join(' · '):String(value??'');
-  row.append(label,detail);body.appendChild(row);
- });
- fxNote.textContent=quote.fx_provider
-  ?'UGX accounting conversion: '+Number(quote.fx_rate).toLocaleString('en-US',{maximumFractionDigits:4})+' UGX per USD · rate timestamp '+new Date(quote.fx_as_of).toLocaleString()+' · quote expires '+new Date(quote.expires_at).toLocaleTimeString()+'.'
-  :'Quote expires '+new Date(quote.expires_at).toLocaleTimeString()+'.';
- const mobileMoney=['mobile_money','mtn_mobile_money','airtel_money'].includes(quote.payment_method);
- const bankTransfer=quote.payment_method==='bank_transfer';
- payerPhoneField.hidden=!mobileMoney;
- paymentReferenceField.hidden=!bankTransfer;
- payerPhone.required=mobileMoney;
- paymentReference.required=bankTransfer;
- formTitle.textContent=bankTransfer?'Submit bank transfer details':'Activate your '+String(quote.package_code||'membership').toUpperCase()+' package';
- formHint.textContent=bankTransfer
-  ?'Complete the transfer using the instructions above, then enter its bank reference. Your membership stays locked until an administrator confirms the funds.'
-  :'Enter the Mobile Money number for the selected network. Tap Pay, then approve the prompt on your phone. Never share your PIN.';
- activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Pay';
+ title.textContent=String(quote.package_code||'').toUpperCase()+' package · '+network+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
+ const summary=document.createElement('div');summary.className='genz-activation-instruction-row';
+ const label=document.createElement('strong');label.textContent='Payment summary';
+ const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' membership · '+formatActivationPrice(quote.expected_amount,quote.currency);
+ summary.append(label,detail);body.appendChild(summary);
+ const guidance=document.createElement('p');guidance.textContent='Enter the mobile number registered with '+network+'. Tap Pay, then approve the payment prompt on your phone. Your account opens only after the payment is verified.';
+ body.appendChild(guidance);
+ fxNote.textContent='Quote expires '+new Date(quote.expires_at).toLocaleTimeString()+'.';
+ payerPhoneField.hidden=false;
+ paymentReferenceField.hidden=true;
+ payerPhone.required=true;
+ paymentReference.required=false;
+ formTitle.textContent='Confirm your '+network+' number';
+ formHint.textContent='Enter the number that should receive the Mobile Money approval prompt. Never share your PIN.';
+ activationSubmit.textContent='Pay';
  activationForm.hidden=false;
-}
-async function loadActivationOptions(force=false){
+}async function loadActivationOptions(force=false){
  const member=currentMember;
  if(!member?.id)return;
  if(!force&&activationOptions&&activationOptionsUserId===member.id){renderActivationPackages();return;}
