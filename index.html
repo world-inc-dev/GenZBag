@@ -10668,25 +10668,42 @@ async function loadMemberReferralCommissions(member=currentMember){
  const host=document.getElementById('referralCommissionHistory');
  if(!host||!member?.id)return;
  host.textContent='Loading your referral commission history…';
- const {data,error}=await supabaseClient.from('activation_commission_transactions')
-  .select('transaction_id,commission_level,event_type,amount_ugx,created_at')
-  .eq('recipient_user_id',member.id)
-  .order('created_at',{ascending:false})
-  .limit(100);
- if(error){host.textContent='Commission history could not be loaded: '+error.message;console.warn('Referral commission history:',error);return;}
+ const [commissionResult,ledgerResult]=await Promise.all([
+  supabaseClient.from('activation_commission_transactions').select('transaction_id,activation_submission_id,commission_level,event_type,amount_ugx,created_at').eq('recipient_user_id',member.id).order('created_at',{ascending:false}).limit(100),
+  supabaseClient.from('reward_ledger').select('id,entry_type,direction,amount,currency,reference_type,reference_id,idempotency_key,note,created_at').eq('user_id',member.id).eq('entry_type','referral_commission').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(commissionResult.error||ledgerResult.error){
+  const error=commissionResult.error||ledgerResult.error;
+  host.textContent='Commission history could not be loaded: '+error.message;
+  console.warn('Referral commission history:',error);return;
+ }
+ const commissions=commissionResult.data||[];
+ const packageKeys=new Set(commissions.map(item=>String(item.activation_submission_id)+'|'+String(item.commission_level)));
+ const legacy=(ledgerResult.data||[]).filter(item=>{
+  const ref=String(item.reference_id||''),key=String(item.idempotency_key||''),note=String(item.note||'');
+  const match=key.match(/(?:level:|:L)([1-3])$/i)||note.match(/level\s*([1-3])/i);
+  return !(ref&&match&&packageKeys.has(ref+'|'+match[1]));
+ }).map(item=>{
+  const key=String(item.idempotency_key||''),note=String(item.note||'');
+  const match=key.match(/(?:level:|:L)([1-3])$/i)||note.match(/level\s*([1-3])/i);
+  return {transaction_id:key||item.id,commission_level:match?Number(match[1]):'—',
+   event_type:String(item.direction||'credit').toLowerCase()==='debit'?'reversal':'credit',
+   amount_ugx:item.amount,created_at:item.created_at};
+ });
+ const rows=[...commissions,...legacy].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100);
  host.replaceChildren();
- if(!data?.length){host.textContent='No referral commission transactions have been recorded yet.';return;}
+ if(!rows.length){host.textContent='No referral commission transactions have been recorded yet.';return;}
  const table=document.createElement('table');table.className='profile-commission-table';
  const head=document.createElement('thead'),headRow=document.createElement('tr');
  ['Date','Level','Transaction','Amount'].forEach(label=>{const cell=document.createElement('th');cell.textContent=label;headRow.appendChild(cell);});
  head.appendChild(headRow);table.appendChild(head);
  const body=document.createElement('tbody');
- data.forEach(item=>{
+ rows.forEach(item=>{
+  const reversed=['reversal','retained_reversal'].includes(String(item.event_type||'').toLowerCase());
   const row=document.createElement('tr'),values=[
    new Date(item.created_at).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}),
-   'Level '+item.commission_level,
-   item.event_type==='reversal'?'Reversed':'Credited',
-   (item.event_type==='reversal'?'−':'')+'UGX '+Number(item.amount_ugx||0).toLocaleString('en-UG',{maximumFractionDigits:2}),
+   'Level '+item.commission_level,reversed?'Reversed':'Credited',
+   (reversed?'−':'')+'UGX '+Number(item.amount_ugx||0).toLocaleString('en-UG',{maximumFractionDigits:2})
   ];
   values.forEach(value=>{const cell=document.createElement('td');cell.textContent=String(value);row.appendChild(cell);});
   body.appendChild(row);
