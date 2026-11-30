@@ -10043,7 +10043,7 @@ function renderActivationGate(record,error,country){
   lockActivationGate(activationAttemptNotice||'Your account is nearly ready. Choose a membership plan below to view its price.');
   activationStatusEl.className='genz-activation-status';
  }
- if(!country){document.getElementById('genzActivationPaymentUnavailable').textContent='We could not confirm your ISO country code. Payment options are disabled until support updates your profile.';document.getElementById('genzActivationPaymentUnavailable').hidden=false;return;}
+ /* Let the server resolve the authoritative country from the signed-in profile. A blank display-country field must not prevent package loading when country_code is present in the database. */
  void loadActivationOptions(status==='rejected'||status==='refunded');
 }async function refreshActivationGate(){
  const version=++activationCheckVersion,member=currentMember;
@@ -10096,7 +10096,7 @@ function renderActivationGate(record,error,country){
    activationResult=await supabaseClient.from('activation_payment_submissions').select('status,admin_note,created_at,reviewed_at,activated_at,package_code,amount,currency,payment_method,payment_reference,payment_provider,provider_transaction_id').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
   }catch(error){console.warn('Mobile Money status check:',error);}
  }
- const country=String(profileResult.data?.country||member.user_metadata?.country||'').trim();
+ const country=String(profileResult.data?.country||profileResult.data?.country_code||member.user_metadata?.country||member.user_metadata?.country_code||'').trim();
  const activationError=activationResult.error||profileResult.error||null;
  renderActivationGate(activationResult.data,activationError,country);
  if(activationAttemptFailed&&!activationResult.data&&!activationResult.error){
