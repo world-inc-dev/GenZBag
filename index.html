@@ -8317,6 +8317,24 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 .wallet-topup-history-item small{display:block;margin-top:4px;color:#718096;font-size:9px;line-height:1.5}
 @media(max-width:560px){#walletTopupForm{grid-template-columns:1fr;gap:8px}#walletTopupForm .activity-btn{grid-column:auto}.wallet-topup-history-item{align-items:flex-start}}
 </style>
+<style>
+.member-plan-panel{margin:18px 0 22px;padding:22px;border:1px solid rgba(212,175,55,.24);border-radius:18px;background:linear-gradient(135deg,#101913 0%,#0b100d 72%);color:#f5f5f2;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.member-plan-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.member-plan-eyebrow{display:block;color:#d4af37;font-size:.68rem;font-weight:800;letter-spacing:.15em;margin-bottom:7px}
+.member-plan-heading h3{margin:0;color:#fff;font-size:1.28rem;font-weight:800;letter-spacing:-.02em}
+.member-plan-heading p{margin:6px 0 0;color:#c5cec8;font-size:.88rem;line-height:1.5}
+.member-plan-pill{flex:none;padding:7px 12px;border:1px solid rgba(212,175,55,.5);border-radius:999px;color:#f0d47d;font-size:.7rem;font-weight:900;letter-spacing:.1em}
+.member-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.member-plan-feature{min-height:112px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:7px}
+.member-plan-feature-icon{color:#d4af37;font-size:1.15rem;font-weight:800}
+.member-plan-feature strong{color:#fff;font-size:.85rem}
+.member-plan-feature small{color:#b9c4bd;font-size:.76rem;line-height:1.45}
+.member-plan-footnote{margin:14px 0 0;color:#9eaaa2;font-size:.72rem;line-height:1.5}
+.member-plan-panel[data-plan="standard"]{border-color:rgba(212,175,55,.42);background:linear-gradient(135deg,#142019 0%,#0b100d 75%)}
+.member-plan-panel[data-plan="premium"]{border-color:rgba(240,212,125,.62);background:linear-gradient(135deg,#1b2118 0%,#0b100d 78%);box-shadow:0 14px 38px rgba(212,175,55,.09)}
+@media(max-width:900px){.member-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.member-plan-panel{padding:16px;margin:14px 0 18px}.member-plan-heading h3{font-size:1.08rem}.member-plan-grid{gap:8px}.member-plan-feature{min-height:106px;padding:11px}}
+</style>
 </head>
 
 <body>
@@ -8754,6 +8772,20 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">Checking…</strong></div>
     </div>
 
+  </section>
+
+  <section class="member-plan-panel" id="memberPlanPanel" aria-labelledby="memberPlanTitle" data-plan="basic">
+    <div class="member-plan-heading">
+      <div><span class="member-plan-eyebrow">MEMBERSHIP WORKSPACE</span><h3 id="memberPlanTitle">Basic dashboard</h3><p id="memberPlanDescription">Your essential GenZBag account tools, organised in one place.</p></div>
+      <span class="member-plan-pill" id="memberPlanBadge">BASIC</span>
+    </div>
+    <div class="member-plan-grid" id="memberPlanFeatures" aria-live="polite">
+      <article class="member-plan-feature"><span class="member-plan-feature-icon">◫</span><strong>Account overview</strong><small>Your profile and account status.</small></article>
+      <article class="member-plan-feature"><span class="member-plan-feature-icon">↗</span><strong>Wallet activity</strong><small>Review your available balance and transaction history.</small></article>
+      <article class="member-plan-feature"><span class="member-plan-feature-icon">◎</span><strong>Team overview</strong><small>See your direct referral activity.</small></article>
+      <article class="member-plan-feature"><span class="member-plan-feature-icon">✓</span><strong>Tasks and activities</strong><small>Access available platform activities.</small></article>
+    </div>
+    <p class="member-plan-footnote" id="memberPlanFootnote">Your dashboard tools do not guarantee income or rewards. All account figures are subject to verified records.</p>
   </section>
 
   <section class="activation-access-note" id="activationAccessNote" aria-live="polite">
@@ -12057,6 +12089,55 @@ function restoreCachedWalletSnapshot(memberId){
   return true;
  }catch(cacheError){return false;}
 }
+function renderMemberPlanDashboard(record){
+ const panel=document.getElementById('memberPlanPanel');
+ const title=document.getElementById('memberPlanTitle');
+ const description=document.getElementById('memberPlanDescription');
+ const badge=document.getElementById('memberPlanBadge');
+ const features=document.getElementById('memberPlanFeatures');
+ const footnote=document.getElementById('memberPlanFootnote');
+ if(!panel||!features)return;
+ const status=String(record?.status||'').toLowerCase();
+ const code=String(record?.package_code||'basic').toLowerCase();
+ const plan=['basic','standard','premium'].includes(code)?code:'basic';
+ const plans={
+  basic:{name:'Basic dashboard',summary:'Your essential GenZBag account tools, organised in one place.',items:[
+   ['◫','Account overview','Your profile and verified account status.'],
+   ['↗','Wallet activity','Review balances and recorded transactions.'],
+   ['◎','Team overview','See your direct referral activity.'],
+   ['✓','Tasks and activities','Access available platform activities.']
+  ],note:'Basic includes the core member workspace and essential account tools.'},
+  standard:{name:'Standard dashboard',summary:'A broader workspace with additional progress and activity insights.',items:[
+   ['◫','Everything in Basic','All essential account, wallet and activity tools.'],
+   ['▥','Progress summaries','Review weekly and monthly activity summaries.'],
+   ['◎','Expanded team view','See a broader overview of your team activity.'],
+   ['✦','Achievement tracking','Review milestones and completed activities.'],
+   ['◷','Activity history','Follow your recent platform activity in one place.']
+  ],note:'Standard adds expanded progress views. Figures reflect recorded activity and are not earnings promises.'},
+  premium:{name:'Premium dashboard',summary:'The most comprehensive GenZBag workspace, with expanded reporting views.',items:[
+   ['◫','Everything in Standard','All core tools and Standard dashboard views.'],
+   ['▥','Advanced insights','A more detailed view of recorded account activity.'],
+   ['◎','Team analytics','Expanded team activity and growth summaries.'],
+   ['▤','Detailed reports','A consolidated view of available account records.'],
+   ['✦','Achievement insights','A broader view of milestones and progress.'],
+   ['⌁','Premium workspace','A refined dashboard layout with more information at a glance.']
+  ],note:'Premium adds the broadest reporting presentation. It does not guarantee referrals, income or rewards.'}
+ };
+ const selected=plans[plan];
+ panel.dataset.plan=plan;
+ if(title)title.textContent=selected.name;
+ if(description)description.textContent=selected.summary;
+ if(badge)badge.textContent=plan.toUpperCase();
+ features.replaceChildren();
+ selected.items.forEach(([icon,label,detail])=>{
+  const card=document.createElement('article');card.className='member-plan-feature';
+  const symbol=document.createElement('span');symbol.className='member-plan-feature-icon';symbol.textContent=icon;
+  const heading=document.createElement('strong');heading.textContent=label;
+  const copy=document.createElement('small');copy.textContent=detail;
+  card.append(symbol,heading,copy);features.appendChild(card);
+ });
+ if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
+}
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
  // Restore the member's last confirmed figures immediately, then refresh from Supabase.
@@ -12078,6 +12159,7 @@ async function loadMemberWallet(member=currentMember){
   supabaseClient.from('activation_payment_submissions').select('amount,currency,package_code,status').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
  ]);
  renderDashboardActivationStatus(activationPayment.data,activationPayment.error,withdrawProfile.data?.country);
+ renderMemberPlanDashboard(activationPayment.data);
  const savedPhone=withdrawProfile.data?.phone||member.user_metadata?.phone||member.phone||'';
  if(payoutEl)payoutEl.textContent=savedPhone||'No phone number saved';
  const phoneInput=document.getElementById('withdrawMobileNumber');if(phoneInput&&!phoneInput.value&&savedPhone)phoneInput.value=savedPhone;
