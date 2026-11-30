@@ -27,4 +27,4 @@ jobs:
           deno-version: v2.x
 
       - name: Run signature verification tests
-        run: deno test --allow-none supabase/functions/obpay-webhook/verification_test.ts
+        run: deno test supabase/functions/obpay-webhook/verification_test.ts
