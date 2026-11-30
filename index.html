@@ -8255,6 +8255,45 @@ html body #genzActivationGate[aria-hidden="true"]{
   display:none!important;
 }
 </style>
+<style id="genzbag-unified-payment-card-v1">
+/* Network-specific cards and one unified payment-entry panel */
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"]{
+ background:#e60023!important;
+ border:2px solid #e60023!important;
+ color:#fff!important;
+ box-shadow:0 7px 18px rgba(230,0,35,.18)!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] strong,
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] span,
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"]:disabled{
+ opacity:.72!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationInstructions{
+ width:100%!important;box-sizing:border-box!important;
+ padding:clamp(14px,3.5vw,20px)!important;
+ border:1px solid #dfe5dc!important;border-radius:16px!important;
+ background:#fff!important;box-shadow:0 10px 28px rgba(18,35,22,.07)!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm{
+ display:grid!important;gap:10px!important;
+ margin:14px 0 0!important;padding:14px 0 0!important;
+ border:0!important;border-top:1px solid #e8ece6!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm h2{
+ margin:0!important;color:#17251d!important;font-size:15px!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm p{
+ margin:0 0 4px!important;color:#536257!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFxNote{
+ margin:8px 0 0!important;
+}
+</style>
 </head>
 
 <body>
@@ -9417,14 +9456,14 @@ html body #genzActivationGate[aria-hidden="true"]{
     <div class="genz-fast-section-heading"><span>PAYMENT GUIDE</span><h2 id="genzActivationInstructionTitle">Follow the payment details</h2></div>
     <div id="genzActivationInstructionBody"></div>
     <p id="genzActivationFxNote" class="genz-activation-small"></p>
-   </section>
-   <form class="genz-activation-form genz-fast-confirm" id="genzActivationForm" hidden>
+    <form class="genz-activation-form genz-fast-confirm" id="genzActivationForm" hidden>
     <h2 id="genzActivationFormTitle">Approve payment on your phone</h2><p id="genzActivationFormHint">A secure Mobile Money approval prompt will be sent to your phone. Approve it using your Mobile Money PIN.</p>
     <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">Registered Mobile Money phone number<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="Your registered phone number"></label>
     <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>Bank transfer transaction reference<input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off" placeholder="Reference shown by your bank"></label>
     <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Activate Package</button>
     <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">Choose another method</button>
    </form>
+   </section>
   <div class="genz-activation-actions"><button class="genz-activation-secondary" id="genzActivationRefresh" type="button">Check activation status</button><button class="genz-activation-secondary" id="genzActivationInstall" type="button">Install GenZBag</button></div>
   <p class="genz-fast-footer">Your membership activates automatically after your Mobile Money payment is independently verified. Never share your Mobile Money PIN with anyone.</p>
  </section>
