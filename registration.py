@@ -171,6 +171,18 @@ small {{
     color: #64748b;
 }}
 </style>
+
+<style id="genzbag-global-pastel-theme">
+html,body{{min-height:100%;background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-attachment:fixed!important;color:#202333}}
+body{{background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-repeat:no-repeat;background-size:cover;background-attachment:fixed!important}}
+.card{{background:rgba(255,255,255,.86)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 36px rgba(55,50,90,.10)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#202333}}
+.logo{{color:#5146a8!important}}.tagline,.subtitle,small{{color:#596078!important}}h2,label{{color:#202333!important}}
+input,select{{background:rgba(255,255,255,.9)!important;color:#202333!important;border-color:rgba(100,90,150,.2)!important}}
+button{{background:#5146a8!important;color:#fff!important}}
+.inviter{{background:rgba(255,255,255,.75)!important;color:#443b83!important}}
+.signin a{{color:#5146a8!important}}
+</style>
+
 </head>
 
 <body>
