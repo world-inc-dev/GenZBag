@@ -9979,16 +9979,35 @@ activationGate?.addEventListener('click',async event=>{
  if(!methodButton)return;
  const method=methodButton.dataset.activationMethod||'';
  if(!selectedActivationPackage||!method)return;
+ /* Navigate immediately; the secure quote request continues after the screen changes. */
  methodButton.disabled=true;
- activationStatusEl.textContent='Requesting a secure payment quote…';
  clearActivationQuote();
+ const instructionSection=document.getElementById('genzActivationInstructions');
+ const instructionTitle=document.getElementById('genzActivationInstructionTitle');
+ const instructionBody=document.getElementById('genzActivationInstructionBody');
+ if(instructionTitle)instructionTitle.textContent='Preparing your secure payment';
+ if(instructionBody){
+  instructionBody.replaceChildren();
+  const loading=document.createElement('p');
+  loading.setAttribute('role','status');
+  loading.textContent='Getting your current package quote… This usually takes a moment.';
+  instructionBody.appendChild(loading);
+ }
+ setActivationStep('instructions');
+ activationStatusEl.textContent='Requesting a secure payment quote…';
  try{
-  activationQuote=await callActivationCheckout({action:'quote',package_code:selectedActivationPackage,payment_method:method});
-  renderActivationInstructions(activationQuote);
-  setActivationStep('instructions');
+  const quote=await callActivationCheckout({action:'quote',package_code:selectedActivationPackage,payment_method:method});
+  activationQuote=quote;
+  renderActivationInstructions(quote);
   activationStatusEl.textContent='Your package is ready. Enter your Mobile Money number and tap Pay.';
  }catch(error){
   activationStatusEl.textContent=error.message||'A payment quote could not be created.';
+  if(instructionBody){
+   instructionBody.replaceChildren();
+   const message=document.createElement('p');
+   message.textContent='We could not prepare the payment details. Use “Back to network selection” and try again.';
+   instructionBody.appendChild(message);
+  }
  }finally{methodButton.disabled=false;}
 });
 const activationMethodsBack=document.createElement('button');
