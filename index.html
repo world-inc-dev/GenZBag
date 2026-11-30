@@ -12944,5 +12944,114 @@ html body #genzActivationGate[data-activation-step="packages"] #genzActivationFo
 }
 </style>
 
+
+<style id="genzbag-activation-all-steps-fit-v3">
+/* Keep every activation step inside the available phone viewport. */
+html body #genzActivationGate{
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:100vw!important;
+ min-width:0!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+html body #genzActivationGate[data-activation-step="packages"] #genzActivationHome,
+html body #genzActivationGate[data-activation-step="methods"] #genzActivationHome,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationHome{
+ width:100%!important;
+ max-width:560px!important;
+ min-width:0!important;
+ margin:0 auto!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+html body #genzActivationGate[data-activation-step="packages"] .genz-activation-card,
+html body #genzActivationGate[data-activation-step="methods"] .genz-activation-card,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-card{
+ width:100%!important;
+ max-width:560px!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ margin:0 auto!important;
+ padding:clamp(10px,3vw,18px)!important;
+ box-sizing:border-box!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] .genz-fast-pay-section,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-instructions,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-confirm{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ margin:0 auto 10px!important;
+ padding:14px!important;
+ box-sizing:border-box!important;
+ border-radius:14px!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] .genz-fast-section-heading h2,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading h2,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm h2{
+ font-size:clamp(18px,5vw,22px)!important;
+ line-height:1.2!important;
+ overflow-wrap:anywhere!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] .genz-fast-section-heading p,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading p,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm p{
+ font-size:11px!important;
+ line-height:1.45!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] #genzActivationMethods,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationInstructionBody{
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ overflow-wrap:anywhere!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm{
+ display:grid!important;
+ gap:9px!important;
+ margin:0 auto 10px!important;
+ padding:14px!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm label,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm input,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm button{
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] .genz-activation-actions,
+html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-actions{
+ width:100%!important;
+ max-width:100%!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:7px!important;
+}
+@media(max-width:520px){
+ html body #genzActivationGate[data-activation-step="packages"] #genzActivationHome,
+ html body #genzActivationGate[data-activation-step="methods"] #genzActivationHome,
+ html body #genzActivationGate[data-activation-step="instructions"] #genzActivationHome,
+ html body #genzActivationGate[data-activation-step="packages"] .genz-activation-card,
+ html body #genzActivationGate[data-activation-step="methods"] .genz-activation-card,
+ html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-card{
+  max-width:100%!important;
+  padding:10px!important;
+ }
+ html body #genzActivationGate[data-activation-step="methods"] .genz-fast-pay-section,
+ html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-instructions,
+ html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-confirm{
+  padding:12px!important;
+  margin-bottom:8px!important;
+ }
+}
+</style>
+
 </body>
 </html>
