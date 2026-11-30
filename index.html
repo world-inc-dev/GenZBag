@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="genz-app-booting">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -58,6 +58,18 @@ body {
   color:var(--text);
   font-family:Inter,"Segoe UI",Arial,sans-serif;
   min-height:100vh;
+}
+
+html.genz-app-booting:before {
+  content:"Opening GenZBag…";
+  position:fixed;
+  inset:0;
+  z-index:1000000;
+  display:grid;
+  place-items:center;
+  background:#f3f6fb;
+  color:#34415a;
+  font:700 14px Inter,"Segoe UI",Arial,sans-serif;
 }
 
 button,input {font:inherit}
@@ -9456,7 +9468,7 @@ function showAuthMessage(m,t){authMessage.textContent=m||'';authMessage.classNam
 function launchSignupCelebration(){const modal=document.getElementById('signupSuccessModal');if(!modal)return;const layer=document.createElement('div');layer.className='signup-confetti-layer';layer.setAttribute('aria-hidden','true');const pieces=['🎉','🥳','🎊','✨','💫','🎈','🌟','💖'];for(let i=0;i<38;i++){const piece=document.createElement('span');piece.className='signup-confetti-piece';piece.textContent=pieces[i%pieces.length];piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',((Math.random()-.5)*220)+'px');piece.style.setProperty('--duration',(2.1+Math.random()*2.3)+'s');piece.style.setProperty('--delay',(Math.random()*.65)+'s');piece.style.setProperty('--spin',(Math.random()*720-360)+'deg');layer.appendChild(piece);}modal.appendChild(layer);setTimeout(()=>layer.remove(),5200);}
 function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();}
 function setPublicShellInert(inert){['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
-function showPublicLanding(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;}
+function showPublicLanding(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;document.documentElement.classList.remove('genz-app-booting');}
 let dashboardEntryPromise=null;
 let dashboardDataLoadPromise=null,dashboardDataLoadUserId='';
 function startDashboardDataLoads(session){
@@ -9479,7 +9491,7 @@ async function showDashboard(){
  if(dashboardEntryPromise)return dashboardEntryPromise;
  dashboardEntryPromise=(async()=>{
   const dashboard=document.getElementById('dashboard');
-  if(dashboard){dashboard.hidden=false;dashboard.setAttribute('inert','');dashboard.setAttribute('aria-busy','true');}
+  if(dashboard)dashboard.hidden=true;
   if(publicLanding)publicLanding.hidden=true;
   setPublicShellInert(false);
   removeSessionNotice();
@@ -9487,17 +9499,14 @@ async function showDashboard(){
   if(currentMember?.app_metadata?.role==='admin')hideActivationGate();
   else await refreshActivationGate();
   const ready=!activationGate?.classList.contains('visible');
-  if(dashboard){
-   dashboard.hidden=!ready;
-   dashboard.removeAttribute('inert');
-   dashboard.removeAttribute('aria-busy');
-  }
+  if(dashboard)dashboard.hidden=!ready;
+  document.documentElement.classList.remove('genz-app-booting');
   return ready;
  })();
  try{return await dashboardEntryPromise;}
  finally{dashboardEntryPromise=null;}
 }
-function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(false);hideActivationGate();authGate.style.visibility='';authGate.classList.remove('hidden');}
+function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(false);hideActivationGate();document.documentElement.classList.remove('genz-app-booting');authGate.style.visibility='';authGate.classList.remove('hidden');}
 const ACTIVATION_FEE_UGANDA=18500;
 function normalizeCountryName(country){return String(country||'').trim().toLowerCase();}
 function updateSignupActivationFee(){
@@ -12727,6 +12736,19 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
   color:#46566f!important;
   -webkit-text-fill-color:#46566f!important;
   box-shadow:none!important;
+}
+</style>
+<style id="activation-network-name-contrast">
+html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method .genz-fast-network-mark,
+html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method strong{
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
+  background:#fff!important;
+  border:2px solid #e61e32!important;
 }
 </style>
 
