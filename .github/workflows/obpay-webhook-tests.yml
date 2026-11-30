@@ -1,0 +1,30 @@
+name: ObPay webhook isolated tests
+
+on:
+  push:
+    paths:
+      - "supabase/functions/obpay-webhook/**"
+      - ".github/workflows/obpay-webhook-tests.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/obpay-webhook/**"
+      - ".github/workflows/obpay-webhook-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run isolated webhook tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run signature verification tests
+        run: deno test --allow-none supabase/functions/obpay-webhook/verification_test.ts
