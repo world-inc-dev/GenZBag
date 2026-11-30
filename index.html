@@ -9975,7 +9975,15 @@ function renderDashboardActivationStatus(record,error,country,pricing){
  else element.textContent='Not activated';
 }
 function renderActivationGate(record,error,country){
- renderDashboardActivationStatus(record,error,country);
+ const member=currentMember;
+ const status=String(record?.status||'not_submitted').toLowerCase();
+ const cachedPricing=member?.id&&activationOptionsUserId===member.id?activationOptions:null;
+ renderDashboardActivationStatus(record,error,country,cachedPricing);
+ if(!error&&status==='verified'&&member?.id&&!cachedPricing){
+  loadMemberActivationPricing(member).then(pricing=>{
+   if(currentMember?.id===member.id)renderDashboardActivationStatus(record,null,country,pricing);
+  }).catch(priceError=>console.warn('Activation display price lookup:',priceError));
+ }
  updateActivationCountry(country);
  if(error){
   lockActivationGate('We could not verify your activation status. Your dashboard remains locked for your security. Check again when your connection is stable.');
