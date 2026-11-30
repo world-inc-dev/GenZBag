@@ -161,14 +161,28 @@ Deno.serve(async (req: Request) => {
       const obpaySecret = Deno.env.get("OBPAY_SECRET_KEY");
       if (!obpaySecret) return json({ error: "Automatic payment verification is temporarily unavailable." }, 503);
       const { data: attempt, error: attemptError } = await admin.from("activation_payment_attempts")
-        .select("id,transaction_reference,expected_amount,currency,status")
+        .select("id,transaction_reference,expected_amount,currency,status,package_code,payment_method")
         .eq("user_id", caller.id)
-        .in("status", ["initiating", "pending", "processing"])
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
       if (attemptError) return json({ error: "Payment status could not be loaded." }, 503);
       if (!attempt) return json({ ok: true, status: "not_in_progress" });
+      const attemptDetails = {
+        reference: attempt.transaction_reference,
+        package_code: attempt.package_code,
+        amount: Number(attempt.expected_amount),
+        currency: attempt.currency,
+        payment_method: attempt.payment_method,
+      };
+      if (attempt.status === "completed") return json({ ok: true, status: "verified", ...attemptDetails });
+      if (attempt.status === "failed" || attempt.status === "expired") {
+        return json({ ok: true, status: "failed", ...attemptDetails });
+      }
+      if (attempt.status === "disputed") return json({ ok: true, status: "disputed", ...attemptDetails });
+      if (!["initiating", "pending", "processing"].includes(attempt.status)) {
+        return json({ ok: true, status: "not_in_progress" });
+      }
 
       const lookup = await fetch(
         "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(attempt.transaction_reference),
@@ -176,7 +190,7 @@ Deno.serve(async (req: Request) => {
       );
       const lookupBody = await lookup.json().catch(() => ({}));
       if (!lookup.ok && lookup.status !== 404) {
-        return json({ ok: true, status: String(attempt.status), pending: true });
+        return json({ ok: true, status: String(attempt.status), pending: true, ...attemptDetails });
       }
       if (!lookupBody?.success || lookupBody?.data?.status !== "success") {
         if (lookupBody?.data?.status === "failed") {
@@ -186,9 +200,9 @@ Deno.serve(async (req: Request) => {
             p_amount: Number(lookupBody.data.amount),
             p_currency: String(lookupBody.data.currency || attempt.currency),
           });
-          return json({ ok: true, status: "failed" });
+          return json({ ok: true, status: "failed", ...attemptDetails });
         }
-        return json({ ok: true, status: "pending", pending: true });
+        return json({ ok: true, status: "pending", pending: true, ...attemptDetails });
       }
       const result = await admin.rpc("process_obpay_activation_status", {
         p_reference: attempt.transaction_reference,
