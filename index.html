@@ -14390,96 +14390,75 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 
 
 <style id="genzbag-withdrawal-contrast-final">
-/* Final withdrawal theme: use the same green-glass surface as dashboard cards,
-   and keep every label readable against its actual surface. */
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) {
-  color:#effff4!important;
-}
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel {
-  color:#effff4!important;
+/* Match withdrawal cards to the dashboard's Available Balance frosted-glass card. */
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel{
+  color:var(--gb-platform-ink,#171717)!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
 :is(.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card,.withdraw-success-card,
-    .withdraw-history-item,.withdraw-quote,.withdraw-qualification,.withdraw-warning) {
-  background:linear-gradient(145deg,rgba(10,91,45,.88),rgba(3,43,23,.94))!important;
-  background-color:#07351e!important;
-  color:#effff4!important;
-  border:1px solid rgba(133,255,177,.28)!important;
-  border-radius:21px!important;
-  box-shadow:0 16px 42px rgba(0,18,8,.28),0 0 22px rgba(19,196,99,.08)!important;
-  -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
-  backdrop-filter:blur(20px) saturate(155%)!important;
+    .withdraw-history-item,.withdraw-quote,.withdraw-qualification,.withdraw-warning){
+  background:var(--gb-glass-surface,rgba(255,255,255,.72))!important;
+  background-color:rgba(255,255,255,.72)!important;
+  background-image:none!important;
+  color:var(--gb-platform-ink,#171717)!important;
+  border:1px solid var(--gb-glass-border,rgba(255,255,255,.84))!important;
+  border-radius:19px!important;
+  box-shadow:var(--gb-glass-shadow,0 14px 34px rgba(28,66,46,.09),inset 0 1px 0 rgba(255,255,255,.78))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(130%)!important;
+  backdrop-filter:blur(14px) saturate(130%)!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-:is(h2,h3,h4,p,span,strong,small,label,b,li, .withdraw-page-kicker,.withdraw-eyebrow) {
-  color:#effff4!important;
-  -webkit-text-fill-color:#effff4!important;
-  text-shadow:none!important;
-  opacity:1!important;
+:is(h2,h3,h4,p,span,strong,small,label,b,li,.withdraw-page-kicker,.withdraw-eyebrow){
+  color:var(--gb-platform-ink,#171717)!important;
+  -webkit-text-fill-color:var(--gb-platform-ink,#171717)!important;
+  text-shadow:none!important;opacity:1!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
 :is(.withdraw-page-heading p,.withdraw-warning p,.withdraw-safety-card p,
     .withdraw-small-note,.withdraw-status-line,.withdraw-info-card span,
     .withdraw-eyebrow,.withdraw-page-kicker,.withdraw-quote span,
-    .withdraw-qualification small,.withdraw-history-item small) {
-  color:#c5e8d0!important;
-  -webkit-text-fill-color:#c5e8d0!important;
+    .withdraw-qualification small,.withdraw-history-item small){
+  color:var(--gb-platform-muted,#62677b)!important;
+  -webkit-text-fill-color:var(--gb-platform-muted,#62677b)!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-:is(input,select,textarea,.withdraw-amount-field) {
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
-  background:rgba(1,25,12,.78)!important;
-  border:1px solid rgba(133,255,177,.34)!important;
-  border-radius:13px!important;
-  min-height:48px!important;
+:is(input,select,textarea,.withdraw-amount-field){
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+  background:rgba(255,255,255,.94)!important;
+  border:1px solid rgba(91,83,130,.20)!important;
+  border-radius:13px!important;min-height:48px!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-:is(input,select,textarea)::placeholder {
-  color:#b7d8c2!important;
-  -webkit-text-fill-color:#b7d8c2!important;
-  opacity:1!important;
+:is(input,select,textarea)::placeholder{
+  color:#73788c!important;-webkit-text-fill-color:#73788c!important;opacity:1!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-:is(.withdraw-quote,.withdraw-qualification,.withdraw-info-card) strong {
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
+:is(.withdraw-quote,.withdraw-qualification,.withdraw-info-card) strong{
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-quote .withdraw-net{
+  border-top:1px solid rgba(91,83,130,.16)!important;
 }
 #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-.withdraw-quote .withdraw-net {
-  border-top:1px solid rgba(133,255,177,.25)!important;
+:is(.withdraw-live-pill,.withdraw-state){
+  color:#285b43!important;background:rgba(226,240,229,.84)!important;
+  border:1px solid rgba(40,112,82,.18)!important;
 }
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-:is(.withdraw-live-pill,.withdraw-state) {
-  color:#eafff1!important;
-  background:rgba(19,196,99,.18)!important;
-  border:1px solid rgba(133,255,177,.32)!important;
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel #withdrawRequestButton{
+  background:linear-gradient(135deg,#287052,#174b39)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border:1px solid rgba(40,112,82,.25)!important;
+  min-height:50px!important;border-radius:14px!important;font-weight:900!important;
 }
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-#withdrawRequestButton {
-  background:linear-gradient(135deg,#13a957,#08783a)!important;
-  color:#ffffff!important;
-  -webkit-text-fill-color:#ffffff!important;
-  border:1px solid rgba(170,255,198,.45)!important;
-  min-height:50px!important;
-  border-radius:14px!important;
-  font-weight:900!important;
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel #withdrawRequestButton:disabled{opacity:.55!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-warning{
+  border-color:rgba(177,137,55,.35)!important;
 }
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-#withdrawRequestButton:disabled {opacity:.55!important}
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-.withdraw-warning {border-color:rgba(255,213,102,.45)!important}
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-.withdraw-warning-icon {color:#ffe08a!important}
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-.withdraw-success-check {color:#8affb6!important;border-color:#8affb6!important}
-#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
-.withdraw-history-item {overflow-wrap:anywhere!important;min-width:0!important}
-@media(max-width:680px) {
- #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
- .withdraw-input-row {grid-template-columns:minmax(0,1fr)!important}
- #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
- :is(.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card) {padding:16px!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-warning-icon{color:#8b6a24!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-success-check{color:#287052!important;border-color:#287052!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-history-item{overflow-wrap:anywhere!important;min-width:0!important}
+@media(max-width:680px){
+ #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-input-row{grid-template-columns:minmax(0,1fr)!important}
+ #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel :is(.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card){padding:16px!important}
 }
 </style>
 
