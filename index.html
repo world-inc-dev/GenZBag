@@ -8670,7 +8670,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
   <div class="nav-label">ACCOUNT &amp; REWARDS</div>
   <a class="nav-link" href="#profile"><span class="nav-icon">👤</span>Accounts</a>
-  <a class="nav-link member-plan-nav-link" href="#memberPlanPage"><span class="nav-icon">✧</span>Basic overview<span class="member-plan-nav-tag">BASIC</span></a>
+  <a class="nav-link member-plan-nav-link" href="#memberPlanPage" aria-label="Open membership overview"><span class="nav-icon">✧</span>Membership overview<span class="member-plan-nav-tag" id="memberPlanNavTag">BASIC</span></a>
   <button class="nav-dropdown-toggle" id="voucherMenuToggle" type="button" aria-expanded="false" aria-controls="voucherSubmenu"><span class="nav-icon">🎟️</span>Vouchers <span class="nav-chevron" aria-hidden="true">▾</span></button>
   <div class="nav-submenu" id="voucherSubmenu">
     <a class="nav-link" href="#featureWorkspace" data-feature="voucher-buy"><span class="nav-icon">🎫</span>Buy Voucher</a>
@@ -12159,6 +12159,7 @@ function renderMemberPlanDashboard(record){
  const badge=document.getElementById('memberPlanBadge');
  const features=document.getElementById('memberPlanFeatures');
  const footnote=document.getElementById('memberPlanFootnote');
+ const navTag=document.getElementById('memberPlanNavTag');
  if(!panel||!features)return;
  const status=String(record?.status||'').toLowerCase();
  const plan=getActivationPackageCode(record);
@@ -12187,6 +12188,7 @@ function renderMemberPlanDashboard(record){
  };
  const selected=plans[plan];
  panel.dataset.plan=plan;
+ if(navTag)navTag.textContent=plan.toUpperCase();
  if(title)title.textContent=selected.name;
  if(description)description.textContent=selected.summary;
  if(badge)badge.textContent=plan.toUpperCase();
