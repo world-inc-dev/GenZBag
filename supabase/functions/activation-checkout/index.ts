@@ -383,30 +383,7 @@ Deno.serve(async (req: Request) => {
       instructions: Record<string, unknown>;
     } | null = null;
     if (paymentMethod === "mobile_money") {
-      if (countryGroup !== "uganda") {
-        return json({ error: "Automatic MTN or Airtel routing is currently available for Uganda only." }, 400);
-      }
-      const { data: networkChannels, error: channelError } = await admin.from("activation_payment_channels")
-        .select("payment_method")
-        .eq("country_group", countryGroup)
-        .eq("currency", packageRow.fee_currency)
-        .in("payment_method", ["mtn_mobile_money", "airtel_money"])
-        .eq("enabled", true);
-      if (channelError) {
-        console.error("Activation channel validation failed:", channelError.message);
-        return json({ error: "Payment options could not be loaded." }, 503);
-      }
-      const enabledNetworks = new Set((networkChannels || []).map((item) => item.payment_method));
-      if (!enabledNetworks.has("mtn_mobile_money") || !enabledNetworks.has("airtel_money")) {
-        return json({ error: "Both MTN and Airtel must be enabled for automatic Mobile Money routing." }, 400);
-      }
-      channel = {
-        payment_method: "mobile_money",
-        display_name: "Mobile Money (MTN or Airtel)",
-        instructions: {
-          steps: "Use your registered MTN or Airtel number. ObPay automatically detects the network from the phone number.",
-        },
-      };
+      return json({ error: "Choose MTN or Airtel Mobile Money separately." }, 400);
     } else {
       const { data: configuredChannel, error: channelError } = await admin.from("activation_payment_channels")
         .select("payment_method,display_name,instructions")

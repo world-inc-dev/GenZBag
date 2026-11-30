@@ -9357,7 +9357,7 @@ function renderActivationChannels(){
  const packageItem=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
  const enabledChannels=(activationOptions?.channels||[]).filter(item=>packageItem&&item.currency===packageItem.fee_currency&&['mtn_mobile_money','airtel_money'].includes(item.payment_method));
  const enabledMethods=new Set(enabledChannels.map(item=>item.payment_method));
- const autoRouteAvailable=enabledMethods.has('mtn_mobile_money')&&enabledMethods.has('airtel_money');
+ const autoRouteAvailable=enabledMethods.size>0;
  const isUganda=activationOptions?.country_group==='uganda';
  methodsSection.hidden=!packageItem;
  unavailable.hidden=(isUganda?autoRouteAvailable:enabledMethods.size>0)||!packageItem;
@@ -9366,12 +9366,10 @@ function renderActivationChannels(){
   ?'Selected package: '+String(packageItem.package_code).toUpperCase()+' · '+formatActivationPrice(packageItem.fee_amount,packageItem.fee_currency)+' · one-time activation price.'
   :'';
  if(!packageItem){unavailable.textContent='Choose a plan above to see payment options.';return;}
- const options=isUganda
-  ?[{payment_method:'mobile_money',title:'MTN or Airtel Mobile Money',enabled:autoRouteAvailable}]
-  :[
-   {payment_method:'mtn_mobile_money',title:'MTN Mobile Money',enabled:enabledMethods.has('mtn_mobile_money')},
-   {payment_method:'airtel_money',title:'Airtel Money',enabled:enabledMethods.has('airtel_money')}
-  ];
+ const options=[
+  {payment_method:'mtn_mobile_money',title:'MTN Mobile Money',enabled:enabledMethods.has('mtn_mobile_money')},
+  {payment_method:'airtel_money',title:'Airtel Money',enabled:enabledMethods.has('airtel_money')}
+ ];
  options.forEach(option=>{
   const button=document.createElement('button');
   button.type='button';button.className='genz-activation-method genz-fast-method';
@@ -9381,15 +9379,15 @@ function renderActivationChannels(){
   if(enabled)button.dataset.activationMethod=option.payment_method;
   const title=document.createElement('strong');title.textContent=option.title;
   const hint=document.createElement('span');hint.textContent=enabled
-   ?(isUganda?'ObPay routes by your phone number':'Secure approval prompt')
-   :'Both MTN and Airtel must be enabled';
+   ?'Secure approval prompt'
+   :'This network is not available';
   const networkMark=document.createElement('b');
   networkMark.className='genz-fast-network-mark';
   networkMark.textContent=option.payment_method==='mobile_money'?'MTN · Airtel':option.payment_method==='mtn_mobile_money'?'MTN':'Airtel';
   button.append(networkMark,title,hint);methods.appendChild(button);
  });
  if(isUganda&&!autoRouteAvailable){
-  unavailable.textContent='Automatic Mobile Money checkout is unavailable until both MTN and Airtel channels are enabled for your country. Please check back later. Never send money to a personal number or an unofficial account.';
+  unavailable.textContent='Mobile Money checkout is unavailable until an MTN or Airtel channel is enabled for your country. Please check back later. Never send money to a personal number or an unofficial account.';
  }else if(!isUganda&&enabledMethods.size===0){
   unavailable.textContent='Payments are not available yet. We can show your package price, but you cannot pay or activate your membership right now because payment for your country has not been enabled. Please check back later. Never send money to a personal number or an unofficial account.';
  }
@@ -9660,7 +9658,7 @@ activationGate?.addEventListener('click',async event=>{
   if(!chosen)return;
   renderActivationPackages();
   activationStatusEl.textContent=activationOptions?.country_group==='uganda'
-   ?'Package selected. Choose Mobile Money and ObPay will route the prompt to MTN or Airtel based on your registered number.'
+   ?'Package selected. Choose MTN or Airtel Mobile Money to continue.'
    :'Package selected. Choose an available Mobile Money network to continue.';
   updateActivationProgress(2);
   const packageSection=document.querySelector('.genz-fast-package-section');
