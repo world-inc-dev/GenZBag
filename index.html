@@ -9684,25 +9684,25 @@ function renderActivationInstructions(quote){
  const mobileMoney=quote.payment_method==='mobile_money';
  const network=mobileMoney?'MTN or Airtel Mobile Money':quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
  section.hidden=false;body.replaceChildren();
- title.textContent=String(quote.package_code||'').toUpperCase()+' package · '+network+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
+ title.textContent='Complete payment';
  const summary=document.createElement('div');summary.className='genz-activation-instruction-row';
- const label=document.createElement('strong');label.textContent='Payment summary';
- const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' membership · '+formatActivationPrice(quote.expected_amount,quote.currency);
+ const label=document.createElement('strong');label.textContent='Package';
+ const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
  summary.append(label,detail);body.appendChild(summary);
  const guidance=document.createElement('p');guidance.textContent=mobileMoney
-  ?'Enter the phone number saved to your GenZBag profile. ObPay detects whether it is MTN or Airtel and sends the approval prompt to that network. Your account opens after payment verification.'
-  :'Enter the mobile number registered with '+network+'. Tap Pay, then approve the payment prompt on your phone. Your account opens only after the payment is verified.';
+  ?'Enter your MTN or Airtel number. A payment prompt will be sent to your phone. Approve it to complete payment.'
+  :'Enter your '+network+' number and approve the payment prompt on your phone.';
  body.appendChild(guidance);
- fxNote.textContent='Quote expires '+new Date(quote.expires_at).toLocaleTimeString()+'.';
+ fxNote.textContent='';fxNote.hidden=true;
  payerPhoneField.hidden=false;
  paymentReferenceField.hidden=true;
  payerPhone.required=true;
  paymentReference.required=false;
- formTitle.textContent=mobileMoney?'Confirm your registered phone number':'Confirm your '+network+' number';
+ formTitle.textContent='Enter your phone number';
  formHint.textContent=mobileMoney
-  ?'Use your registered MTN or Airtel number. ObPay automatically routes the prompt using your number. Never share your PIN.'
-  :'Enter the number that should receive the Mobile Money approval prompt. Never share your PIN.';
- activationSubmit.textContent='Pay';
+  ?'We will send a payment prompt to this number. Approve it on your phone.'
+  :'A payment prompt will be sent to this number. Approve it on your phone.';
+ activationSubmit.textContent='Activate Package';
  activationForm.hidden=false;
 }async function loadActivationOptions(force=false){
  const member=currentMember;
@@ -10127,7 +10127,7 @@ activationForm?.addEventListener('submit',async e=>{
   else activationStatusEl.textContent='Your payment request was received. We are checking its status; do not submit another payment while it is pending.';
   clearActivationQuote();
   await refreshActivationGate();
- }catch(err){activationStatusEl.textContent=err.message||'We could not submit your activation reference. Please try again.';}
+ }catch(err){activationStatusEl.textContent=err.message||'We could not start your payment. Please try again.';}
  finally{activationSubmit.disabled=false;activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Activate Package';}
 });
 document.getElementById('genzActivationRefresh')?.addEventListener('click',()=>{activationAttemptCheckUserId='';void refreshActivationGate();});
@@ -13286,6 +13286,20 @@ html body #genzActivationGate #genzActivationMethods .genz-activation-method[dat
 </style>
 
 
+
+<style id="genzbag-activation-simplified-payment-v1">
+/* Keep the final Mobile Money step focused on the phone number and approval. */
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading>span,
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFxNote{
+ display:none!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFormHint{
+ margin:0!important;
+}
+html body #genzActivationGate[data-activation-step="instructions"] #genzActivationPaymentReferenceField{
+ display:none!important;
+}
+</style>
 <style id="genzbag-activation-all-black-bold-v1">
 /* Make every visible word in the activation flow black and bold. */
 html body #genzActivationGate,
