@@ -276,9 +276,13 @@ Deno.serve(async (req: Request) => {
         if (error) return json({ error: "Email update failed: " + error.message }, 400);
       }
       const { error: profileError } = await admin.from("profiles").update({
-        username, contact_email: email, phone: phone || null, referred_by: uplineId, updated_at: now,
+        username, contact_email: email, phone: phone || null, updated_at: now,
       }).eq("id", userId);
       if (profileError) return json({ error: "Profile update failed: " + profileError.message }, 400);
+      const { error: uplineError } = await admin.rpc("admin_set_member_upline", {
+        p_user_id: userId, p_upline_id: uplineId,
+      });
+      if (uplineError) return json({ error: "Member details were saved, but the referral assignment was not changed: " + uplineError.message }, 503);
       await admin.from("admin_audit_logs").insert({
         admin_id: caller.id, action: "member_profile_updated", target_type: "user", target_id: userId,
         details: { before, after: { username, email, phone, upline_id: uplineId } },
