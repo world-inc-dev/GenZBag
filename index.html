@@ -9734,20 +9734,85 @@ function startActivationRealtime(member){
   });
 }
 function setActivationStep(step){
- /* Normalize legacy step names so every return path uses the compact phone layout. */
+ /* Apply the compact layout directly on every navigation, not only through CSS.
+    This prevents older desktop styles from re-expanding the package screen on Back. */
  if(step==='overview')step='packages';
  if(!['packages','methods','instructions'].includes(step))step='packages';
  const packageSection=document.querySelector('.genz-fast-package-section');
  const methodsSection=document.getElementById('genzActivationPaymentMethods');
  const instructions=document.getElementById('genzActivationInstructions');
+ const home=document.getElementById('genzActivationHome');
+ const card=activationGate?.querySelector('.genz-activation-card');
+ const hero=home?.querySelector('.genz-fast-hero');
+ const progress=home?.querySelector('.genz-fast-progress-section');
  if(activationGate){
   activationGate.dataset.activationStep=step;
   activationGate.classList.add('visible');
+  activationGate.style.setProperty('width','100%','important');
+  activationGate.style.setProperty('max-width','100vw','important');
+  activationGate.style.setProperty('min-width','0','important');
+  activationGate.style.setProperty('overflow-x','hidden','important');
+  activationGate.style.setProperty('overflow-y','auto','important');
+  activationGate.style.setProperty('align-items','flex-start','important');
+  activationGate.style.setProperty('justify-content','center','important');
+  activationGate.style.setProperty('padding','max(8px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))','important');
  }
- if(packageSection)packageSection.hidden=step!=='packages';
- if(methodsSection)methodsSection.hidden=step!=='methods';
- if(instructions)instructions.hidden=step!=='instructions';
- if(activationForm)activationForm.hidden=step!=='instructions';
+ if(card){
+  card.style.setProperty('width','100%','important');
+  card.style.setProperty('max-width','560px','important');
+  card.style.setProperty('min-width','0','important');
+  card.style.setProperty('min-height','0','important');
+  card.style.setProperty('height','auto','important');
+  card.style.setProperty('margin','0 auto','important');
+  card.style.setProperty('padding','clamp(10px,3vw,18px)','important');
+  card.style.setProperty('box-sizing','border-box','important');
+ }
+ if(home){
+  home.style.setProperty('width','100%','important');
+  home.style.setProperty('max-width','560px','important');
+  home.style.setProperty('min-width','0','important');
+  home.style.setProperty('margin','0 auto','important');
+  home.style.setProperty('padding','0','important');
+  home.style.setProperty('box-sizing','border-box','important');
+ }
+ if(hero)hero.style.setProperty('display','none','important');
+ if(progress)progress.style.setProperty('display','none','important');
+ if(packageSection){
+  packageSection.hidden=step!=='packages';
+  packageSection.style.setProperty('width','100%','important');
+  packageSection.style.setProperty('max-width','100%','important');
+  packageSection.style.setProperty('min-width','0','important');
+  packageSection.style.setProperty('margin','0 auto 10px','important');
+  packageSection.style.setProperty('padding','14px','important');
+  packageSection.style.setProperty('box-sizing','border-box','important');
+ }
+ if(methodsSection){
+  methodsSection.hidden=step!=='methods';
+  methodsSection.style.setProperty('width','100%','important');
+  methodsSection.style.setProperty('max-width','100%','important');
+  methodsSection.style.setProperty('min-width','0','important');
+  methodsSection.style.setProperty('margin','0 auto 10px','important');
+  methodsSection.style.setProperty('padding','14px','important');
+  methodsSection.style.setProperty('box-sizing','border-box','important');
+ }
+ if(instructions){
+  instructions.hidden=step!=='instructions';
+  instructions.style.setProperty('width','100%','important');
+  instructions.style.setProperty('max-width','100%','important');
+  instructions.style.setProperty('min-width','0','important');
+  instructions.style.setProperty('margin','0 auto 10px','important');
+  instructions.style.setProperty('padding','14px','important');
+  instructions.style.setProperty('box-sizing','border-box','important');
+ }
+ if(activationForm){
+  activationForm.hidden=step!=='instructions';
+  activationForm.style.setProperty('width','100%','important');
+  activationForm.style.setProperty('max-width','100%','important');
+  activationForm.style.setProperty('min-width','0','important');
+  activationForm.style.setProperty('margin','0 auto 10px','important');
+  activationForm.style.setProperty('padding','14px','important');
+  activationForm.style.setProperty('box-sizing','border-box','important');
+ }
  if(activationGate)activationGate.scrollTo({top:0,behavior:'auto'});
 }
 function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}stopActivationRealtime();}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();setActivationStep('packages');if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);startActivationRealtime(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
