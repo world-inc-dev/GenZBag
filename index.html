@@ -9948,17 +9948,13 @@ function getActivationPackageCode(record){
 }
 async function loadMemberActivationPricing(member=currentMember){
  if(!member?.id||!supabaseClient)return null;
- if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages)&&activationOptions.packages.length)return activationOptions;
- // Read-only pricing endpoint: dashboard display does not depend on payment-channel configuration.
+ if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages)&&activationOptions.packages.length&&Array.isArray(activationOptions.channels))return activationOptions;
+ // Read-only pricing endpoint: keep display pricing separate from payment-channel checkout state.
  const {data,error}=await supabaseClient.functions.invoke('activation-price-display',{body:{}});
  if(error)throw Error(data?.error||error.message||'Activation prices are unavailable.');
  if(data?.error)throw Error(data.error);
  if(!Array.isArray(data?.packages)||!data.packages.length)throw Error('Activation prices are unavailable.');
- if(currentMember?.id===member.id){
-  activationOptions=data;
-  activationOptionsUserId=member.id;
-  updateActivationCountry(data.country);
- }
+ if(currentMember?.id===member.id)updateActivationCountry(data.country);
  return data;
 }
 function renderDashboardActivationStatus(record,error,country,pricing){
