@@ -9734,17 +9734,21 @@ function startActivationRealtime(member){
   });
 }
 function setActivationStep(step){
+ /* Normalize legacy step names so every return path uses the compact phone layout. */
+ if(step==='overview')step='packages';
+ if(!['packages','methods','instructions'].includes(step))step='packages';
  const packageSection=document.querySelector('.genz-fast-package-section');
  const methodsSection=document.getElementById('genzActivationPaymentMethods');
  const instructions=document.getElementById('genzActivationInstructions');
- if(activationGate)activationGate.dataset.activationStep=step;
+ if(activationGate){
+  activationGate.dataset.activationStep=step;
+  activationGate.classList.add('visible');
+ }
  if(packageSection)packageSection.hidden=step!=='packages';
  if(methodsSection)methodsSection.hidden=step!=='methods';
  if(instructions)instructions.hidden=step!=='instructions';
  if(activationForm)activationForm.hidden=step!=='instructions';
- if(activationGate){
-  activationGate.scrollTo({top:0,behavior:'smooth'});
- }
+ if(activationGate)activationGate.scrollTo({top:0,behavior:'auto'});
 }
 function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}stopActivationRealtime();}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();setActivationStep('packages');if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);startActivationRealtime(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
 function renderDashboardActivationStatus(record,error){
@@ -9927,7 +9931,7 @@ activationMethodsBack.type='button';activationMethodsBack.className='genz-activa
 document.getElementById('genzActivationPaymentMethods')?.prepend(activationMethodsBack);
 activationMethodsBack.addEventListener('click',()=>{
  clearActivationQuote();
- setActivationStep('overview');
+ setActivationStep('packages');
 });
 const activationPaymentBack=document.createElement('button');
 activationPaymentBack.type='button';activationPaymentBack.className='genz-activation-back-button';activationPaymentBack.textContent='← Back to network selection';
