@@ -14514,15 +14514,15 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
   background:rgba(255,255,255,.72)!important;
   pointer-events:none!important;
 }
-.balance-grid .balance-card :is(small,strong,.balance-icon,.wave){
-  position:relative!important;
-  z-index:1!important;
+.balance-grid .balance-card :is(small,strong,.balance-icon){
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
   text-shadow:0 1px 2px rgba(35,12,27,.22)!important;
 }
+.balance-grid .balance-card small,
+.balance-grid .balance-card strong{position:relative!important;z-index:1!important}
 .balance-grid .balance-card .balance-icon{position:absolute!important;z-index:2!important}
-.balance-grid .balance-card .wave{opacity:.22!important}
+.balance-grid .balance-card .wave{position:absolute!important;z-index:1!important;opacity:.22!important}
 @media(prefers-reduced-transparency:reduce){
   .balance-grid .balance-card{ -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
   .balance-grid .balance-card::before{background:rgba(255,255,255,.10)!important}
