@@ -8333,6 +8333,10 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 .member-plan-feature strong{color:#fff;font-size:.85rem}
 .member-plan-feature small{color:#b9c4bd;font-size:.76rem;line-height:1.45}
 .member-plan-footnote{margin:14px 0 0;color:#9eaaa2;font-size:.72rem;line-height:1.5}
+.nav-link.member-plan-nav-link{margin:8px 0;padding:11px 12px;border:1px solid rgba(212,175,55,.38);background:linear-gradient(120deg,#101b13 0%,#080d0a 100%);color:#f1d782;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.nav-link.member-plan-nav-link .nav-icon{color:#d4af37;font-size:19px}
+.nav-link.member-plan-nav-link:hover,.nav-link.member-plan-nav-link.active{border-color:rgba(240,212,125,.8);background:linear-gradient(120deg,#1a2a1d 0%,#0b120d 100%);color:#fff2bd;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.member-plan-nav-tag{margin-left:auto;padding:4px 7px;border:1px solid rgba(212,175,55,.48);border-radius:999px;color:#f0d47d;font-size:8px;font-weight:900;letter-spacing:.08em}
 .member-plan-panel[data-plan="standard"]{border-color:rgba(212,175,55,.42);background:linear-gradient(135deg,#142019 0%,#0b100d 75%)}
 .member-plan-panel[data-plan="premium"]{border-color:rgba(240,212,125,.62);background:linear-gradient(135deg,#1b2118 0%,#0b100d 78%);box-shadow:0 14px 38px rgba(212,175,55,.09)}
 @media(max-width:900px){.member-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -8666,6 +8670,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
   <div class="nav-label">ACCOUNT &amp; REWARDS</div>
   <a class="nav-link" href="#profile"><span class="nav-icon">👤</span>Accounts</a>
+  <a class="nav-link member-plan-nav-link" href="#memberPlanPage"><span class="nav-icon">✧</span>Basic overview<span class="member-plan-nav-tag">BASIC</span></a>
   <button class="nav-dropdown-toggle" id="voucherMenuToggle" type="button" aria-expanded="false" aria-controls="voucherSubmenu"><span class="nav-icon">🎟️</span>Vouchers <span class="nav-chevron" aria-hidden="true">▾</span></button>
   <div class="nav-submenu" id="voucherSubmenu">
     <a class="nav-link" href="#featureWorkspace" data-feature="voucher-buy"><span class="nav-icon">🎫</span>Buy Voucher</a>
@@ -8777,19 +8782,7 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
   </section>
 
-  <section class="member-plan-panel" id="memberPlanPanel" aria-labelledby="memberPlanTitle" data-plan="basic">
-    <div class="member-plan-heading">
-      <div><span class="member-plan-eyebrow">MEMBERSHIP WORKSPACE</span><h3 id="memberPlanTitle">Basic dashboard</h3><p id="memberPlanDescription">Your essential GenZBag account tools, organised in one place.</p></div>
-      <span class="member-plan-pill" id="memberPlanBadge">BASIC</span>
-    </div>
-    <div class="member-plan-grid" id="memberPlanFeatures" aria-live="polite">
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">◫</span><strong>Account overview</strong><small>Your profile and account status.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">↗</span><strong>Wallet activity</strong><small>Review your available balance and transaction history.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">◎</span><strong>Team overview</strong><small>See your direct referral activity.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">✓</span><strong>Tasks and activities</strong><small>Access available platform activities.</small></article>
-    </div>
-    <p class="member-plan-footnote" id="memberPlanFootnote">Your dashboard tools do not guarantee income or rewards. All account figures are subject to verified records.</p>
-  </section>
+
 
   <section class="activation-access-note" id="activationAccessNote" aria-live="polite">
     <strong id="activationAccessTitle">Your account is ready to access</strong>
@@ -9035,6 +9028,22 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <div id="adminAuditList" class="admin-muted">Open this tab to load records.</div>
       <h3 style="margin-top:18px">Platform settings</h3><div id="adminSettingsList" class="admin-muted">Open this tab to load settings.</div>
     </section>
+  </section>
+
+  <section class="page-view" id="memberPlanPage" hidden>
+        <section class="member-plan-panel" id="memberPlanPanel" aria-labelledby="memberPlanTitle" data-plan="basic">
+        <div class="member-plan-heading">
+          <div><span class="member-plan-eyebrow">MEMBERSHIP WORKSPACE</span><h3 id="memberPlanTitle">Basic dashboard</h3><p id="memberPlanDescription">Your essential GenZBag account tools, organised in one place.</p></div>
+          <span class="member-plan-pill" id="memberPlanBadge">BASIC</span>
+        </div>
+        <div class="member-plan-grid" id="memberPlanFeatures" aria-live="polite">
+          <article class="member-plan-feature"><span class="member-plan-feature-icon">◫</span><strong>Account overview</strong><small>Your profile and account status.</small></article>
+          <article class="member-plan-feature"><span class="member-plan-feature-icon">↗</span><strong>Wallet activity</strong><small>Review your available balance and transaction history.</small></article>
+          <article class="member-plan-feature"><span class="member-plan-feature-icon">◎</span><strong>Team overview</strong><small>See your direct referral activity.</small></article>
+          <article class="member-plan-feature"><span class="member-plan-feature-icon">✓</span><strong>Tasks and activities</strong><small>Access available platform activities.</small></article>
+        </div>
+        <p class="member-plan-footnote" id="memberPlanFootnote">Your dashboard tools do not guarantee income or rewards. All account figures are subject to verified records.</p>
+      </section>
   </section>
 
   <section class="page-view" id="activityPage" hidden>
@@ -9933,16 +9942,33 @@ function setActivationStep(step){
  if(activationGate)activationGate.scrollTo({top:0,behavior:'auto'});
 }
 function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}stopActivationRealtime();}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();setActivationStep('packages');if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);startActivationRealtime(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
-function renderDashboardActivationStatus(record,error){
+function getActivationPackageCode(record){
+ const requested=String(record?.package_code||'basic').toLowerCase();
+ return ['basic','standard','premium'].includes(requested)?requested:'basic';
+}
+async function loadMemberActivationPricing(member=currentMember){
+ if(!member?.id)return null;
+ if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages))return activationOptions;
+ const result=await callActivationCheckout({action:'get_options'});
+ if(!Array.isArray(result?.packages)||!result.packages.length)throw Error('Activation prices are unavailable.');
+ if(currentMember?.id===member.id){
+  activationOptions=result;
+  activationOptionsUserId=member.id;
+  updateActivationCountry(result.country);
+ }
+ return result;
+}
+function renderDashboardActivationStatus(record,error,country,pricing){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
  if(error){element.textContent='Status unavailable';return;}
  const status=String(record?.status||'not_submitted').toLowerCase();
  if(status==='verified'){
-  const packageName=record?.package_code?String(record.package_code).toUpperCase()+' · ':'';
-  element.textContent=record?.amount!=null&&record?.currency
-   ?packageName+formatActivationPrice(record.amount,record.currency)
-   :'Active';
+  const packageCode=getActivationPackageCode(record);
+  const packagePrice=(pricing?.packages||[]).find(item=>String(item.package_code||'').toLowerCase()===packageCode);
+  element.textContent=packagePrice
+   ?packageCode.toUpperCase()+' · '+formatActivationPrice(packagePrice.fee_amount,packagePrice.fee_currency)
+   :packageCode.toUpperCase()+' · Price unavailable';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
@@ -12128,8 +12154,7 @@ function renderMemberPlanDashboard(record){
  const footnote=document.getElementById('memberPlanFootnote');
  if(!panel||!features)return;
  const status=String(record?.status||'').toLowerCase();
- const code=String(record?.package_code||'basic').toLowerCase();
- const plan=['basic','standard','premium'].includes(code)?code:'basic';
+ const plan=getActivationPackageCode(record);
  const plans={
   basic:{name:'Basic dashboard',summary:'Your essential GenZBag account tools, organised in one place.',items:[
    ['◫','Account overview','Your profile and verified account status.'],
@@ -12188,7 +12213,12 @@ async function loadMemberWallet(member=currentMember){
   supabaseClient.from('profiles').select('phone,country').eq('id',member.id).maybeSingle(),
   supabaseClient.from('activation_payment_submissions').select('amount,currency,package_code,status').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
  ]);
- renderDashboardActivationStatus(activationPayment.data,activationPayment.error,withdrawProfile.data?.country);
+ let activationPricing=null;
+ if(!activationPayment.error&&String(activationPayment.data?.status||'').toLowerCase()==='verified'){
+  try{activationPricing=await loadMemberActivationPricing(member);}
+  catch(priceError){console.warn('Activation package price could not be refreshed:',priceError);}
+ }
+ renderDashboardActivationStatus(activationPayment.data,activationPayment.error,withdrawProfile.data?.country,activationPricing);
  renderMemberPlanDashboard(activationPayment.data);
  const savedPhone=withdrawProfile.data?.phone||member.user_metadata?.phone||member.phone||'';
  if(payoutEl)payoutEl.textContent=savedPhone||'No phone number saved';
