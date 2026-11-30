@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.0";
 
 type SupabaseAdminClient = ReturnType<typeof createClient<any>>;
 
@@ -370,22 +370,56 @@ Deno.serve(async (req: Request) => {
     const packageCode = String(body?.package_code || "").toLowerCase();
     const paymentMethod = String(body?.payment_method || "");
     if (!["basic", "standard", "premium"].includes(packageCode) ||
+        !["mobile_money", "mtn_mobile_money", "airtel_money", "bank_transfer"].includes(paymentMethod) ||
         !/^[a-z][a-z0-9_]{2,31}$/.test(paymentMethod)) {
       return json({ error: "Select a valid package and payment method." }, 400);
     }
     const packageRow = (packages as ActivationPackage[]).find((item) => item.package_code === packageCode);
     if (!packageRow) return json({ error: "That package is not configured for your country." }, 400);
 
-    const { data: channel, error: channelError } = await admin.from("activation_payment_channels")
-      .select("id,country_group,currency,payment_method,display_name,instructions")
-      .eq("country_group", countryGroup)
-      .eq("currency", packageRow.fee_currency)
-      .eq("payment_method", paymentMethod)
-      .eq("enabled", true)
-      .maybeSingle();
-    if (channelError || !channel) {
-      if (channelError) console.error("Activation channel validation failed:", channelError.message);
-      return json({ error: "This payment method is not currently configured for your package and country." }, 400);
+    let channel: {
+      payment_method: string;
+      display_name: string;
+      instructions: Record<string, unknown>;
+    } | null = null;
+    if (paymentMethod === "mobile_money") {
+      if (countryGroup !== "uganda") {
+        return json({ error: "Automatic MTN or Airtel routing is currently available for Uganda only." }, 400);
+      }
+      const { data: networkChannels, error: channelError } = await admin.from("activation_payment_channels")
+        .select("payment_method")
+        .eq("country_group", countryGroup)
+        .eq("currency", packageRow.fee_currency)
+        .in("payment_method", ["mtn_mobile_money", "airtel_money"])
+        .eq("enabled", true);
+      if (channelError) {
+        console.error("Activation channel validation failed:", channelError.message);
+        return json({ error: "Payment options could not be loaded." }, 503);
+      }
+      const enabledNetworks = new Set((networkChannels || []).map((item) => item.payment_method));
+      if (!enabledNetworks.has("mtn_mobile_money") || !enabledNetworks.has("airtel_money")) {
+        return json({ error: "Both MTN and Airtel must be enabled for automatic Mobile Money routing." }, 400);
+      }
+      channel = {
+        payment_method: "mobile_money",
+        display_name: "Mobile Money (MTN or Airtel)",
+        instructions: {
+          steps: "Use your registered MTN or Airtel number. ObPay automatically detects the network from the phone number.",
+        },
+      };
+    } else {
+      const { data: configuredChannel, error: channelError } = await admin.from("activation_payment_channels")
+        .select("payment_method,display_name,instructions")
+        .eq("country_group", countryGroup)
+        .eq("currency", packageRow.fee_currency)
+        .eq("payment_method", paymentMethod)
+        .eq("enabled", true)
+        .maybeSingle();
+      if (channelError || !configuredChannel) {
+        if (channelError) console.error("Activation channel validation failed:", channelError.message);
+        return json({ error: "This payment method is not currently configured for your package and country." }, 400);
+      }
+      channel = configuredChannel;
     }
 
     let fxRate = 1;

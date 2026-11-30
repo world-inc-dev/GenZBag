@@ -9162,31 +9162,40 @@ function renderActivationChannels(){
  const packageItem=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
  const enabledChannels=(activationOptions?.channels||[]).filter(item=>packageItem&&item.currency===packageItem.fee_currency&&['mtn_mobile_money','airtel_money'].includes(item.payment_method));
  const enabledMethods=new Set(enabledChannels.map(item=>item.payment_method));
+ const autoRouteAvailable=enabledMethods.has('mtn_mobile_money')&&enabledMethods.has('airtel_money');
+ const isUganda=activationOptions?.country_group==='uganda';
  methodsSection.hidden=!packageItem;
- unavailable.hidden=enabledMethods.size>0||!packageItem;
+ unavailable.hidden=(isUganda?autoRouteAvailable:enabledMethods.size>0)||!packageItem;
  summary.hidden=!packageItem;
  summary.textContent=packageItem
   ?'Selected package: '+String(packageItem.package_code).toUpperCase()+' · '+formatActivationPrice(packageItem.fee_amount,packageItem.fee_currency)+' · one-time activation price.'
   :'';
  if(!packageItem){unavailable.textContent='Choose a plan above to see payment options.';return;}
- [
-  {payment_method:'mtn_mobile_money',title:'MTN Mobile Money'},
-  {payment_method:'airtel_money',title:'Airtel Money'}
- ].forEach(option=>{
+ const options=isUganda
+  ?[{payment_method:'mobile_money',title:'MTN or Airtel Mobile Money',enabled:autoRouteAvailable}]
+  :[
+   {payment_method:'mtn_mobile_money',title:'MTN Mobile Money',enabled:enabledMethods.has('mtn_mobile_money')},
+   {payment_method:'airtel_money',title:'Airtel Money',enabled:enabledMethods.has('airtel_money')}
+  ];
+ options.forEach(option=>{
   const button=document.createElement('button');
   button.type='button';button.className='genz-activation-method genz-fast-method';
-  const enabled=enabledMethods.has(option.payment_method);
+  const enabled=option.enabled;
   button.disabled=!enabled;
   button.classList.toggle('genz-fast-method-unavailable',!enabled);
   if(enabled)button.dataset.activationMethod=option.payment_method;
   const title=document.createElement('strong');title.textContent=option.title;
-  const hint=document.createElement('span');hint.textContent=enabled?'Secure approval prompt':'Not available in your country';
+  const hint=document.createElement('span');hint.textContent=enabled
+   ?(isUganda?'ObPay routes by your phone number':'Secure approval prompt')
+   :'Both MTN and Airtel must be enabled';
   const networkMark=document.createElement('b');
   networkMark.className='genz-fast-network-mark';
-  networkMark.textContent=option.payment_method==='mtn_mobile_money'?'MTN':'Airtel';
+  networkMark.textContent=option.payment_method==='mobile_money'?'MTN · Airtel':option.payment_method==='mtn_mobile_money'?'MTN':'Airtel';
   button.append(networkMark,title,hint);methods.appendChild(button);
  });
- if(enabledMethods.size===0){
+ if(isUganda&&!autoRouteAvailable){
+  unavailable.textContent='Automatic Mobile Money checkout is unavailable until both MTN and Airtel channels are enabled for your country. Please check back later. Never send money to a personal number or an unofficial account.';
+ }else if(!isUganda&&enabledMethods.size===0){
   unavailable.textContent='Payments are not available yet. We can show your package price, but you cannot pay or activate your membership right now because payment for your country has not been enabled. Please check back later. Never send money to a personal number or an unofficial account.';
  }
 }
@@ -9202,22 +9211,27 @@ function renderActivationInstructions(quote){
  const formTitle=document.getElementById('genzActivationFormTitle');
  const formHint=document.getElementById('genzActivationFormHint');
  if(!section||!title||!body||!fxNote||!payerPhone||!paymentReference||!payerPhoneField||!paymentReferenceField||!formTitle||!formHint)return;
- const network=quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
+ const mobileMoney=quote.payment_method==='mobile_money';
+ const network=mobileMoney?'MTN or Airtel Mobile Money':quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
  section.hidden=false;body.replaceChildren();
  title.textContent=String(quote.package_code||'').toUpperCase()+' package · '+network+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
  const summary=document.createElement('div');summary.className='genz-activation-instruction-row';
  const label=document.createElement('strong');label.textContent='Payment summary';
  const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' membership · '+formatActivationPrice(quote.expected_amount,quote.currency);
  summary.append(label,detail);body.appendChild(summary);
- const guidance=document.createElement('p');guidance.textContent='Enter the mobile number registered with '+network+'. Tap Pay, then approve the payment prompt on your phone. Your account opens only after the payment is verified.';
+ const guidance=document.createElement('p');guidance.textContent=mobileMoney
+  ?'Enter the phone number saved to your GenZBag profile. ObPay detects whether it is MTN or Airtel and sends the approval prompt to that network. Your account opens after payment verification.'
+  :'Enter the mobile number registered with '+network+'. Tap Pay, then approve the payment prompt on your phone. Your account opens only after the payment is verified.';
  body.appendChild(guidance);
  fxNote.textContent='Quote expires '+new Date(quote.expires_at).toLocaleTimeString()+'.';
  payerPhoneField.hidden=false;
  paymentReferenceField.hidden=true;
  payerPhone.required=true;
  paymentReference.required=false;
- formTitle.textContent='Confirm your '+network+' number';
- formHint.textContent='Enter the number that should receive the Mobile Money approval prompt. Never share your PIN.';
+ formTitle.textContent=mobileMoney?'Confirm your registered phone number':'Confirm your '+network+' number';
+ formHint.textContent=mobileMoney
+  ?'Use your registered MTN or Airtel number. ObPay automatically routes the prompt using your number. Never share your PIN.'
+  :'Enter the number that should receive the Mobile Money approval prompt. Never share your PIN.';
  activationSubmit.textContent='Pay';
  activationForm.hidden=false;
 }async function loadActivationOptions(force=false){
@@ -9450,7 +9464,9 @@ activationGate?.addEventListener('click',async event=>{
   const chosen=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
   if(!chosen)return;
   renderActivationPackages();
-  activationStatusEl.textContent='Package selected. Choose MTN Mobile Money or Airtel Money to continue.';
+  activationStatusEl.textContent=activationOptions?.country_group==='uganda'
+   ?'Package selected. Choose Mobile Money and ObPay will route the prompt to MTN or Airtel based on your registered number.'
+   :'Package selected. Choose an available Mobile Money network to continue.';
   updateActivationProgress(2);
   const packageSection=document.querySelector('.genz-fast-package-section');
   const nextSection=document.getElementById('genzActivationPaymentMethods');
