@@ -106,6 +106,22 @@ The administrator console supports:
 
 Privileged administrator actions must remain behind the `admin-management` Edge Function or database functions that verify the trusted administrator claim. Never grant administrator rights from the frontend.
 
+## Marketplace
+
+The Marketplace member workspace and administrator console include:
+
+- Seller applications, seller approval/suspension, listing moderation and administrator-configurable category commission rates.
+- Physical products, digital products, creative/business services and learning materials.
+- Private digital-file storage (25 MB limit for supported document/archive/image formats). Sellers upload files while listings are drafts; approved listings become visible after moderation. Customers receive short-lived signed download links only after a verified purchase and seller submission.
+- ObPay collection initiation and signed webhook/transaction-verification handling, with an explicit `MARKETPLACE_CHECKOUT_ENABLED` feature gate. **The gate remains disabled** until the complete collection, webhook, fulfilment, refund and reconciliation lifecycle is tested with an authorized provider test.
+- Seller fulfilment updates and customer completion confirmation. Seller earnings are released to a separate Marketplace ledger only when the order item is accepted.
+- Buyer/seller dispute intake, seller responses and administrator resolution.
+- Manual seller payout requests. Funds are reserved in the Marketplace ledger; administrators record a payout as paid only after a real external transfer and its transaction reference are available. No automatic seller transfers are enabled.
+- Manual customer-refund recording after the administrator has sent the refund externally. The system records the external reference and reverses Marketplace seller earnings/commission where applicable, but does not send or independently provider-verify the refund.
+- Administrator financial reconciliation by currency: gross recorded collections, manual refund records, net after recorded refunds, commission entries/reversals, seller ledger net, paid manual payouts and open payout reservations. Cash on hand remains unavailable until bank and mobile-money statements are reconciled.
+
+Marketplace balances and seller earnings are separate from activation, referral, task-reward and member-wallet balances. A payment prompt is not proof of payment; only verified provider events and transaction lookups can confirm collections. A manually entered refund/payout reference is an audit record, not independent provider verification. Do not enable live checkout or represent ledger balances as cash reserves before end-to-end tests, provider approval, financial reconciliation and applicable legal/consumer-protection review.
+
 ## Database security and recent hardening
 
 The Supabase project has RLS enabled on application tables. Recent hardening includes:
