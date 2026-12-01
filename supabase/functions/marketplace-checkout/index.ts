@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       const district = String(shipping.district || "").trim();
       const deliveryPhone = String(shipping.contact_phone || "").trim();
       if (recipient.length < 2 || recipient.length > 100 || address.length < 10 || address.length > 500 ||
-          district.length < 2 || district.length > 100 || !/^(?:\\+?256|0)?[0-9]{9,12}$/.test(deliveryPhone)) {
+          district.length < 2 || district.length > 100 || !/^(?:\+?256|0)?[0-9]{9,12}$/.test(deliveryPhone)) {
         return json({ error: "Physical orders require the recipient name, full delivery address, district/city and a valid delivery phone number." }, 400);
       }
     }
