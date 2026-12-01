@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="./app-icon.svg?v=9">
-<link rel="apple-touch-icon" href="./app-icon.svg?v=9">
+<link rel="icon" type="image/svg+xml" href="./app-icon.svg?v=10">
+<link rel="apple-touch-icon" href="./app-icon.svg?v=10">
 <meta name="theme-color" content="#080d0a">
 <title>GenZBag Admin Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,9 +580,10 @@ th{background:rgba(232,229,255,.72)!important;color:#443b83!important}td{color:#
 @media(prefers-reduced-transparency:reduce){.top,.side,.metric,.panel,.login-card,.modal-card,.table-wrap,.notice{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
 </style>
 
+<style id="genzbag-admin-header-v10">.admin-topbar{height:76px!important;padding:0 clamp(16px,3vw,34px)!important;background:rgba(255,255,255,.9)!important;border-bottom:1px solid #e4ebe5!important;box-shadow:0 8px 24px rgba(20,55,39,.06)!important;gap:18px}.admin-brand{gap:13px!important;min-width:0}.admin-brand-icon{display:block!important;flex:0 0 42px;width:42px!important;height:42px!important;object-fit:cover;border-radius:13px!important;background:#07110c!important;box-shadow:0 5px 14px rgba(18,55,38,.16)!important}.admin-brand-copy{display:grid;gap:4px}.admin-brand-copy strong{font-size:17px;line-height:1;color:#173b2d;letter-spacing:-.35px}.admin-brand-copy small{font-size:9px;font-weight:850;letter-spacing:1.55px;color:#78877f}.admin-top-actions{gap:14px!important}.admin-console-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e1e9e3;border-radius:30px;background:#f6f9f6;color:#557064;font-size:9px;font-weight:850;letter-spacing:.8px;white-space:nowrap}.admin-console-pill i{width:7px;height:7px;border-radius:50%;background:#229b65;box-shadow:0 0 0 3px #229b6520}.admin-top-actions #adminEmail{font-size:11px;color:#52675c;font-weight:650}@media(max-width:560px){.admin-topbar{height:66px!important;padding:0 12px!important}.admin-brand-icon{width:36px!important;height:36px!important;flex-basis:36px}.admin-brand-copy strong{font-size:15px}.admin-brand-copy small{font-size:8px;letter-spacing:1px}.admin-console-pill{display:none}.admin-top-actions{gap:7px!important}.admin-top-actions #adminEmail{display:none}}</style>
 </head>
 <body class="admin-login-mode login-sequence">
-<header class="top"><div class="brand"><div class="mark">G</div><div>GENZ<span>BAG</span> <small style="display:block;color:#8e9b90;font-size:8px;letter-spacing:1.6px;margin-top:2px">ADMINISTRATION</small></div></div><div class="top-right"><span id="adminEmail"></span><button class="btn secondary" id="signOutBtn" hidden>Sign out</button></div></header>
+<header class="top admin-topbar"><div class="brand admin-brand"><img class="mark admin-brand-icon" src="./app-icon.svg?v=10" alt="GenZBag" width="42" height="42"><div class="admin-brand-copy"><strong>GenZBag</strong><small>ADMINISTRATION CONSOLE</small></div></div><div class="top-right admin-top-actions"><span class="admin-console-pill"><i></i> ADMIN CONSOLE</span><span id="adminEmail"></span><button class="btn secondary" id="signOutBtn" hidden>Sign out</button></div></header>
 <section class="login-wrap" id="loginView">
  <main class="login-terminal" aria-label="GenZBag secure administrator terminal">
   <div class="boot-brand-stage" id="bootBrandStage">
