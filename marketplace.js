@@ -31,24 +31,35 @@ async function loadMine(){
  const orderItemsQ=orders.length?await sb.from('marketplace_order_items').select('id,order_id,title_snapshot,listing_type,quantity,fulfilment_status,seller_id').in('order_id',orders.map(x=>x.id)):{data:[],error:null};
  if(orderItemsQ.error){host.textContent='Order items could not be loaded: '+orderItemsQ.error.message;return;}
  const customerItems=orderItemsQ.data||[];
+ const [customerDisputesQ,sellerDisputesQ]=await Promise.all([
+  orders.length?sb.from('marketplace_disputes').select('id,order_id,order_item_id,opened_by,seller_id,reason,description,status,seller_response,resolution_note,created_at').in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}):Promise.resolve({data:[],error:null}),
+  sb.from('marketplace_disputes').select('id,order_id,order_item_id,opened_by,seller_id,reason,description,status,seller_response,resolution_note,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ if(customerDisputesQ.error||sellerDisputesQ.error){host.textContent='Marketplace disputes could not be loaded: '+(customerDisputesQ.error?.message||sellerDisputesQ.error?.message);return;}
+ const disputes=[...new Map([...(customerDisputesQ.data||[]),...(sellerDisputesQ.data||[])].map(x=>[x.id,x])).values()];
  const netByCurrency={};
  ledger.forEach(x=>{const c=x.currency||'UGX';netByCurrency[c]=(netByCurrency[c]||0)+(x.direction==='credit'?Number(x.amount):-Number(x.amount));});
  const section=(title,body)=>'<section class="market-panel" style="margin:16px 0;padding:16px"><h3 style="margin:0 0 12px">'+title+'</h3>'+body+'</section>';
  const table=(headers,rows)=>rows.length?'<div class="market-table-wrap"><table class="market-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<div class="market-empty">No records yet.</div>';
  const orderRows=orders.map(x=>'<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
- const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td></tr>');
+ const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td><td>'+(!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—')+'</td></tr>');
  const saleRows=sales.map(x=>{
   let action='—';
   if(x.fulfilment_status==='not_started')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="processing">Start processing</button>';
   else if(x.fulfilment_status==='processing')action=x.listing_type==='physical'?'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="dispatched">Mark dispatched</button>':'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="submitted">Submit to customer</button>';
   else if(x.fulfilment_status==='dispatched')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="delivered">Mark delivered</button>';
-  return '<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+action+'</td></tr>';
+  const disputeAction=!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—';
+  return '<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+action+' '+disputeAction+'</td></tr>';
+ });
+ const disputeRows=disputes.map(x=>{
+  const responseAction=x.seller_id===user.id&&['open','under_review'].includes(x.status)?'<button type="button" class="market-button" data-market-dispute-response="'+esc(x.id)+'">Respond</button>':'—';
+  return '<tr><td>'+esc(x.order_item_id.slice(0,8).toUpperCase())+'</td><td>'+esc(x.reason.replace(/_/g,' '))+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.seller_response||'—')+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+responseAction+'</td></tr>';
  });
  const listingRows=listings.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td></tr>');
  const ledgerRows=ledger.slice(0,30).map(x=>'<tr><td>'+esc(x.entry_type.replace(/_/g,' '))+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
  const payoutRows=payouts.map(x=>'<tr><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.provider_reference||'—')+'</td></tr>');
  const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
- host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Action'],customerItemRows))+
+ host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Confirm','Issue'],customerItemRows))+section('Dispute history',table(['Item','Reason','Description','Seller response','Status','Action'],disputeRows))+
  section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment','Action'],saleRows))+
  section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Only completed and released Marketplace earnings can be requested. Payouts are reviewed and sent manually by the admin.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows)+(seller?.status==='approved'?'<form id="marketPayoutRequestForm" style="display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px"><h4>Request a manual payout</h4><label>Amount<input id="marketPayoutAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label>Currency<select id="marketPayoutCurrency" style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px">'+[...new Set(['UGX',...ledger.map(x=>x.currency)])].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>Mobile-money number<input id="marketPayoutPhone" type="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><button class="market-button" type="submit">Submit payout request</button><p style="font-size:11px;color:#64748b">Submitting reserves the amount. It does not send money automatically.</p></form>':'<p style="font-size:12px;color:#64748b;margin-top:10px">Seller approval is required before requesting payouts.</p>'))+
  section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
@@ -117,11 +128,22 @@ $('marketListings')?.addEventListener('click',async e=>{
 });
 
 $('marketMyListings')?.addEventListener('click',async e=>{
- const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]');
- if(!fulfil&&!confirmButton)return;
- const button=fulfil||confirmButton;button.disabled=true;
+ const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]'),disputeOpen=e.target.closest('[data-market-dispute-open]'),disputeResponse=e.target.closest('[data-market-dispute-response]');
+ if(!fulfil&&!confirmButton&&!disputeOpen&&!disputeResponse)return;
+ const button=fulfil||confirmButton||disputeOpen||disputeResponse;button.disabled=true;
  try{
-  if(fulfil){
+  if(disputeOpen){
+   const reason=(prompt('Reason: not_received, not_as_described, damaged, wrong_item, digital_access, service_issue, or other','other')||'other').trim();
+   const description=(prompt('Describe the issue (10–2000 characters):')||'').trim();
+   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'open_dispute',order_item_id:disputeOpen.dataset.marketDisputeOpen,reason,description}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
+   alert(data?.message||'Dispute opened.');
+  }else if(disputeResponse){
+   const response=(prompt('Your response to the customer (10–2000 characters):')||'').trim();
+   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'seller_respond_dispute',dispute_id:disputeResponse.dataset.marketDisputeResponse,response}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
+   alert(data?.message||'Response submitted.');
+  }else if(fulfil){
    const note=prompt('Optional update for the customer (do not enter private information):')||'';
    const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'update_fulfilment',order_item_id:fulfil.dataset.marketFulfil,next_status:fulfil.dataset.nextStatus,seller_note:note}});
    if(error)throw error;if(data?.error)throw Error(data.error);
