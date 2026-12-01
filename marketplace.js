@@ -117,9 +117,9 @@ $('marketListings')?.addEventListener('click',async e=>{
 });
 
 $('marketMyListings')?.addEventListener('click',async e=>{
- const fulfil=e.target.closest('[data-market-fulfil]'),confirm=e.target.closest('[data-market-confirm]');
- if(!fulfil&&!confirm)return;
- const button=fulfil||confirm;button.disabled=true;
+ const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]');
+ if(!fulfil&&!confirmButton)return;
+ const button=fulfil||confirmButton;button.disabled=true;
  try{
   if(fulfil){
    const note=prompt('Optional update for the customer (do not enter private information):')||'';
@@ -127,8 +127,8 @@ $('marketMyListings')?.addEventListener('click',async e=>{
    if(error)throw error;
    alert('Order item updated.');
   }else{
-   if(!confirm('Confirm that you received this item and it is complete?'))return;
-   const {error}=await sb.rpc('marketplace_confirm_item_completion',{p_order_item_id:confirm.dataset.marketConfirm});
+   if(!window.confirm('Confirm that you received this item and it is complete?'))return;
+   const {error}=await sb.rpc('marketplace_confirm_item_completion',{p_order_item_id:confirmButton.dataset.marketConfirm});
    if(error)throw error;
    alert('Completion confirmed. The seller earnings have been released to the Marketplace ledger.');
   }
