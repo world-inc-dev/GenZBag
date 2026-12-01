@@ -111,29 +111,38 @@ async function loadMarketplacePage(){
 }
 $('marketCategories')?.addEventListener('click',e=>{const b=e.target.closest('[data-market-cat]');if(!b)return;activeCategory=b.dataset.marketCat;categoryMarkup();renderListings();});
 
-$('marketListings')?.addEventListener('click',async e=>{
+$('marketListings')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-market-buy]');if(!button)return;
- if(!user){alert('Please sign in to place an order.');return;}
- const phone=prompt('Enter the mobile-money number to receive the payment prompt (for example 07XXXXXXXX or +2567XXXXXXXX):');
- if(phone===null)return;
- if(!/^(?:\+?256|0)?[0-9]{9,12}$/.test(phone.trim())){alert('Enter a valid mobile-money number.');return;}
- button.disabled=true;const oldText=button.textContent;button.textContent='Starting secure checkout…';
+ if(!user){alert('Please sign in to start checkout.');return;}
+ const card=button.closest('.market-card');
+ const existing=card.querySelector('[data-market-checkout-form]');
+ if(existing){existing.remove();button.textContent='Buy now';return;}
+ const form=document.createElement('form');
+ form.className='market-panel market-checkout-inline';
+ form.setAttribute('data-market-checkout-form',button.dataset.marketBuy);
+ form.style.cssText='display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid #dce5de;border-radius:14px;background:rgba(255,255,255,.94)';
+ form.innerHTML='<strong>Secure checkout</strong><label style="display:grid;gap:5px;font-size:12px">Mobile-money number<input name="payer_phone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><button class="market-button" type="submit">Continue</button><p class="market-muted" data-market-checkout-status role="status">Payment is confirmed only after provider verification. Checkout may be paused during validation.</p>';
+ card.appendChild(form);button.textContent='Close checkout';
+});
+$('marketListings')?.addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-market-checkout-form]');if(!form)return;
+ e.preventDefault();
+ const button=form.querySelector('button[type="submit"]'),status=form.querySelector('[data-market-checkout-status]');
+ const phone=form.elements.payer_phone.value.trim(),quantity=Number(form.elements.quantity.value);
+ if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone)){status.textContent='Enter a valid mobile-money number.';return;}
+ if(!Number.isInteger(quantity)||quantity<1||quantity>20){status.textContent='Quantity must be between 1 and 20.';return;}
+ button.disabled=true;button.textContent='Starting secure checkout…';status.textContent='Creating your order securely…';
  try{
   const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{
-   listing_id:button.dataset.marketBuy,quantity:1,payer_phone:phone.trim(),
-   idempotency_key:crypto.randomUUID()
+   listing_id:form.dataset.marketCheckoutForm,quantity,payer_phone:phone,idempotency_key:crypto.randomUUID()
   }});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Checkout could not be started.');
-  alert((data.message||'Check your phone for the payment prompt.')+
-   '\\nOrder: '+(data.order_number||'pending')+
-   '\\nAmount: '+money(data.amount,data.currency)+
-   '\\nReference: '+data.reference+
-   '\\n\\nYour order is confirmed only after payment verification.');
-  button.textContent=data.status==='verified'?'Paid':'Payment pending';await loadMine();
+  status.textContent=(data.message||'Check your phone for the payment prompt.')+' Order '+(data.order_number||'pending')+' · '+money(data.amount,data.currency)+' · Reference '+data.reference+'. Your order is confirmed only after payment verification.';
+  button.textContent=data.status==='verified'?'Payment verified':'Payment pending';await loadMine();
  }catch(error){
-  alert('Checkout could not be completed: '+(error.message||'Please try again.'));
-  button.disabled=false;button.textContent=oldText;
+  status.textContent=error.message||'Checkout could not be completed. Please try again.';
+  button.disabled=false;button.textContent='Try again';
  }
 });
 
