@@ -9466,9 +9466,9 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <p id="teamPageDescription">Your referral network across three generations.</p>
     <label class="feature-field team-search-field">Search team by username or phone number<input id="teamSearchInput" type="search" maxlength="80" placeholder="Type a username or phone number"></label>
     <div class="team-level-cards">
-      <div><small>LEVEL 1 · DIRECT</small><strong id="teamLevel1Count">0</strong><span>UGX 10,500 per qualified activation</span></div>
-      <div><small>LEVEL 2</small><strong id="teamLevel2Count">0</strong><span>UGX 5,000 per qualified activation</span></div>
-      <div><small>LEVEL 3</small><strong id="teamLevel3Count">0</strong><span>UGX 2,000 per qualified activation</span></div>
+      <div><small>LEVEL 1 · DIRECT</small><strong id="teamLevel1Count">0</strong><span id="teamLevel1Commission">Loading Admin Dashboard rates…</span></div>
+      <div><small>LEVEL 2</small><strong id="teamLevel2Count">0</strong><span id="teamLevel2Commission">Loading Admin Dashboard rates…</span></div>
+      <div><small>LEVEL 3</small><strong id="teamLevel3Count">0</strong><span id="teamLevel3Commission">Loading Admin Dashboard rates…</span></div>
     </div>
     <p class="activity-note">Referral commissions will be credited once activation and funding rules are finalized.</p>
     <div id="teamMembersList" class="team-members-list"><div class="activity-empty">Choose a team level to load your members.</div></div>
@@ -11335,6 +11335,42 @@ function renderTeamMembers(){
  list.innerHTML=rows.map(x=>'<article class="team-member-row"><div><strong>'+escapeText(x.username||'GenZBag member')+'</strong><small>'+escapeText(x.phone||'Phone not provided')+' · '+escapeText(x.country||'Country not set')+' · Joined '+escapeText(x.joined_at?new Date(x.joined_at).toLocaleDateString():'—')+'</small></div><span class="team-member-state '+(x.is_active?'active':'inactive')+'">'+(x.is_active?'ACTIVE':'INACTIVE')+'</span></article>').join('');
 }
 document.getElementById('teamSearchInput').addEventListener('input',renderTeamMembers);
+let referralCommissionOptionsCache=null,referralCommissionOptionsUserId='';
+function renderReferralCommissionRates(packages){
+ const names={basic:'Basic',standard:'Standard',premium:'Premium'};
+ [1,2,3].forEach(level=>{
+  const host=document.getElementById('teamLevel'+level+'Commission');
+  if(!host)return;
+  const field='commission_l'+level+'_ugx';
+  const lines=(packages||[]).filter(item=>Number.isFinite(Number(item[field]))).map(item=>
+   (names[item.package_code]||String(item.package_code||'').toUpperCase())+': UGX '+Number(item[field]).toLocaleString('en-UG',{maximumFractionDigits:0})
+  );
+  host.textContent=lines.length?lines.join(' · ')+' per qualified activation':'Admin Dashboard commission rates are unavailable.';
+ });
+}
+async function loadReferralCommissionRates(member){
+ if(!member?.id)return;
+ if(referralCommissionOptionsCache&&referralCommissionOptionsUserId===member.id){
+  renderReferralCommissionRates(referralCommissionOptionsCache);return;
+ }
+ [1,2,3].forEach(level=>{
+  const host=document.getElementById('teamLevel'+level+'Commission');
+  if(host)host.textContent='Loading Admin Dashboard rates…';
+ });
+ try{
+  const options=await callActivationCheckout({action:'get_options'});
+  if(currentMember?.id!==member.id)return;
+  referralCommissionOptionsCache=Array.isArray(options.packages)?options.packages:[];
+  referralCommissionOptionsUserId=member.id;
+  renderReferralCommissionRates(referralCommissionOptionsCache);
+ }catch(error){
+  console.warn('Referral commission settings:',error);
+  [1,2,3].forEach(level=>{
+   const host=document.getElementById('teamLevel'+level+'Commission');
+   if(host)host.textContent='Could not load current Admin Dashboard rates. Refresh to retry.';
+  });
+ }
+}
 async function loadTeamView(level,view){
  const member=await ensureMemberSession();
  currentTeamLevel=Number(level);currentTeamView=view;
@@ -11344,6 +11380,7 @@ async function loadTeamView(level,view){
  document.getElementById('teamPageDescription').textContent='Members in generation '+level+'. Active status is based on verified activation payments.';
  list.innerHTML='<div class="activity-empty">Loading your team…</div>';
  if(!member){list.innerHTML='<div class="activity-empty">Reconnect to restore your secure session and load your team.</div>';return;}
+ await loadReferralCommissionRates(member);
  const {data,error}=await supabaseClient.rpc('get_my_referral_team');
  if(error){console.error('Team load:',error);list.innerHTML='<div class="activity-empty">Team data could not load. '+escapeText(error.message)+'</div>';return;}
  teamRows=data||[];
