@@ -9464,13 +9464,14 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <div class="feature-icon">👥</div>
     <div class="feature-workspace-head"><h2 id="teamPageTitle">My Team · Overview</h2><span class="feature-status">LIVE TEAM DATA</span></div>
     <p id="teamPageDescription">Your referral network across three generations.</p>
-    <label class="feature-field team-search-field">Search team by username or phone number<input id="teamSearchInput" type="search" maxlength="80" placeholder="Type a username or phone number"></label>
+    <label class="feature-field team-search-field">Search your referrals by username, phone number or email<input id="teamSearchInput" type="search" maxlength="120" placeholder="Enter username, phone number or email"></label>
     <div class="team-level-cards">
       <div><small>LEVEL 1 · DIRECT</small><strong id="teamLevel1Count">0</strong><span id="teamLevel1Commission">Loading Admin Dashboard rates…</span></div>
       <div><small>LEVEL 2</small><strong id="teamLevel2Count">0</strong><span id="teamLevel2Commission">Loading Admin Dashboard rates…</span></div>
       <div><small>LEVEL 3</small><strong id="teamLevel3Count">0</strong><span id="teamLevel3Commission">Loading Admin Dashboard rates…</span></div>
     </div>
     <p class="activity-note">Commission amounts follow the package selected by each activated member and the current rates configured in your Admin Dashboard.</p>
+    <div class="feature-detail-panel" id="teamCommissionPanel"><h3>Your referral commissions</h3><div class="feature-stat-grid"><div><small>TOTAL CREDITED</small><strong id="teamCommissionCredited">Loading…</strong></div><div><small>NET COMMISSION</small><strong id="teamCommissionNet">Loading…</strong></div><div><small>COMMISSION ENTRIES</small><strong id="teamCommissionCount">—</strong></div></div><div id="teamCommissionHistory" class="activity-empty">Loading your commission history…</div></div>
     <div id="teamMembersList" class="team-members-list"><div class="activity-empty">Choose a team level to load your members.</div></div>
   </section>
 
@@ -11330,9 +11331,9 @@ function renderTeamMembers(){
  const list=document.getElementById('teamMembersList'),q=(document.getElementById('teamSearchInput')?.value||'').trim().toLowerCase();
  let rows=teamRows.filter(x=>Number(x.member_level)===Number(currentTeamLevel)); if(currentTeamView==='active')rows=rows.filter(x=>x.is_active);
  if(currentTeamView==='inactive')rows=rows.filter(x=>!x.is_active);
- if(q)rows=rows.filter(x=>String(x.username||'').toLowerCase().includes(q)||String(x.phone||'').toLowerCase().includes(q));
- if(!rows.length){list.innerHTML='<div class="activity-empty">No matching team members found. Try another username or phone number.</div>';return;}
- list.innerHTML=rows.map(x=>'<article class="team-member-row"><div><strong>'+escapeText(x.username||'GenZBag member')+'</strong><small>'+escapeText(x.phone||'Phone not provided')+' · '+escapeText(x.country||'Country not set')+' · Joined '+escapeText(x.joined_at?new Date(x.joined_at).toLocaleDateString():'—')+'</small></div><span class="team-member-state '+(x.is_active?'active':'inactive')+'">'+(x.is_active?'ACTIVE':'INACTIVE')+'</span></article>').join('');
+ if(q)rows=rows.filter(x=>String(x.username||'').toLowerCase().includes(q)||String(x.phone||'').toLowerCase().includes(q)||String(x.contact_email||'').toLowerCase().includes(q));
+ if(!rows.length){list.innerHTML='<div class="activity-empty">No matching referrals found. Try a username, phone number or email address.</div>';return;}
+ list.innerHTML=rows.map(x=>'<article class="team-member-row"><div style="min-width:0"><strong>'+escapeText(x.username||'GenZBag member')+'</strong><small style="display:block;overflow-wrap:anywhere">'+escapeText(x.contact_email||'Email not provided')+'<br>'+escapeText(x.phone||'Phone not provided')+' · '+escapeText(x.country||'Country not set')+'<br>Joined '+escapeText(x.joined_at?new Date(x.joined_at).toLocaleDateString():'—')+'</small></div><span class="team-member-state '+(x.is_active?'active':'inactive')+'">'+(x.is_active?'ACTIVE':'INACTIVE')+'</span></article>').join('');
 }
 document.getElementById('teamSearchInput').addEventListener('input',renderTeamMembers);
 let referralCommissionOptionsCache=null,referralCommissionOptionsUserId='';
@@ -11371,6 +11372,26 @@ async function loadReferralCommissionRates(member){
   });
  }
 }
+async function loadMyReferralCommissionHistory(){
+ const credited=document.getElementById('teamCommissionCredited'),net=document.getElementById('teamCommissionNet'),count=document.getElementById('teamCommissionCount'),history=document.getElementById('teamCommissionHistory');
+ if(!credited||!history||!supabaseClient)return;
+ credited.textContent='Loading…';net.textContent='Loading…';count.textContent='—';history.innerHTML='<div class="activity-empty">Loading your commission history…</div>';
+ try{
+  const [summaryResult,historyResult]=await Promise.all([supabaseClient.rpc('get_my_referral_commission_summary'),supabaseClient.rpc('get_my_referral_commission_history')]);
+  if(summaryResult.error)throw summaryResult.error;
+  if(historyResult.error)throw historyResult.error;
+  const summary=Array.isArray(summaryResult.data)?summaryResult.data[0]:summaryResult.data;
+  credited.textContent=money(Number(summary?.total_credited||0));
+  net.textContent=money(Number(summary?.net_commission||0));
+  count.textContent=Number(summary?.commission_count||0).toLocaleString();
+  const entries=historyResult.data||[];
+  history.innerHTML=entries.length?'<h4>Recent commission activity</h4>'+entries.map(entry=>'<article class="team-member-row"><div style="min-width:0"><strong>'+escapeText(entry.note||'Referral commission')+'</strong><small>'+escapeText(entry.created_at?new Date(entry.created_at).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}):'Date unavailable')+'</small></div><strong>'+((entry.direction==='debit'?'-':'+')+escapeText(money(Number(entry.amount||0))))+'</strong></article>').join(''):'<div class="activity-empty">No referral commission entries have been recorded yet.</div>';
+ }catch(error){
+  console.error('Referral commission history:',error);
+  credited.textContent='Unavailable';net.textContent='Unavailable';count.textContent='—';
+  history.innerHTML='<div class="activity-empty">Your commission history could not load. '+escapeText(error.message||'Please refresh and try again.')+'</div>';
+ }
+}
 async function loadTeamView(level,view){
  const member=await ensureMemberSession();
  currentTeamLevel=Number(level);currentTeamView=view;
@@ -11381,6 +11402,7 @@ async function loadTeamView(level,view){
  list.innerHTML='<div class="activity-empty">Loading your team…</div>';
  if(!member){list.innerHTML='<div class="activity-empty">Reconnect to restore your secure session and load your team.</div>';return;}
  await loadReferralCommissionRates(member);
+ await loadMyReferralCommissionHistory();
  const {data,error}=await supabaseClient.rpc('get_my_referral_team');
  if(error){console.error('Team load:',error);list.innerHTML='<div class="activity-empty">Team data could not load. '+escapeText(error.message)+'</div>';return;}
  teamRows=data||[];
