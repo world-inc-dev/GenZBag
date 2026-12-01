@@ -99,7 +99,7 @@ $('marketListings')?.addEventListener('click',async e=>{
    '\\nAmount: '+money(data.amount,data.currency)+
    '\\nReference: '+data.reference+
    '\\n\\nYour order is confirmed only after payment verification.');
-  button.textContent=data.status==='verified'?'Paid':'Payment pending';
+  button.textContent=data.status==='verified'?'Paid':'Payment pending';await loadMine();
  }catch(error){
   alert('Checkout could not be completed: '+(error.message||'Please try again.'));
   button.disabled=false;button.textContent=oldText;
