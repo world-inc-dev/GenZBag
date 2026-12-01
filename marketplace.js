@@ -198,6 +198,7 @@ $('marketMyListings')?.addEventListener('submit',async e=>{
  finally{button.disabled=false;}
 });
 $('marketSearch')?.addEventListener('input',renderListings);
+$('marketRefreshOrders')?.addEventListener('click',()=>loadMine());
 $('marketSellerForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=$('marketSellerSubmit');button.disabled=true;
  try{
