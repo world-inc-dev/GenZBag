@@ -381,6 +381,17 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "get_marketplace_financial_summary") {
+      const { data, error } = await admin.rpc("admin_get_marketplace_financial_summary", {
+        p_admin_id: caller.id,
+      });
+      if (error) {
+        console.error("Marketplace financial summary failed:", error.message);
+        return json({ error: "Marketplace financial summary is temporarily unavailable." }, 503);
+      }
+      return json({ ok: true, summary: data });
+    }
+
     if (action === "record_marketplace_refund") {
       const orderItemId = String(body.order_item_id || "");
       const refundMethod = String(body.refund_method || "");
