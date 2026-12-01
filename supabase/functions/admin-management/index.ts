@@ -429,6 +429,123 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, message: "Refund recorded and referral commissions reversed.", email_delivery: emailDelivery });
     }
 
+    if (action === "get_marketplace_admin_data") {
+      const [sellers, products, categories, countries, payouts, disputes, orders, audit] = await Promise.all([
+        admin.from("marketplace_sellers").select("user_id,store_name,store_description,country_code,contact_email,status,review_note,reviewed_at,created_at").order("created_at", { ascending: false }).limit(200),
+        admin.from("marketplace_listings").select("id,seller_id,category_id,listing_type,title,description,price_amount,currency,stock_quantity,delivery_type,digital_file_path,status,rejection_note,created_at").order("created_at", { ascending: false }).limit(300),
+        admin.from("marketplace_categories").select("id,slug,name,description,listing_type,commission_rate,is_active,sort_order").order("name"),
+        Promise.resolve({ data: [{ country_code: "UG", currency: "UGX", provider: "obpay", enabled: false, provider_verified: false }], error: null }),
+        admin.from("marketplace_withdrawals").select("id,seller_id,amount,currency,payout_method,payout_details,status,provider_reference,admin_note,reviewed_by,reviewed_at,paid_at,created_at").order("created_at", { ascending: false }).limit(200),
+        admin.from("marketplace_disputes").select("id,order_id,order_item_id,opened_by,seller_id,reason,description,status,resolution_note,reviewed_by,reviewed_at,created_at").order("created_at", { ascending: false }).limit(200),
+        admin.from("marketplace_order_items").select("id,order_id,listing_id,seller_id,title_snapshot,listing_type,quantity,unit_price,commission_rate,platform_fee,seller_net,fulfilment_status,created_at").order("created_at", { ascending: false }).limit(200),
+        Promise.resolve({ data: [], error: null }),
+      ]);
+      const failed = [sellers, products, categories, countries, payouts, disputes, orders, audit].find((result) => result.error);
+      if (failed?.error) return json({ error: "Marketplace administration data could not be loaded: " + failed.error.message }, 503);
+      return json({
+        ok: true,
+        sellers: sellers.data || [],
+        products: products.data || [],
+        categories: categories.data || [],
+        countries: countries.data || [],
+        payouts: payouts.data || [],
+        disputes: disputes.data || [],
+        orders: orders.data || [],
+        audit: audit.data || [],
+      });
+    }
+
+    if (action === "update_marketplace_category") {
+      const categoryKey = String(body.category_key || "").trim().toLowerCase();
+      const displayName = String(body.display_name || "").trim();
+      const commissionBps = Number(body.commission_bps);
+      const enabled = body.enabled === true;
+      if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(categoryKey) ||
+          displayName.length < 2 || displayName.length > 80 ||
+          !Number.isInteger(commissionBps) || commissionBps < 0 || commissionBps > 10000) {
+        return json({ error: "Enter a valid category, display name, and commission from 0 to 10,000 basis points." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_marketplace_update_category", {
+        p_category_key: categoryKey,
+        p_display_name: displayName,
+        p_commission_bps: commissionBps,
+        p_enabled: enabled,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace category could not be saved." }, 400);
+      return json({ ok: true, message: "Marketplace category and commission settings saved." });
+    }
+
+    if (action === "configure_marketplace_country") {
+      const countryCode = String(body.country_code || "").trim().toUpperCase();
+      const provider = String(body.provider || "").trim().toLowerCase();
+      const enabled = body.enabled === true;
+      const providerVerified = body.provider_verified === true;
+      const note = String(body.note || "").trim().slice(0, 500);
+      if (!["UG", "KE", "TZ", "RW", "SS"].includes(countryCode) || provider.length < 3 || provider.length > 40 ||
+          note.length < 10 || (enabled && !providerVerified)) {
+        return json({ error: "Choose a supported country, confirm provider verification before enabling, and add an audit note." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_marketplace_configure_country", {
+        p_country_code: countryCode,
+        p_provider: provider,
+        p_enabled: enabled,
+        p_verified: providerVerified,
+        p_note: note,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace country settings could not be saved." }, 400);
+      return json({ ok: true, message: enabled ? "Marketplace country enabled." : "Marketplace country remains disabled." });
+    }
+
+    if (action === "review_marketplace") {
+      const reviewAction = String(body.review_action || "");
+      const targetId = String(body.target_id || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 500);
+      const externalReference = String(body.external_reference || "").trim();
+      const refundAmount = body.refund_amount === undefined || body.refund_amount === null
+        ? null : Number(body.refund_amount);
+      if (!["seller", "product", "payout", "dispute", "order"].includes(reviewAction) ||
+          !/^[0-9a-f-]{36}$/i.test(targetId) || note.length < 5 ||
+          (reviewAction === "order" && (decision !== "close_unpaid" || note.length < 10)) ||
+          (reviewAction === "dispute" && decision === "refund" &&
+            (externalReference.length < 5 || externalReference.length > 120 ||
+              !Number.isSafeInteger(refundAmount) || Number(refundAmount) <= 0))) {
+        return json({ error: "Enter a valid marketplace decision, target, audit note, and refund details where required." }, 400);
+      }
+      if (reviewAction === "payout") {
+        if (!["under_review", "approved", "processing", "paid", "rejected"].includes(decision)) {
+          return json({ error: "Invalid marketplace payout status." }, 400);
+        }
+        if (decision === "paid" && externalReference.length < 5) {
+          return json({ error: "Enter the actual external payout reference before marking this payout paid." }, 400);
+        }
+        const { data, error } = await admin.rpc("admin_review_marketplace_withdrawal", {
+          p_request_id: targetId,
+          p_status: decision,
+          p_note: note,
+          p_provider_reference: externalReference || null,
+          p_admin_id: caller.id,
+        });
+        if (error || !data?.success) {
+          return json({ error: error?.message || "Marketplace payout decision could not be recorded." }, 400);
+        }
+        return json({ ok: true, message: "Marketplace payout decision recorded." });
+      }
+      const { data, error } = await admin.rpc("admin_marketplace_review", {
+        p_action: reviewAction,
+        p_target_id: targetId,
+        p_decision: decision,
+        p_note: note,
+        p_external_reference: externalReference || null,
+        p_refund_amount: refundAmount,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace review could not be recorded." }, 400);
+      return json({ ok: true, message: "Marketplace " + reviewAction + " decision recorded." });
+    }
+
     return json({ error: "Unsupported administrator action." }, 400);
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Unexpected server error." }, 500);

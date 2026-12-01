@@ -15,6 +15,9 @@ verify_jwt = true
 [functions.wallet-topup]
 verify_jwt = true
 
+[functions.marketplace-checkout]
+verify_jwt = true
+
 [functions.withdrawal-payout]
 verify_jwt = true
 

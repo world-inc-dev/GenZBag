@@ -73,3 +73,13 @@ Use a staging project and synthetic accounts for load tests. Never run destructi
 ## 6. Current deployment boundary
 
 GitHub Actions validates the repository and deploys the static GitHub Pages site. It cannot apply Supabase SQL or deploy Supabase Edge Functions. Mark the Supabase steps complete only after the SQL has run successfully and the deployed function versions have been verified in Supabase.
+
+## 7. Marketplace financial operations
+
+Back up and inspect the intended Supabase project before applying `database/patches/20261201_marketplace_financial_operations.sql`. Deploy `marketplace-checkout`, `obpay-webhook`, and `admin-management`; configure the ObPay collection and webhook secrets only in Supabase Edge Function secrets. Do not copy a service-role key into the browser or repository.
+
+Marketplace countries, including Uganda, and all categories start disabled/unconfigured. In the administrator Marketplace page, configure a category and commission in basis points (100 bps = 1%), then enable Uganda UGX only after independently verifying the merchant collection, settlement and refund arrangements. The integrated checkout supports only Uganda UGX through ObPay; do not enable KES, TZS, RWF, SSP or USD. ObPay collection fees are absorbed by the platform and tracked separately from category commissions and seller net earnings.
+
+If a collection remains pending after an inconclusive provider response, check its exact transaction reference directly with ObPay before taking action. The admin Marketplace page can close a pending order as unpaid only after an administrator confirms no funds were collected and records the lookup evidence; never close an order when the provider result is missing or uncertain. A definitive provider rejection is recorded automatically, while unclear outcomes stay pending to avoid duplicate charges.
+
+Before any live transaction, verify seller identity/business review and listing approval, private Storage access to digital files, signed webhook delivery, provider transaction lookup, pending-to-cleared seller balance release, dispute holds, manual payout rejection/reversal, and manual payout recording with a genuine external transfer reference. Refunds are not automated: complete the provider refund first, then record its actual reference and exact gross amount. Use a staging project and authorized low-value transactions; never treat a prompt, redirect or ledger credit as proof of provider settlement.

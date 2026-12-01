@@ -22,6 +22,7 @@ GenZBag is a mobile-first activities and rewards platform built for Uganda, Nige
   - `signup-availability` — performs registration availability checks behind a server-side IP rate limit.
   - `activation-checkout` — issues server-priced activation options and one-use payment quotes, starts ObPay collections and checks transaction status.
   - `wallet-topup` — starts authenticated member wallet collections and credits only verified net amounts after confirmed ObPay fees.
+  - `marketplace-checkout` — starts buyer collections for approved Uganda-UGX listings, verifies ObPay status, and issues short-lived digital download links only to buyers whose orders are complete.
   - `withdrawal-payout` — submits eligible withdrawal requests and contains an idempotent payout path that stays disabled until the merchant fee mode is confirmed.
   - `obpay-webhook` — verifies signed ObPay event notifications and delegates exact payment matching, wallet crediting and payout completion to service-role-only database functions.
   - `admin-management` — verifies the trusted administrator claim and performs privileged management actions.
@@ -37,6 +38,7 @@ GenZBag is a mobile-first activities and rewards platform built for Uganda, Nige
 - Task submissions and administrator review.
 - Reward history, available-balance view and net-profit tracking.
 - Spend-only member wallet top-ups, mobile-money withdrawal requests, status history and eligibility checks.
+- Marketplace listings, buyer checkout, seller earnings holds, manual payout requests, buyer reviews and disputes (when the marketplace migration and provider gates have been configured).
 - Vouchers, client activation support, notifications and member messaging.
 
 ## Account activation and referral commissions
@@ -61,6 +63,18 @@ Automatic ObPay payouts are guarded and remain off until the merchant account is
 Before enabling live collections, back up and inspect the existing Supabase schema, confirm the country-fees and referral-commissions migrations are applied, apply `20261130_obpay_auto_activation.sql`, `20261130_obpay_mobile_money_auto_routing.sql` and `20261201_wallet_topups_and_guarded_payouts.sql`, verify merchant instructions and payment channels, deploy `activation-checkout`, `wallet-topup`, `withdrawal-payout` and `obpay-webhook`, register `https://PROJECT.supabase.co/functions/v1/obpay-webhook` in ObPay, and complete an authorized end-to-end collection with signed callback and transaction lookup. Do not apply database patches blindly to production or enable automatic payouts before the saved fee mode is verified.
 
 Automatic activation occurs only after exact reference, type, amount and currency verification. Pending prompts and browser redirects are not proof of payment.
+
+## Marketplace money movement
+
+The marketplace now has a server-priced Uganda UGX/ObPay collection path. Each order snapshots its gross price and administrator-configured category commission. ObPay collection fees are recorded separately and absorbed by the platform; seller net earnings are gross sales less the category commission. Payment is credited to a seller's **pending** marketplace balance only after provider verification. Earnings become withdrawable only after buyer delivery/completion confirmation or an administrator resolves a dispute to release them.
+
+Seller verification and listing publication are separate manual admin decisions. Digital products use a private Supabase Storage bucket; only the buyer of a confirmed, paid order receives a five-minute signed download link. Seller payout requests reserve cleared earnings, require a minimum UGX 10,000, and remain manual. Rejecting a request returns the reserved balance. Recording a payout as paid requires the actual external transfer reference. Refunds are not automated: an administrator must complete the actual provider refund first and then record its reference and exact gross amount. If seller funds cannot cover the seller-net reversal, the system blocks the refund record and requires financial reconciliation.
+
+An inconclusive ObPay collection remains pending. Before an administrator closes one as unpaid, they must check that exact reference with ObPay, confirm no funds were collected, and record the lookup evidence; uncertain or unavailable provider results must not be closed or retried.
+
+The new additive migration `database/patches/20261201_marketplace_financial_operations.sql` creates the marketplace tables, isolated seller/platform ledgers, RLS policies, private digital-product bucket and guarded database functions. It seeds supported country codes, but all countries—including Uganda—start disabled, and no category commission rates are seeded. An administrator must configure categories/rates and independently verify the merchant's Uganda collection, settlement and refund arrangements before enabling Uganda in the admin Marketplace page. Kenya (KES), Tanzania (TZS), Rwanda (RWF), South Sudan (SSP), other African currencies and USD remain disabled; the integrated marketplace provider path does not support them. Never enable a region based only on the presence of a country row or a successful provider ping.
+
+Before marketplace checkout is enabled, back up and inspect the production schema, apply the new migration, deploy `marketplace-checkout`, update/deploy `obpay-webhook` and `admin-management`, configure the ObPay secrets, verify the private Storage bucket and signed webhook, set category commissions, independently validate merchant settlement/refund procedures, and complete authorized end-to-end tests for payment, delivery hold/release, dispute, refund, digital download, payout rejection and manual payout reference recording. Real payments cannot be initiated until an administrator deliberately enables the verified Uganda provider gate. Keep other countries disabled until a provider integration and settlement/refund process have been separately implemented and verified.
 
 ## Activity and reward rules
 

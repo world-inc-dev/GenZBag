@@ -83,6 +83,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const isWalletTopup = data.reference.toUpperCase().startsWith("GB-TU-");
+  const isMarketplaceOrder = data.reference.toUpperCase().startsWith("GB-MP-");
   const isAutomaticPayout = data.reference.toUpperCase().startsWith("GB-WD-");
   if (isPayout && !isAutomaticPayout) return json({ received: true, ignored: true });
   let lookupData: Record<string, unknown> | null = null;
@@ -114,7 +115,29 @@ Deno.serve(async (req: Request) => {
   const payloadHash = await sha256Hex(rawBody);
   let result: unknown;
   let error: { message: string } | null = null;
-  if (isWalletTopup) {
+  if (isMarketplaceOrder) {
+    const fee = lookupData?.fee_amount;
+    const net = lookupData?.net_amount;
+    if (expectedStatus === "success" &&
+        (typeof fee !== "number" || !Number.isSafeInteger(fee) ||
+          typeof net !== "number" || !Number.isSafeInteger(net) ||
+          fee < 0 || fee > Number(lookupData?.amount) || net < 0 ||
+          Number(lookupData?.amount) - fee !== net)) {
+      return json({ error: "ObPay marketplace fee details could not be verified." }, 503);
+    }
+    const processed = await admin.rpc("process_marketplace_payment_status", {
+      p_reference: data.reference,
+      p_status: expectedStatus,
+      p_amount: Number(lookupData?.amount ?? data.amount),
+      p_provider_fee: typeof fee === "number" ? fee : null,
+      p_currency: String(lookupData?.currency ?? data.currency),
+      p_provider_reference: data.reference,
+      p_payload_sha256: payloadHash,
+      p_event: payload.event,
+    });
+    result = processed.data;
+    error = processed.error;
+  } else if (isWalletTopup) {
     const fee = lookupData?.fee_amount;
     const net = lookupData?.net_amount;
     if (expectedStatus === "success" &&

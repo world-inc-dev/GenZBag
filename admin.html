@@ -615,7 +615,7 @@ body{background:radial-gradient(ellipse at 5% 0,rgba(132,207,177,.13),transparen
  </main>
 </section>
 <div class="layout" id="appView" hidden>
-<aside class="side"><div class="side-label">WORKSPACE</div><button class="nav active" data-page="overview"><i aria-hidden="true">▦</i>Overview</button><button class="nav" data-page="activities"><i aria-hidden="true">✦</i>Activities &amp; reviews</button><div class="side-label">OPERATIONS</div><button class="nav" data-page="members"><i aria-hidden="true">♙</i>Members</button><button class="nav" data-page="activations"><i aria-hidden="true">✓</i>Activations</button><button class="nav" data-page="withdrawals"><i aria-hidden="true">↗</i>Withdrawals</button><button class="nav" data-page="referrals"><i aria-hidden="true">⌘</i>Referrals</button><div class="side-label">FINANCE</div><button class="nav" data-page="ledger"><i aria-hidden="true">₵</i>Transactions</button><button class="nav" data-page="finance"><i aria-hidden="true">▤</i>Financial position</button><div class="side-label">SECURITY</div><button class="nav" data-page="audit"><i aria-hidden="true">☷</i>Audit log</button><div class="side-footer">GENZBAG ADMINISTRATION<br><small>Authorised access only</small></div></aside>
+<aside class="side"><div class="side-label">WORKSPACE</div><button class="nav active" data-page="overview"><i aria-hidden="true">▦</i>Overview</button><button class="nav" data-page="activities"><i aria-hidden="true">✦</i>Activities &amp; reviews</button><div class="side-label">OPERATIONS</div><button class="nav" data-page="members"><i aria-hidden="true">♙</i>Members</button><button class="nav" data-page="activations"><i aria-hidden="true">✓</i>Activations</button><button class="nav" data-page="withdrawals"><i aria-hidden="true">↗</i>Withdrawals</button><button class="nav" data-page="marketplace"><i aria-hidden="true">🛒</i>Marketplace</button><button class="nav" data-page="referrals"><i aria-hidden="true">⌘</i>Referrals</button><div class="side-label">FINANCE</div><button class="nav" data-page="ledger"><i aria-hidden="true">₵</i>Transactions</button><button class="nav" data-page="finance"><i aria-hidden="true">▤</i>Financial position</button><div class="side-label">SECURITY</div><button class="nav" data-page="audit"><i aria-hidden="true">☷</i>Audit log</button><div class="side-footer">GENZBAG ADMINISTRATION<br><small>Authorised access only</small></div></aside>
 <main class="main">
 <section class="page" id="page-overview">
  <div class="page-head"><div><div class="eyebrow">GENZBAG MANAGEMENT</div><h1>Overview</h1><p>Your operational and financial snapshot.</p></div><div class="overview-head-actions"><span class="date-pill" id="overviewDate"></span><button class="btn secondary" id="refreshOverview" type="button">Refresh data</button></div></div>
@@ -690,6 +690,18 @@ body{background:radial-gradient(ellipse at 5% 0,rgba(132,207,177,.13),transparen
  <section class="panel"><div class="toolbar"><div><h2>ObPay payment diagnostics</h2><p class="muted">Read-only collection and signed webhook event history.</p></div><button class="btn secondary" id="refreshObPayMonitor" type="button">Refresh diagnostics</button></div><h3>Payment attempts</h3><div id="obpayAttemptsTable" class="empty">Loading payment attempts…</div><h3>Webhook events</h3><div id="obpayWebhookEventsTable" class="empty">Loading webhook events…</div></section>
 </section>
 <section class="page" id="page-withdrawals" hidden><div class="page-head"><div><div class="eyebrow">PAYOUT OPERATIONS</div><h1>Withdrawals</h1><p>Review requests, approve or reject them, and record completed manual payouts.</p></div><button class="btn" id="refreshWithdrawals">Refresh</button></div><div class="notice">Approval is not a payment. Only use “Record paid” after the transfer has actually been completed through the relevant payment provider.</div><section class="panel"><div id="withdrawalTable" class="empty">Loading…</div></section></section>
+<section class="page" id="page-marketplace" hidden>
+ <div class="page-head"><div><div class="eyebrow">MARKETPLACE OPERATIONS</div><h1>Marketplace</h1><p>Verify sellers, approve listings, configure category commissions, resolve disputes, and record manual payouts.</p></div><button class="btn" id="refreshMarketplace" type="button">Refresh</button></div>
+ <div class="notice">Live checkout is restricted to Uganda UGX. Keep all countries disabled until the payment provider, settlement, and refund arrangements have been independently verified. ObPay collection fees are absorbed by the platform and tracked separately.</div>
+ <section class="panel"><div class="toolbar"><div><h2>Country and payment provider gate</h2><p class="muted">Enabling requires a verification note and administrator confirmation.</p></div></div><div id="marketplaceCountries" class="empty">Loading country settings…</div></section>
+ <section class="panel"><h2>Category commission settings</h2><p class="muted">Enter a commission in basis points (100 bps = 1%). No category rate is assumed or hardcoded.</p><form id="marketplaceCategoryForm"><div class="task-form-grid"><div class="field"><label for="marketplaceCategoryKey">Category key</label><input id="marketplaceCategoryKey" pattern="[a-z0-9][a-z0-9_-]{1,39}" required></div><div class="field"><label for="marketplaceCategoryName">Display name</label><input id="marketplaceCategoryName" maxlength="80" required></div><div class="field"><label for="marketplaceCommissionBps">Commission (basis points)</label><input id="marketplaceCommissionBps" type="number" min="0" max="10000" step="1" required></div><label class="field"><span>Enable category</span><input id="marketplaceCategoryEnabled" type="checkbox"></label></div><button class="btn" type="submit">Save category settings</button><button class="btn secondary" id="marketplaceCategoryNew" type="button">New category</button><div class="msg" id="marketplaceCategoryMessage" role="status"></div></form><div id="marketplaceCategories" class="empty">Loading category settings…</div></section>
+ <section class="panel"><h2>Seller verification queue</h2><p class="muted">Verify identity and business details outside this dashboard before marking a seller verified. Do not store identity documents in notes.</p><div id="marketplaceSellers" class="empty">Loading seller applications…</div></section>
+ <section class="panel"><h2>Listing approval queue</h2><div id="marketplaceProducts" class="empty">Loading product listings…</div></section>
+ <section class="panel"><h2>Manual seller payouts</h2><p class="muted">Approval is not payment. Record paid only after sending the transfer and obtaining its actual external reference.</p><div id="marketplacePayouts" class="empty">Loading payout requests…</div></section>
+ <section class="panel"><h2>Buyer disputes and refunds</h2><p class="muted">Seller earnings remain held until resolution. Process any external refund first, then record its actual reference and exact gross amount.</p><div id="marketplaceDisputes" class="empty">Loading disputes…</div></section>
+ <section class="panel"><h2>Recent marketplace orders</h2><div id="marketplaceAdminOrders" class="empty">Loading orders…</div></section>
+ <section class="panel"><h2>Marketplace audit trail</h2><div id="marketplaceAudit" class="empty">Loading audit records…</div></section>
+</section>
 <section class="page" id="page-referrals" hidden><div class="page-head"><div><div class="eyebrow">NETWORK OVERSIGHT</div><h1>Uplines &amp; referrals</h1><p>Inspect referral relationships and the three-level upline chain.</p></div><button class="btn" id="refreshReferrals">Refresh</button></div><section class="panel"><div id="referralTable" class="empty">Loading…</div></section></section>
 <section class="page" id="page-ledger" hidden><div class="page-head"><div><div class="eyebrow">ACCOUNTING RECORDS</div><h1>Transactions</h1><p>Review recent reward-ledger entries. Ledger credits are not proof of cash reserves.</p></div><button class="btn" id="refreshLedger">Refresh</button></div><section class="panel"><div id="ledgerTable" class="empty">Loading…</div></section></section>
 <section class="page" id="page-finance" hidden><div class="page-head"><div><div class="eyebrow">PLATFORM ACCOUNTS</div><h1>Financial statement</h1><p>Verified income, member obligations and recorded payouts from authorized platform summaries.</p></div><button class="btn" id="refreshFinance">Refresh</button></div><section class="panel finance-report-panel"><div id="financeData" class="finance-report" aria-live="polite">Loading financial summary…</div></section></section>
@@ -1187,6 +1199,38 @@ async function loadObPayMonitor(){
 }
 async function loadActivationsPage(){await Promise.all([loadActivationConfig(),loadActivations(),loadObPayMonitor()]);}
 async function loadWithdrawals(){const {data,error}=await adminSupabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,payout_details,status,admin_note,provider_reference,created_at').order('created_at',{ascending:false}).limit(200);if(error){$('withdrawalTable').textContent=error.message;return;}withdrawalRows=data||[];const ids=[...new Set(withdrawalRows.map(x=>x.user_id))];const p=ids.length?await adminSupabase.from('profiles').select('id,username,contact_email,phone').in('id',ids):{data:[]};const map=new Map((p.data||[]).map(x=>[x.id,x]));$('withdrawalTable').innerHTML=table(['Member','Amount','Destination','Status / action'],withdrawalRows.map(x=>{const u=map.get(x.user_id)||{},d=x.payout_details||{};return '<tr data-withdrawal="'+esc(x.id)+'"><td><strong>'+esc(u.username||'Member')+'</strong><small>'+esc(u.contact_email||'')+'<br>'+date(x.created_at)+'</small></td><td>'+money(x.amount,x.currency)+'<small>Service fee: '+money(d.service_fee)+'</small></td><td>'+esc(d.network||x.payout_method||'Mobile money')+'<small>'+esc(d.mobile_number||u.phone||'No number')+'</small></td><td>'+status(x.status)+'<small>'+esc(x.admin_note||'')+(x.provider_reference?'<br>Ref: '+esc(x.provider_reference):'')+'</small><div class="actions">'+(x.status==='pending'?'<button class="btn secondary" data-withdraw-action="under_review">Review</button>':'')+(['pending','under_review'].includes(x.status)?'<button class="btn" data-withdraw-action="approved">Approve request</button><button class="btn danger" data-withdraw-action="rejected">Reject request</button>':'')+(x.status==='approved'?'<button class="btn" data-withdraw-action="paid">Record paid</button>':'')+'</div></td></tr>'; }));}
+
+let marketplaceAdminData=null;
+async function loadMarketplaceAdmin(){
+ const result=await adminAction({action:'get_marketplace_admin_data'});
+ marketplaceAdminData=result;
+ const ids=[...new Set([
+  ...(result.sellers||[]).map(x=>x.user_id),
+  ...(result.products||[]).map(x=>x.seller_id),
+  ...(result.orders||[]).flatMap(x=>[x.buyer_id,x.seller_id]),
+  ...(result.payouts||[]).map(x=>x.seller_id)
+ ])];
+ const {data:profiles,error}=ids.length?await adminSupabase.from('profiles').select('id,username,contact_email').in('id',ids):{data:[],error:null};
+ if(error)throw error;
+ const users=new Map((profiles||[]).map(x=>[x.id,x]));
+ const productById=new Map((result.products||[]).map(x=>[x.id,x]));
+ const orderById=new Map((result.orders||[]).map(x=>[x.id,x]));
+ $('marketplaceCountries').innerHTML=table(['Country','Currency','Provider','Status / action'],(result.countries||[]).map(x=>'<tr><td>'+esc(x.country_code)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.provider)+'</td><td>'+status(x.enabled&&x.provider_verified?'enabled':'disabled')+(x.country_code==='UG'?'<div class="actions"><button class="btn" data-marketplace-country="'+esc(x.country_code)+'" data-marketplace-enabled="'+String(x.enabled)+'">'+(x.enabled?'Disable checkout':'Verify &amp; enable Uganda')+'</button></div>':'<small>Not integrated; remains disabled</small>')+'</td></tr>'));
+ $('marketplaceCategories').innerHTML=table(['Category','Commission','Status'],(result.categories||[]).map(x=>'<tr><td><strong>'+esc(x.name)+'</strong><small>'+esc(x.slug)+'</small></td><td>'+((Number(x.commission_rate||0)*100).toFixed(2))+'%</td><td>'+status(x.is_active?'enabled':'disabled')+'</td></tr>'));
+ $('marketplaceSellers').innerHTML=table(['Seller','Store','Country','Verification'],(result.sellers||[]).map(x=>'<tr><td><strong>'+esc(users.get(x.user_id)?.username||'Member')+'</strong><small>'+esc(x.contact_email||users.get(x.user_id)?.contact_email||'')+'</small></td><td>'+esc(x.store_name||'')+'</td><td>'+esc(x.country_code)+'</td><td>'+status(x.status)+'<small>'+esc(x.review_note||'')+'</small></td></tr>'));
+ $('marketplaceProducts').innerHTML=table(['Listing','Seller','Category / type','Price','Status'],(result.products||[]).map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><small>'+esc(x.description)+'</small></td><td>'+esc(users.get(x.seller_id)?.username||'Member')+'</td><td>'+esc(x.category_id||'')+'<small>'+esc(x.listing_type)+'</small></td><td>'+money(x.price_amount,x.currency)+'</td><td>'+status(x.status)+(x.listing_type==='digital'&&!x.digital_file_path?'<small>Digital file missing</small>':'')+'</td></tr>'));
+ $('marketplacePayouts').innerHTML=table(['Seller','Amount','Destination','Status / action'],(result.payouts||[]).map(x=>{
+  const details=x.payout_details||{},phone=details.phone_number||details.account_number||'';
+  const actions=x.status==='pending'?'<button class="btn" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="under_review">Start review</button><button class="btn danger" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="rejected">Reject</button>':
+   x.status==='under_review'?'<button class="btn" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="rejected">Reject</button>':
+   x.status==='approved'?'<button class="btn" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="processing">Mark processing</button><button class="btn danger" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="rejected">Reject</button>':
+   x.status==='processing'?'<button class="btn" data-marketplace-review="payout" data-target="'+esc(x.id)+'" data-decision="paid">Record paid</button>':'';
+  return '<tr><td>'+esc(users.get(x.seller_id)?.username||'Member')+'<small>'+esc(users.get(x.seller_id)?.contact_email||'')+'</small></td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method)+'<small>'+esc(phone)+'</small></td><td>'+status(x.status)+(x.provider_reference?'<small>Ref: '+esc(x.provider_reference)+'</small>':'')+(actions?'<div class="actions">'+actions+'</div>':'')+'</td></tr>';
+ }));
+ $('marketplaceDisputes').innerHTML=table(['Order','Reported by','Reason','Status / action'],(result.disputes||[]).map(x=>{const order=orderById.get(x.order_id),reporter=users.get(x.opened_by);return '<tr><td>'+esc(order?.product_title||x.order_id)+'<small>'+money(order?.gross_amount,order?.currency)+'</small></td><td>'+esc(reporter?.username||'Member')+'</td><td>'+esc(x.reason)+'</td><td>'+status(x.status)+(x.status==='open'?'<div class="actions"><button class="btn" data-marketplace-review="dispute" data-target="'+esc(x.id)+'" data-decision="release">Release hold</button><button class="btn danger" data-marketplace-review="dispute" data-target="'+esc(x.id)+'" data-decision="refund" data-order-amount="'+esc(order?.gross_amount||0)+'">Record refund</button></div>':'')+(x.refund_reference?'<small>Refund ref: '+esc(x.refund_reference)+'</small>':'')+'</td></tr>'; }));
+ $('marketplaceAdminOrders').innerHTML=table(['Product','Buyer / seller','Gross sale','Commission','Seller net','Status / reference'],(result.orders||[]).map(x=>'<tr><td>'+esc(x.product_title||x.product_id)+'</td><td>'+esc(users.get(x.buyer_id)?.username||'Buyer')+' / '+esc(users.get(x.seller_id)?.username||'Seller')+'</td><td>'+money(x.gross_amount,x.currency)+'</td><td>'+money(x.commission_amount,x.currency)+'</td><td>'+money(x.seller_net_amount,x.currency)+'</td><td>'+status(x.payment_status)+' · '+status(x.fulfillment_status)+'<small>'+esc(x.transaction_reference)+'</small>'+(x.payment_status==='pending'?'<div class="actions"><button class="btn danger" data-marketplace-review="order" data-target="'+esc(x.id)+'" data-decision="close_unpaid">Close after provider check</button></div>':'')+'</td></tr>'));
+ $('marketplaceAudit').innerHTML=table(['Time','Actor','Action','Target','Details'],(result.audit||[]).map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(users.get(x.actor_id)?.username||x.actor_id||'System')+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.target_type)+' '+esc(x.target_id||'')+'</td><td>'+esc(JSON.stringify(x.details||{}))+'</td></tr>'));
+}
 let referralPage=0;async function loadReferrals(page=referralPage){referralPage=Math.max(0,page);const {data,error,count}=await adminSupabase.from('profiles').select('id,username,contact_email,referred_by,created_at',{count:'exact'}).order('created_at',{ascending:false}).range(referralPage*50,(referralPage+1)*50-1);if(error){$('referralTable').textContent=error.message;return;}const rows=data||[],ids=[...new Set(rows.flatMap(x=>[x.referred_by].filter(Boolean)))];const {data:parents,error:parentError}=ids.length?await adminSupabase.from('profiles').select('id,username,contact_email,referred_by').in('id',ids):{data:[],error:null};if(parentError){$('referralTable').textContent=parentError.message;return;}const map=new Map((parents||[]).map(x=>[x.id,x]));const ancestors=[...new Set((parents||[]).map(x=>x.referred_by).filter(Boolean))];const {data:grand,error:grandError}=ancestors.length?await adminSupabase.from('profiles').select('id,username,referred_by').in('id',ancestors):{data:[],error:null};if(grandError){$('referralTable').textContent=grandError.message;return;}const gm=new Map((grand||[]).map(x=>[x.id,x]));$('referralTable').innerHTML=table(['Member','Level 1 upline','Level 2 upline','Level 3 upline','Joined'],rows.map(x=>{const a=map.get(x.referred_by),b=a&&gm.get(a.referred_by),c=b&&gm.get(b.referred_by);return '<tr><td><strong>'+esc(x.username||'Member')+'</strong><small>'+esc(x.contact_email||'')+'</small></td><td>'+esc(a?.username||(x.referred_by?'Unavailable':'—'))+'</td><td>'+esc(b?.username||(a?.referred_by?'Unavailable':'—'))+'</td><td>'+esc(c?.username||(b?.referred_by?'Unavailable':'—'))+'</td><td>'+date(x.created_at)+'</td></tr>';}))+'<tr><td colspan="5">'+(count||0).toLocaleString()+' members · Page '+(referralPage+1)+' · <button class="btn secondary" id="refPrev" '+(!referralPage?'disabled':'')+'>Previous</button> <button class="btn secondary" id="refNext" '+((referralPage+1)*50>=(count||0)?'disabled':'')+'>Next</button></td></tr>';$('refPrev')?.addEventListener('click',()=>loadReferrals(referralPage-1));$('refNext')?.addEventListener('click',()=>loadReferrals(referralPage+1));}
 async function loadLedger(){const {data,error}=await adminSupabase.from('reward_ledger').select('id,user_id,entry_type,direction,amount,currency,note,created_at').order('created_at',{ascending:false}).limit(200);if(error){$('ledgerTable').textContent=error.message;return;}const ids=[...new Set((data||[]).map(x=>x.user_id))];const p=ids.length?await adminSupabase.from('profiles').select('id,username').in('id',ids):{data:[]};const map=new Map((p.data||[]).map(x=>[x.id,x.username]));$('ledgerTable').innerHTML=table(['Member','Entry type','Amount','Note','Date'],(data||[]).map(x=>'<tr><td>'+esc(map.get(x.user_id)||x.user_id)+'</td><td>'+esc(x.entry_type)+'<small>'+esc(x.direction)+'</small></td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.note||'—')+'</td><td>'+date(x.created_at)+'</td></tr>'));}
 async function loadFinance(){
@@ -1306,7 +1350,7 @@ async function saveActivationChannel(event){
  }catch(error){setMsg('activationChannelMessage',error.message||'Payment channel could not be saved.',true);}
  finally{button.disabled=false;}
 }
-const loaders={overview:loadOverview,activities:loadActivitiesPage,members:loadMembers,activations:loadActivationsPage,withdrawals:loadWithdrawals,referrals:loadReferrals,ledger:loadLedger,finance:loadFinance,audit:loadAudit};
+const loaders={overview:loadOverview,activities:loadActivitiesPage,members:loadMembers,activations:loadActivationsPage,withdrawals:loadWithdrawals,marketplace:loadMarketplaceAdmin,referrals:loadReferrals,ledger:loadLedger,finance:loadFinance,audit:loadAudit};
 $('activityCategory').addEventListener('change',syncActivityForm);
 $('socialTaskKind').addEventListener('change',syncActivityForm);
 $('activityStatus').addEventListener('change',syncActivityForm);
@@ -1363,6 +1407,79 @@ document.querySelectorAll('[data-open-page]').forEach(button=>button.addEventLis
 $('signOutBtn').addEventListener('click',async()=>{await adminSupabase.auth.signOut();showLogin();});
 $('refreshOverview').addEventListener('click',loadOverview);$('refreshMembers').addEventListener('click',loadMembers);$('refreshActivations').addEventListener('click',loadActivationsPage);$('refreshActivationConfig').addEventListener('click',()=>loadActivationConfig().catch(e=>alert(e.message)));$('refreshWithdrawals').addEventListener('click',loadWithdrawals);$('refreshReferrals').addEventListener('click',loadReferrals);$('refreshLedger').addEventListener('click',loadLedger);$('refreshFinance').addEventListener('click',()=>loadFinance().catch(e=>alert(e.message)));$('refreshAudit').addEventListener('click',loadAudit);
 $('memberSearch').addEventListener('input',()=>{clearTimeout(memberSearchTimer);memberSearchTimer=setTimeout(()=>loadMembers(0),350);});
+$('refreshMarketplace').addEventListener('click',()=>loadMarketplaceAdmin().catch(error=>alert('Marketplace refresh failed: '+error.message)));
+$('marketplaceCategoryForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=event.submitter;button.disabled=true;
+ try{
+  const result=await adminAction({
+   action:'update_marketplace_category',
+   category_key:$('marketplaceCategoryKey').value.trim().toLowerCase(),
+   display_name:$('marketplaceCategoryName').value.trim(),
+   commission_bps:Number($('marketplaceCommissionBps').value),
+   enabled:$('marketplaceCategoryEnabled').checked
+  });
+  setMsg('marketplaceCategoryMessage',result.message||'Marketplace category saved.');
+  await loadMarketplaceAdmin();
+ }catch(error){setMsg('marketplaceCategoryMessage',error.message,true);}
+ finally{button.disabled=false;}
+});
+$('marketplaceCategories').addEventListener('click',event=>{
+ const button=event.target.closest('[data-marketplace-edit-category]');if(!button||!marketplaceAdminData)return;
+ const category=(marketplaceAdminData.categories||[]).find(item=>item.category_key===button.dataset.marketplaceEditCategory);
+ if(!category)return;
+ $('marketplaceCategoryKey').value=category.category_key;
+ $('marketplaceCategoryName').value=category.display_name;
+ $('marketplaceCommissionBps').value=category.commission_bps;
+ $('marketplaceCategoryEnabled').checked=category.enabled;
+ $('marketplaceCategoryKey').readOnly=true;
+ $('marketplaceCategoryForm').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('marketplaceCategoryKey').addEventListener('input',()=>{$('marketplaceCategoryKey').readOnly=false;});
+$('marketplaceCategoryNew').addEventListener('click',()=>{$('marketplaceCategoryForm').reset();$('marketplaceCategoryKey').readOnly=false;$('marketplaceCategoryKey').focus();});
+$('page-marketplace').addEventListener('click',async event=>{
+ const countryButton=event.target.closest('[data-marketplace-country]');
+ const reviewButton=event.target.closest('[data-marketplace-review]');
+ if(!countryButton&&!reviewButton)return;
+ const button=countryButton||reviewButton;
+ button.disabled=true;
+ try{
+  if(countryButton){
+   const country=(marketplaceAdminData?.countries||[]).find(item=>item.country_code===countryButton.dataset.marketplaceCountry);
+   if(!country)throw Error('Marketplace country configuration was not found.');
+   const enable=countryButton.dataset.marketplaceEnabled!=='true';
+   if(enable&&!confirm('Confirm that the ObPay Uganda merchant collection, settlement and refund arrangements were independently verified and approved for live use?'))return;
+   const note=String(prompt('Record the provider verification decision and evidence reference (at least 10 characters):')||'').trim();
+   if(note.length<10)throw Error('A verification note of at least 10 characters is required.');
+   const result=await adminAction({action:'configure_marketplace_country',country_code:country.country_code,provider:country.country_code==='UG'?'obpay':country.provider,enabled:enable,provider_verified:enable?true:country.provider_verified,note});
+   alert(result.message||'Marketplace country settings updated.');
+   await loadMarketplaceAdmin();
+   return;
+  }
+  const scope=reviewButton.dataset.marketplaceReview;
+  const decision=reviewButton.dataset.decision;
+  const closesUnpaidOrder=scope==='order'&&decision==='close_unpaid';
+  if(closesUnpaidOrder&&!confirm('First look up this exact reference in ObPay. Close it only if the provider confirms no payment was collected; if the result is missing or uncertain, do not close it.'))return;
+  const note=String(prompt(closesUnpaidOrder?'Record the ObPay lookup result and why this order is confirmed unpaid (at least 10 characters):':scope==='seller'&&decision==='verified'?'Record how seller identity and business were verified:':'Administrator decision note (required):')||'').trim();
+  if(note.length<(closesUnpaidOrder?10:5))throw Error(closesUnpaidOrder?'A provider-check note of at least 10 characters is required.':'Provide an administrator note of at least five characters.');
+  let external_reference=null,refund_amount=null;
+  if(scope==='payout'&&decision==='paid'){
+   external_reference=String(prompt('Enter the actual external transfer reference:')||'').trim();
+   if(external_reference.length<5)throw Error('A genuine payout reference of at least five characters is required.');
+   if(!confirm('Confirm that this seller was actually paid and the reference is genuine?'))return;
+  }
+  if(scope==='dispute'&&decision==='refund'){
+   external_reference=String(prompt('Enter the actual provider refund reference. Complete the refund before recording it:')||'').trim();
+   refund_amount=Number(prompt('Enter the exact gross sale amount refunded:',reviewButton.dataset.orderAmount));
+   if(external_reference.length<5||!Number.isSafeInteger(refund_amount)||refund_amount<=0)throw Error('Enter a real refund reference and exact whole-UGX amount.');
+   if(!confirm('Confirm the provider refund was completed before recording it?'))return;
+  }else if(!closesUnpaidOrder&&!confirm('Confirm '+decision+' for this marketplace '+scope+'?'))return;
+  const result=await adminAction({action:'review_marketplace',review_action:scope,target_id:reviewButton.dataset.target,decision,note,external_reference,refund_amount});
+  alert(result.message||'Marketplace decision recorded.');
+  await loadMarketplaceAdmin();
+ }catch(error){alert(error.message||'Marketplace decision failed.');}
+ finally{button.disabled=false;}
+});
 $('activationChannelForm').addEventListener('submit',saveActivationChannel);
 $('refreshObPayMonitor').addEventListener('click',()=>loadObPayMonitor().catch(error=>alert('Could not load ObPay diagnostics: '+error.message)));
 $('activationPackageConfig').addEventListener('click',e=>{const b=e.target.closest('[data-save-activation-package]');if(b)saveActivationPackage(b);});

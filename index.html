@@ -8321,22 +8321,25 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 @media(max-width:560px){#walletTopupForm{grid-template-columns:1fr;gap:8px}#walletTopupForm .activity-btn{grid-column:auto}.wallet-topup-history-item{align-items:flex-start}}
 </style>
 <style>
-.member-plan-panel{margin:18px 0 22px;padding:22px;border:1px solid rgba(212,175,55,.24);border-radius:18px;background:linear-gradient(135deg,#101913 0%,#0b100d 72%);color:#f5f5f2;box-shadow:0 12px 32px rgba(0,0,0,.12)}
-.member-plan-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
-.member-plan-eyebrow{display:block;color:#d4af37;font-size:.68rem;font-weight:800;letter-spacing:.15em;margin-bottom:7px}
-.member-plan-heading h3{margin:0;color:#fff;font-size:1.28rem;font-weight:800;letter-spacing:-.02em}
-.member-plan-heading p{margin:6px 0 0;color:#c5cec8;font-size:.88rem;line-height:1.5}
-.member-plan-pill{flex:none;padding:7px 12px;border:1px solid rgba(212,175,55,.5);border-radius:999px;color:#f0d47d;font-size:.7rem;font-weight:900;letter-spacing:.1em}
-.member-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.member-plan-feature{min-height:112px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:7px}
-.member-plan-feature-icon{color:#d4af37;font-size:1.15rem;font-weight:800}
-.member-plan-feature strong{color:#fff;font-size:.85rem}
-.member-plan-feature small{color:#b9c4bd;font-size:.76rem;line-height:1.45}
-.member-plan-footnote{margin:14px 0 0;color:#9eaaa2;font-size:.72rem;line-height:1.5}
-.member-plan-panel[data-plan="standard"]{border-color:rgba(212,175,55,.42);background:linear-gradient(135deg,#142019 0%,#0b100d 75%)}
-.member-plan-panel[data-plan="premium"]{border-color:rgba(240,212,125,.62);background:linear-gradient(135deg,#1b2118 0%,#0b100d 78%);box-shadow:0 14px 38px rgba(212,175,55,.09)}
-@media(max-width:900px){.member-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.member-plan-panel{padding:16px;margin:14px 0 18px}.member-plan-heading h3{font-size:1.08rem}.member-plan-grid{gap:8px}.member-plan-feature{min-height:106px;padding:11px}}
+#marketplacePanel .feature-field{display:flex;flex-direction:column;gap:6px;margin:9px 0;color:#d4e5ee;font-size:11px;font-weight:800}
+#marketplacePanel .feature-field :is(input,select,textarea){width:100%;min-height:40px;padding:9px 11px;border:1px solid #31566c;border-radius:9px;background:#081b2f;color:#f5fbff;font:inherit}
+#marketplacePanel .feature-field textarea{min-height:100px;resize:vertical}
+#marketplacePanel .feature-detail-panel{margin:10px 0;padding:13px;border-radius:13px}
+#marketplacePanel .activity-note{margin:8px 0;padding:10px 12px;border:1px solid #315168;border-radius:10px;background:#0b2035;color:#b8d0dc;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+#marketplacePanel h3{margin:18px 0 8px}
+#marketplacePanel .activity-btn{margin:4px 5px 4px 0}
+#marketplacePanel [hidden]{display:none!important}
+</style>
+<style>
+.sidebar-plan-summary{display:flex;align-items:center;gap:10px;margin:10px 4px 14px;padding:10px 11px;border:1px solid rgba(212,180,95,.42);border-radius:14px;background:linear-gradient(135deg,rgba(212,180,95,.18),rgba(255,255,255,.72));box-shadow:0 6px 18px rgba(34,47,38,.07)}
+.sidebar-plan-mark{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid rgba(177,138,46,.24);border-radius:10px;background:rgba(212,180,95,.23);color:#725719;font-size:16px;font-weight:900}
+.sidebar-plan-copy{display:grid;min-width:0;gap:3px}
+.sidebar-plan-copy small{color:#65736a;font-size:8px;font-weight:900;letter-spacing:1.05px}
+.sidebar-plan-copy strong{overflow:hidden;color:#17231c;font-size:12px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-plan-summary[data-plan="standard"] .sidebar-plan-mark{background:#e8efd9;color:#476c2d}
+.sidebar-plan-summary[data-plan="premium"] .sidebar-plan-mark{background:#dcece1;color:#145b37}
+.sidebar-plan-summary[data-plan="admin"] .sidebar-plan-mark{background:#e5e9f2;color:#344a70}
+.sidebar-plan-summary[data-plan="unavailable"] .sidebar-plan-mark{background:#eef0ed;color:#6b756e}
 </style>
 </head>
 
@@ -8662,6 +8665,10 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
 
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand"><span class="sidebar-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M11 16h26l-2 27H13L11 16Z" fill="#087a3d" stroke="#d9b34f" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 16V11a7 7 0 0 1 14 0v5" fill="none" stroke="#e8c45f" stroke-width="2.8" stroke-linecap="round"/><path d="M34 15 A15 15 0 1 0 36 27 H25" fill="none" stroke="#f1cf70" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sidebar-brand-name">GenZ<span>Bag</span></span></div>
+  <div class="sidebar-plan-summary" id="memberPlanSummary" data-plan="loading" role="status" aria-live="polite" aria-label="Membership plan: Loading">
+    <span class="sidebar-plan-mark" aria-hidden="true">✦</span>
+    <span class="sidebar-plan-copy"><small>MEMBERSHIP PLAN</small><strong id="memberPlanName">Loading…</strong></span>
+  </div>
   <a class="nav-link active" href="#dashboardPage"><span class="nav-icon">🏠</span>Dashboard</a>
 
   <div class="nav-label">ACCOUNT &amp; REWARDS</div>
@@ -8775,20 +8782,6 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
       <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">Checking…</strong></div>
     </div>
 
-  </section>
-
-  <section class="member-plan-panel" id="memberPlanPanel" aria-labelledby="memberPlanTitle" data-plan="basic">
-    <div class="member-plan-heading">
-      <div><span class="member-plan-eyebrow">MEMBERSHIP WORKSPACE</span><h3 id="memberPlanTitle">Basic dashboard</h3><p id="memberPlanDescription">Your essential GenZBag account tools, organised in one place.</p></div>
-      <span class="member-plan-pill" id="memberPlanBadge">BASIC</span>
-    </div>
-    <div class="member-plan-grid" id="memberPlanFeatures" aria-live="polite">
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">◫</span><strong>Account overview</strong><small>Your profile and account status.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">↗</span><strong>Wallet activity</strong><small>Review your available balance and transaction history.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">◎</span><strong>Team overview</strong><small>See your direct referral activity.</small></article>
-      <article class="member-plan-feature"><span class="member-plan-feature-icon">✓</span><strong>Tasks and activities</strong><small>Access available platform activities.</small></article>
-    </div>
-    <p class="member-plan-footnote" id="memberPlanFootnote">Your dashboard tools do not guarantee income or rewards. All account figures are subject to verified records.</p>
   </section>
 
   <section class="activation-access-note" id="activationAccessNote" aria-live="polite">
@@ -9304,6 +9297,44 @@ html body #genzActivationGate[data-activation-step="instructions"] #genzActivati
     <div class="feature-workspace-head"><h2 id="featureTitle">Leaderboard</h2><span class="feature-status" id="featureStatus">PREVIEW · SETUP REQUIRED</span></div>
     <p id="featureDescription">See how members are progressing across GenZBag.</p>
     <div class="feature-notice" id="featureNotice">This section is being prepared. No balance changes or payments are made from this preview.</div>
+    <section class="feature-detail-panel" id="marketplacePanel" hidden>
+      <h3>GenZBag Marketplace · Uganda</h3>
+      <p>Prices are shown in UGX. ObPay collection fees are paid by the platform; sellers receive sale proceeds less the category commission configured by an administrator. No other country or currency is enabled yet.</p>
+      <p id="marketplaceStatus" class="activity-note" role="status" aria-live="polite">Loading marketplace…</p>
+      <section id="marketplaceSellerApplication">
+        <h3>Become a seller</h3>
+        <p>Seller identity and business details are reviewed before listings can be submitted. Payouts are manual and require a minimum cleared balance of UGX 10,000.</p>
+        <form id="marketplaceSellerForm">
+          <label class="feature-field">Business or display name<input id="marketplaceBusinessName" maxlength="120" required></label>
+          <label class="feature-field">Mobile-money network<select id="marketplaceSellerNetwork"><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select></label>
+          <label class="feature-field">Payout phone number<input id="marketplaceSellerPhone" type="tel" maxlength="16" inputmode="tel" required></label>
+          <button class="activity-btn" type="submit">Submit seller details</button>
+        </form>
+        <p id="marketplaceSellerFeedback" class="activity-note" role="status"></p>
+      </section>
+      <section id="marketplaceListingSection" hidden>
+        <h3>Submit a product for approval</h3>
+        <form id="marketplaceProductForm">
+          <label class="feature-field">Product category<select id="marketplaceCategory" required></select></label>
+          <label class="feature-field">Product type<select id="marketplaceProductType" required><option value="physical">Physical product</option><option value="service">Service</option><option value="digital">Digital download</option></select></label>
+          <label class="feature-field">Title<input id="marketplaceProductTitle" maxlength="120" required></label>
+          <label class="feature-field">Description<textarea id="marketplaceProductDescription" maxlength="5000" minlength="10" required></textarea></label>
+          <label class="feature-field">Price (UGX)<input id="marketplaceProductPrice" type="number" min="1" step="1" inputmode="numeric" required></label>
+          <label class="feature-field" id="marketplaceDigitalFileLabel" hidden>Digital file (private, max 50 MB)<input id="marketplaceDigitalFile" type="file"></label>
+          <button class="activity-btn" type="submit">Submit listing for review</button>
+        </form>
+        <p id="marketplaceProductFeedback" class="activity-note" role="status"></p>
+        <div id="marketplaceSellerProducts"></div>
+        <h3>Seller earnings</h3>
+        <p id="marketplaceSellerBalance">Cleared balance: UGX 0 · On hold: UGX 0</p>
+        <button class="activity-btn" id="marketplacePayoutButton" type="button">Request manual payout</button>
+        <p id="marketplacePayoutFeedback" class="activity-note" role="status">Only cleared earnings are eligible. Requests are manually reviewed; a payout is recorded only with its actual external transfer reference.</p>
+      </section>
+      <h3>Approved products</h3>
+      <div id="marketplaceListings" class="activity-empty">Loading products…</div>
+      <h3>Your marketplace orders</h3>
+      <div id="marketplaceOrders" class="activity-empty">Loading orders…</div>
+    </section>
     <section class="feature-detail-panel wallet-topup-panel" id="walletTopupPanel" hidden>
       <h3>Add funds to your GenZBag wallet</h3>
       <p>Enter a UGX amount and an MTN or Airtel number. ObPay will send a payment prompt; approve it on your phone. Your spend-only wallet credit is the payment amount minus ObPay's confirmed fee.</p>
@@ -9619,6 +9650,7 @@ async function showDashboard(){
   authGate.classList.add('hidden');
   let ready=false;
   if(currentMember?.app_metadata?.role==='admin'){
+   renderMemberPlanSidebar(null,currentMember);
    hideActivationGate();
    ready=true;
   }else ready=await refreshActivationGate();
@@ -9963,6 +9995,7 @@ function renderActivationGate(record,error,country){
  if(status==='verified'){
   activationPendingAttempt=null;
   activationAttemptNotice='';
+  renderMemberPlanSidebar(record);
   hideActivationGate();
   const dashboard=document.getElementById('dashboard');
   if(dashboard)dashboard.hidden=false;
@@ -10278,6 +10311,230 @@ const sidebar=document.getElementById('sidebar'),overlay=document.getElementById
 function closeMenu(){sidebar.classList.remove('open');overlay.classList.remove('show');menuButton.setAttribute('aria-expanded','false');}
 function openMenu(){sidebar.classList.add('open');overlay.classList.add('show');menuButton.setAttribute('aria-expanded','true');}
 menuButton.addEventListener('click',()=>sidebar.classList.contains('open')?closeMenu():openMenu());overlay.addEventListener('click',closeMenu);
+
+function marketplaceMoney(value,currency='UGX'){
+ const amount=Number(value||0);
+ return currency+' '+(Number.isFinite(amount)?amount:0).toLocaleString();
+}
+function marketplaceLedgerBalance(rows,bucket){
+ return (rows||[]).filter(row=>row.bucket===bucket).reduce((total,row)=>total+(row.direction==='credit'?Number(row.amount):-Number(row.amount)),0);
+}
+async function loadMarketplace(){
+ const status=document.getElementById('marketplaceStatus');
+ const listingHost=document.getElementById('marketplaceListings');
+ if(!supabaseClient||!currentMember){if(status)status.textContent='Sign in to browse the marketplace.';return;}
+ if(status)status.textContent='Loading approved listings, orders, and seller status…';
+ try{
+  const member=await ensureMemberSession();if(!member)throw new Error('Sign in to use the marketplace.');
+  currentMember=member;
+  const [sellerResult,categoriesResult,productsResult,buyerOrdersResult,sellerOrdersResult,ledgerResult,payoutResult,sellerProductsResult,countryResult]=await Promise.all([
+   supabaseClient.from('marketplace_sellers').select('user_id,business_name,country_code,payout_network,payout_phone,verification_status,verification_note').eq('user_id',member.id).maybeSingle(),
+   supabaseClient.from('marketplace_categories').select('category_key,display_name,commission_bps').eq('enabled',true).order('display_name'),
+   supabaseClient.from('marketplace_products').select('id,seller_id,category_key,product_type,title,description,price,currency,created_at').eq('status','approved').eq('country_code','UG').order('created_at',{ascending:false}).limit(100),
+   supabaseClient.from('marketplace_orders').select('id,buyer_id,seller_id,product_id,product_title,product_type,fulfillment_details,gross_amount,commission_amount,seller_net_amount,currency,payment_status,fulfillment_status,transaction_reference,created_at').eq('buyer_id',member.id).order('created_at',{ascending:false}).limit(100),
+   supabaseClient.from('marketplace_orders').select('id,buyer_id,seller_id,product_id,product_title,product_type,fulfillment_details,gross_amount,commission_amount,seller_net_amount,currency,payment_status,fulfillment_status,transaction_reference,created_at').eq('seller_id',member.id).order('created_at',{ascending:false}).limit(100),
+   supabaseClient.from('marketplace_seller_ledger').select('bucket,direction,amount,currency').eq('seller_id',member.id).eq('currency','UGX'),
+   supabaseClient.from('marketplace_payout_requests').select('id,amount,currency,status,provider_reference,created_at').eq('seller_id',member.id).order('created_at',{ascending:false}).limit(20),
+   supabaseClient.from('marketplace_products').select('id,title,product_type,status,digital_object_path,admin_note').eq('seller_id',member.id).order('created_at',{ascending:false}).limit(30),
+   supabaseClient.from('marketplace_country_settings').select('country_code,currency,enabled,provider_verified').eq('country_code','UG').maybeSingle()
+  ]);
+  const failed=[sellerResult,categoriesResult,productsResult,buyerOrdersResult,sellerOrdersResult,ledgerResult,payoutResult,sellerProductsResult,countryResult].find(result=>result.error);
+  if(failed?.error)throw failed.error;
+  const seller=sellerResult.data,categories=categoriesResult.data||[],products=productsResult.data||[];
+  const verified= seller?.verification_status==='verified';
+  document.getElementById('marketplaceSellerApplication').hidden=verified;
+  document.getElementById('marketplaceListingSection').hidden=!verified;
+  const sellerFeedback=document.getElementById('marketplaceSellerFeedback');
+  if(sellerFeedback&&seller){
+   sellerFeedback.textContent=seller.verification_status==='verified'?'Seller account verified. Listings still require administrator approval.':
+    'Seller verification status: '+seller.verification_status+'. '+(seller.verification_note||'Your details are awaiting manual identity and business review.');
+   document.getElementById('marketplaceBusinessName').value=seller.business_name||'';
+   document.getElementById('marketplaceSellerPhone').value=seller.payout_phone||'';
+   document.getElementById('marketplaceSellerNetwork').value=seller.payout_network||'mtn';
+  }
+  const categorySelect=document.getElementById('marketplaceCategory');
+  if(categorySelect)categorySelect.innerHTML=categories.length?categories.map(category=>'<option value="'+escapeText(category.category_key)+'">'+escapeText(category.display_name)+'</option>').join(''):'<option value="">No approved categories available</option>';
+  const reviewSummaries=products.length?await supabaseClient.rpc('marketplace_get_review_summaries',{p_product_ids:products.map(product=>product.id)}):{data:[],error:null};
+  if(reviewSummaries.error)throw reviewSummaries.error;
+  const ratings=new Map((reviewSummaries.data||[]).map(summary=>[summary.product_id,summary]));
+  const sellerIds=[...new Set(products.map(product=>product.seller_id))];
+  const sellerNames=sellerIds.length?await supabaseClient.from('profiles').select('id,username').in('id',sellerIds):{data:[],error:null};
+  if(sellerNames.error)throw sellerNames.error;
+  const names=new Map((sellerNames.data||[]).map(profile=>[profile.id,profile.username||'Seller']));
+  listingHost.innerHTML=products.length?products.map(product=>{
+   const category=categories.find(item=>item.category_key===product.category_key)?.display_name||product.category_key;
+   const rating=ratings.get(product.id);
+   const ratingText=rating?' · '+Number(rating.average_rating).toFixed(2)+' ★ ('+Number(rating.review_count)+' reviews)':' · No reviews yet';
+   return '<article class="feature-detail-panel"><h3>'+escapeText(product.title)+'</h3><p>'+escapeText(product.description)+'</p><p><strong>'+marketplaceMoney(product.price,product.currency)+'</strong> · '+escapeText(category)+' · '+escapeText(product.product_type)+' · Seller @'+escapeText(names.get(product.seller_id)||'member')+ratingText+'</p><button class="activity-btn" type="button" data-marketplace-buy="'+escapeText(product.id)+'" data-marketplace-type="'+escapeText(product.product_type)+'" data-marketplace-price="'+escapeText(product.price)+'" data-marketplace-currency="'+escapeText(product.currency)+'">Buy with MTN/Airtel Mobile Money</button>'+(rating?'<button class="activity-btn" type="button" data-marketplace-reviews="'+escapeText(product.id)+'">Read reviews</button>':'')+'<div class="activity-note" id="marketplaceReviews-'+escapeText(product.id)+'" hidden></div></article>';
+  }).join(''):'<div class="activity-empty">No approved products are available yet. Seller listings appear only after administrator approval.</div>';
+  const sellerProductsHost=document.getElementById('marketplaceSellerProducts');
+  if(sellerProductsHost){
+   const ownProducts=sellerProductsResult.data||[];
+   sellerProductsHost.innerHTML='<h3>Your listings</h3>'+(ownProducts.length?ownProducts.map(product=>'<div class="activity-note"><strong>'+escapeText(product.title)+'</strong> · '+escapeText(product.status)+(product.admin_note?' · '+escapeText(product.admin_note):'')+
+    (product.product_type==='digital'&&!product.digital_object_path?'<div><input type="file" data-marketplace-file="'+escapeText(product.id)+'"><button class="activity-btn" type="button" data-marketplace-attach="'+escapeText(product.id)+'">Attach protected download</button></div>':'')+'</div>').join(''):'<p>No seller listings yet.</p>');
+  }
+  const sellerOrders=sellerOrdersResult.data||[], buyerOrders=buyerOrdersResult.data||[];
+  const orders=[...new Map([...buyerOrders,...sellerOrders].map(order=>[order.id,order])).values()];
+  const reviewResult=orders.length?await supabaseClient.from('marketplace_reviews').select('order_id').in('order_id',orders.map(order=>order.id)):{data:[],error:null};
+  if(reviewResult.error)throw reviewResult.error;
+  const reviewedOrders=new Set((reviewResult.data||[]).map(review=>review.order_id));
+  const orderHost=document.getElementById('marketplaceOrders');
+  orderHost.innerHTML=orders.length?orders.map(order=>{
+   const isBuyer=order.buyer_id===member.id;
+   let actions='';
+   if(isBuyer&&order.payment_status==='pending')actions='<button class="activity-btn" type="button" data-marketplace-check="'+escapeText(order.id)+'">Check payment</button>';
+   if(isBuyer&&order.payment_status==='confirmed'&&order.fulfillment_status==='awaiting_delivery')actions=(order.product_type==='digital'?'<button class="activity-btn" type="button" data-marketplace-download="'+escapeText(order.id)+'">Secure download</button>':'')+'<button class="activity-btn" type="button" data-marketplace-delivery="'+escapeText(order.id)+'">Confirm delivery</button><button class="activity-btn" type="button" data-marketplace-dispute="'+escapeText(order.id)+'">Report a problem</button>';
+   if(isBuyer&&order.payment_status==='confirmed'&&order.fulfillment_status==='completed'&&!reviewedOrders.has(order.id))actions=(order.product_type==='digital'?'<button class="activity-btn" type="button" data-marketplace-download="'+escapeText(order.id)+'">Secure download</button>':'')+'<button class="activity-btn" type="button" data-marketplace-review="'+escapeText(order.id)+'">Leave a review</button>';
+   if(order.payment_status==='disputed')actions='Dispute under administrator review';
+   const deliveryDetails=!isBuyer&&order.product_type==='physical'&&order.fulfillment_details?'<br>Deliver to: '+escapeText(order.fulfillment_details.address||'')+' · '+escapeText(order.fulfillment_details.recipient_phone||''):'';
+   return '<article class="activity-note"><strong>'+escapeText(order.product_title)+'</strong> · '+marketplaceMoney(order.gross_amount,order.currency)+'<br>'+escapeText(isBuyer?'Buyer order':'Seller order')+' · Payment: '+escapeText(order.payment_status)+' · Delivery: '+escapeText(order.fulfillment_status)+deliveryDetails+'<br><small>Reference: '+escapeText(order.transaction_reference)+'</small><div>'+actions+'</div></article>';
+  }).join(''):'<div class="activity-empty">No marketplace orders yet.</div>';
+  if(verified){
+   const ledger=ledgerResult.data||[],available=marketplaceLedgerBalance(ledger,'available'),pending=marketplaceLedgerBalance(ledger,'pending');
+   document.getElementById('marketplaceSellerBalance').textContent='Cleared balance: '+marketplaceMoney(available)+' · On hold: '+marketplaceMoney(pending);
+   const payoutFeedback=document.getElementById('marketplacePayoutFeedback');
+   const requests=payoutResult.data||[];
+   if(payoutFeedback)payoutFeedback.textContent=requests.length?'Recent payout: '+requests.map(row=>marketplaceMoney(row.amount,row.currency)+' · '+row.status+(row.provider_reference?' · Ref '+row.provider_reference:'')).join(' | '):'Minimum request UGX 10,000. Only cleared earnings can be requested.';
+  }
+  const country=countryResult.data;
+  const checkoutReady=country?.enabled===true&&country?.provider_verified===true;
+  status.textContent='Marketplace region: Uganda (UGX). '+(checkoutReady?'ObPay checkout is enabled.':'Checkout is unavailable until an administrator verifies the ObPay merchant collection and settlement setup.')+
+   (seller?' Seller status: '+seller.verification_status+'.':'');
+ }catch(error){
+  status.textContent=error?.message||'Marketplace data could not be loaded.';
+  listingHost.textContent='Marketplace listings could not be loaded.';
+ }
+}
+async function attachMarketplaceDigitalAsset(productId,file,button){
+ if(!file||file.size>52428800)throw new Error('Choose a digital file no larger than 50 MB.');
+ const safeName=file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(-120)||'download.bin';
+ const path=currentMember.id+'/'+productId+'/'+safeName;
+ const {error:uploadError}=await supabaseClient.storage.from('marketplace-digital-products').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ if(uploadError)throw uploadError;
+ const {error:attachError}=await supabaseClient.rpc('marketplace_attach_digital_product',{p_product_id:productId,p_object_path:path});
+ if(attachError)throw attachError;
+ if(button)button.textContent='Protected file attached';
+ await loadMarketplace();
+}
+document.getElementById('marketplaceSellerForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const feedback=document.getElementById('marketplaceSellerFeedback');
+ try{
+  const {data,error}=await supabaseClient.rpc('marketplace_apply_as_seller',{
+   p_business_name:document.getElementById('marketplaceBusinessName').value.trim(),
+   p_country_code:'UG',
+   p_payout_network:document.getElementById('marketplaceSellerNetwork').value,
+   p_payout_phone:document.getElementById('marketplaceSellerPhone').value.trim()
+  });
+  if(error)throw error;
+  feedback.textContent='Seller details saved. Listing tools will become available after manual identity and business verification.';
+  await loadMarketplace();
+ }catch(error){feedback.textContent=error?.message||'Seller details could not be submitted.';}
+});
+document.getElementById('marketplaceProductType')?.addEventListener('change',event=>{
+ document.getElementById('marketplaceDigitalFileLabel').hidden=event.target.value!=='digital';
+});
+document.getElementById('marketplaceProductForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const feedback=document.getElementById('marketplaceProductFeedback');
+ const productType=document.getElementById('marketplaceProductType').value;
+ const file=document.getElementById('marketplaceDigitalFile').files?.[0];
+ if(productType==='digital'&&!file){feedback.textContent='Select the private digital file before submitting this listing.';return;}
+ if(file&&file.size>52428800){feedback.textContent='Digital files must be no larger than 50 MB.';return;}
+ try{
+  const {data,error}=await supabaseClient.rpc('marketplace_submit_product',{
+   p_category_key:document.getElementById('marketplaceCategory').value,
+   p_product_type:productType,
+   p_title:document.getElementById('marketplaceProductTitle').value.trim(),
+   p_description:document.getElementById('marketplaceProductDescription').value.trim(),
+   p_price:Number(document.getElementById('marketplaceProductPrice').value)
+  });
+  if(error)throw error;
+  if(file)await attachMarketplaceDigitalAsset(data.product_id,file,event.submitter);
+  feedback.textContent='Listing submitted for administrator approval. It will not be published before approval.';
+  event.target.reset();document.getElementById('marketplaceDigitalFileLabel').hidden=true;
+  await loadMarketplace();
+ }catch(error){feedback.textContent=error?.message||'Product listing could not be submitted.';}
+});
+document.getElementById('marketplacePayoutButton')?.addEventListener('click',async event=>{
+ const button=event.currentTarget,feedback=document.getElementById('marketplacePayoutFeedback');
+ button.disabled=true;
+ try{
+  const amount=Number(prompt('Enter the cleared UGX amount to request for payout:')||0);
+  if(!Number.isSafeInteger(amount)||amount<10000)throw new Error('Enter a whole UGX payout amount of at least 10,000.');
+  const phone=String(prompt('Enter the mobile-money number that will receive this payout:')||'').trim();
+  if(!/^[+0-9][0-9 +() -]{7,19}$/.test(phone))throw new Error('Enter a valid mobile-money phone number.');
+  const {data,error}=await supabaseClient.rpc('marketplace_request_seller_withdrawal',{
+   p_actor_id:currentMember.id,
+   p_amount:amount,
+   p_currency:'UGX',
+   p_payout_method:'mobile_money',
+   p_payout_details:{phone_number:phone}
+  });
+  if(error)throw error;
+  const request=(data&&data[0])||data||{};
+  feedback.textContent='Payout request for '+marketplaceMoney(amount,'UGX')+' reserved and queued for manual review.';
+  await loadMarketplace();
+ }catch(error){feedback.textContent=error?.message||'Payout request could not be created.';}
+ finally{button.disabled=false;}
+});
+document.getElementById('marketplacePanel')?.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-marketplace-buy],button[data-marketplace-check],button[data-marketplace-delivery],button[data-marketplace-dispute],button[data-marketplace-review],button[data-marketplace-download],button[data-marketplace-attach],button[data-marketplace-reviews]');
+ if(!button)return;
+ button.disabled=true;
+ try{
+  if(button.dataset.marketplaceBuy){
+   const productTitle=button.closest('article')?.querySelector('h3')?.textContent||'this product';
+   if(!confirm('Continue to pay '+marketplaceMoney(button.dataset.marketplacePrice,button.dataset.marketplaceCurrency)+' for '+productTitle+'? ObPay will send a mobile-money payment prompt.'))return;
+   const phone=String(prompt('Enter the Uganda MTN or Airtel number to charge. Never share your PIN:')||'').trim();
+   if(!phone)throw new Error('Checkout cancelled. No payment was started.');
+   const fulfillmentDetails={};
+   if(button.dataset.marketplaceType==='physical'){
+    const address=String(prompt('Enter the delivery address or agreed collection details:')||'').trim();
+    const recipientPhone=String(prompt('Enter the recipient phone number for delivery:')||'').trim();
+    if(address.length<10||!recipientPhone)throw new Error('Physical delivery address and recipient phone are required.');
+    fulfillmentDetails.address=address;fulfillmentDetails.recipient_phone=recipientPhone;
+   }
+   const {data,error}=await supabaseClient.functions.invoke('marketplace-checkout',{body:{action:'collect',product_id:button.dataset.marketplaceBuy,payer_phone:phone,fulfillment_details:fulfillmentDetails}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   document.getElementById('marketplaceStatus').textContent=data.message||'Payment prompt requested. Approve on your phone, then check order status.';
+  }else if(button.dataset.marketplaceCheck){
+   const {data,error}=await supabaseClient.functions.invoke('marketplace-checkout',{body:{action:'check',order_id:button.dataset.marketplaceCheck}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   document.getElementById('marketplaceStatus').textContent='Payment status: '+data.status+'. A provider prompt or reference alone is not proof of payment.';
+  }else if(button.dataset.marketplaceDelivery){
+   if(!confirm('Confirm that the product or service was delivered as agreed? This releases the seller’s cleared earnings.'))return;
+   const {error}=await supabaseClient.rpc('marketplace_confirm_delivery',{p_order_id:button.dataset.marketplaceDelivery});if(error)throw error;
+   document.getElementById('marketplaceStatus').textContent='Delivery confirmed and eligible seller proceeds released.';
+  }else if(button.dataset.marketplaceDispute){
+   const reason=String(prompt('Describe the delivery or product issue (at least 10 characters):')||'').trim();
+   if(!reason)throw new Error('A dispute reason is required.');
+   const {error}=await supabaseClient.rpc('marketplace_open_dispute',{p_order_id:button.dataset.marketplaceDispute,p_reason:reason});if(error)throw error;
+   document.getElementById('marketplaceStatus').textContent='Dispute submitted. Seller earnings remain held until administrator resolution.';
+  }else if(button.dataset.marketplaceReview){
+   const rating=Number(prompt('Rate this completed purchase from 1 to 5:'));
+   const review=String(prompt('Optional review (up to 2,000 characters):')||'');
+   const {error}=await supabaseClient.rpc('marketplace_submit_review',{p_order_id:button.dataset.marketplaceReview,p_rating:rating,p_review:review});if(error)throw error;
+   document.getElementById('marketplaceStatus').textContent='Thank you. Your review was recorded for this completed purchase.';
+  }else if(button.dataset.marketplaceDownload){
+   const {data,error}=await supabaseClient.functions.invoke('marketplace-checkout',{body:{action:'download',order_id:button.dataset.marketplaceDownload}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   window.open(data.download_url,'_blank','noopener,noreferrer');
+  }else if(button.dataset.marketplaceAttach){
+   const input=document.querySelector('[data-marketplace-file="'+button.dataset.marketplaceAttach+'"]');
+   await attachMarketplaceDigitalAsset(button.dataset.marketplaceAttach,input?.files?.[0],button);
+  }else if(button.dataset.marketplaceReviews){
+   const host=document.getElementById('marketplaceReviews-'+button.dataset.marketplaceReviews);
+   const {data,error}=await supabaseClient.rpc('marketplace_get_product_reviews',{p_product_id:button.dataset.marketplaceReviews});
+   if(error)throw error;
+   host.innerHTML=(data||[]).length?data.map(review=>'<p><strong>'+Number(review.rating)+' ★</strong> · '+escapeText(review.review_text||'')+'<br><small>'+escapeText(new Date(review.created_at).toLocaleDateString())+'</small></p>').join(''):'No reviews yet.';
+   host.hidden=false;
+  }
+  await loadMarketplace();
+ }catch(error){document.getElementById('marketplaceStatus').textContent=error?.message||'Marketplace action could not be completed.';}
+ finally{button.disabled=false;}
+});
+
 const featureContent={
  leaderboard:{icon:'🏆',title:'E-Tournament Leaderboard',description:'Weekly ranking of the top 20 GenZBag recruiters, refreshed from verified referral registration records.',notice:'Your weekly direct-referral count and the top 20 recruiters are shown below. The tournament week runs Monday to Sunday in East Africa Time.'},
  voucher:{icon:'🎟️',title:'Voucher',description:'A place to view and redeem official GenZBag vouchers when voucher campaigns are available.',notice:'Voucher issuance and redemption are not enabled yet. Do not pay anyone for a voucher code or share your account password.'},
@@ -10301,7 +10558,7 @@ const featureContent={
  'withdraw-ads':{icon:'📢',title:'Withdraw Ads',description:'View eligible approved advertising rewards.',notice:'Ads withdrawals are not configured as a separate payout channel.'},
  'sports-predictions':{icon:'🏟️',title:'Sports Predictions',description:'Test your sports knowledge with a no-stakes prediction quiz.',notice:'Educational quiz only: no betting, wagers, deposits, cash prizes or redeemable rewards. Predictions are for learning and entertainment.'},
  'forex-learning':{icon:'📈',title:'Forex Learning Lab',description:'Learn currency-pair movements and calculate sample pip values using hypothetical figures.',notice:'Learning tool only. No real trades, broker connections, deposits, withdrawals or investment recommendations.'},
- products:{icon:'🛒',title:'Products',description:'Browse products and offers made available through GenZBag.',notice:'No products have been published to the marketplace yet.'},
+ products:{icon:'🛒',title:'Marketplace',description:'Browse approved products, pay securely with Uganda mobile money, and track seller earnings.',notice:'Live checkout is limited to Uganda UGX and remains unavailable until an administrator verifies the ObPay merchant setup. Seller earnings stay on hold until delivery confirmation or dispute resolution.'},
  'quick-loans':{icon:'💳',title:'Quick Loans',description:'Review any official loan information made available by GenZBag.',notice:'No loan provider, eligibility criteria or loan service is connected. Do not pay an upfront fee or share your financial credentials.'}
 };
 document.getElementById('withdrawMenuToggle').addEventListener('click',()=>{const b=document.getElementById('withdrawMenuToggle'),menu=document.getElementById('withdrawSubmenu'),open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open);});
@@ -10497,7 +10754,7 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   const featureNotice=document.getElementById('featureNotice');
   featureNotice.textContent=feature.notice;
   featureNotice.hidden=featureKey==='leaderboard';
-  document.getElementById('featureStatus').textContent=featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED')))));
+  document.getElementById('featureStatus').textContent=featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':(featureKey==='products'?'MARKETPLACE · UGANDA UGX':'PREVIEW · SETUP REQUIRED'))))));
 
   let learningPanel=document.getElementById('genzLearningPanel');
   if(!learningPanel){
@@ -10518,13 +10775,13 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   }
 
   document.getElementById('withdrawalRulesPanel').hidden=featureKey!=='withdraw-balance';
-  const panelMap={'leaderboard':'leaderboardPanel','pay-client':'payClientPanel','voucher-buy':'voucherBuyPanel','voucher-activate':'voucherActivatePanel','voucher-history':'voucherHistoryPanel','withdraw-history':'withdrawHistoryPanel','welcome-bonus':'referralBonusPanel','deposit':'walletTopupPanel'};
+  const panelMap={'leaderboard':'leaderboardPanel','pay-client':'payClientPanel','voucher-buy':'voucherBuyPanel','voucher-activate':'voucherActivatePanel','voucher-history':'voucherHistoryPanel','withdraw-history':'withdrawHistoryPanel','welcome-bonus':'referralBonusPanel','deposit':'walletTopupPanel','products':'marketplacePanel'};
   const isVoucherFeature=['voucher-buy','voucher-activate','voucher-history'].includes(featureKey);
   document.getElementById('voucherTabs').hidden=!isVoucherFeature;
   document.getElementById('featureWorkspace').classList.toggle('voucher-mode',isVoucherFeature);
   document.getElementById('featureWorkspace').classList.toggle('pay-client-mode',featureKey==='pay-client');
   document.getElementById('featureWorkspace').classList.toggle('withdraw-mode',['withdraw-balance','withdraw-history'].includes(featureKey));
-  ['leaderboardPanel','payClientPanel','voucherBuyPanel','voucherActivatePanel','voucherHistoryPanel','withdrawHistoryPanel','referralBonusPanel','walletTopupPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=panelMap[featureKey]!==id;});
+  ['leaderboardPanel','payClientPanel','voucherBuyPanel','voucherActivatePanel','voucherHistoryPanel','withdrawHistoryPanel','referralBonusPanel','walletTopupPanel','marketplacePanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=panelMap[featureKey]!==id;});
   if(isVoucherFeature)setVoucherTab(featureKey);
   if(featureKey==='leaderboard')loadWeeklyLeaderboard();
   if(featureKey==='welcome-bonus')loadDirectReferralBonusStatus();
@@ -10533,6 +10790,7 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   if(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey))loadVoucherSummary();
   if(featureKey==='withdraw-history')loadWithdrawalHistory();
   if(featureKey==='deposit')loadWalletTopupHistory();
+  if(featureKey==='products')loadMarketplace();
  }
  const category=a.dataset.activityCategory;
  if(category){
@@ -12119,54 +12377,21 @@ function restoreCachedWalletSnapshot(memberId){
   return true;
  }catch(cacheError){return false;}
 }
-function renderMemberPlanDashboard(record){
- const panel=document.getElementById('memberPlanPanel');
- const title=document.getElementById('memberPlanTitle');
- const description=document.getElementById('memberPlanDescription');
- const badge=document.getElementById('memberPlanBadge');
- const features=document.getElementById('memberPlanFeatures');
- const footnote=document.getElementById('memberPlanFootnote');
- if(!panel||!features)return;
+function renderMemberPlanSidebar(record,user=currentMember){
+ const summary=document.getElementById('memberPlanSummary');
+ const name=document.getElementById('memberPlanName');
+ if(!summary||!name)return;
  const status=String(record?.status||'').toLowerCase();
- const code=String(record?.package_code||'basic').toLowerCase();
- const plan=['basic','standard','premium'].includes(code)?code:'basic';
- const plans={
-  basic:{name:'Basic dashboard',summary:'Your essential GenZBag account tools, organised in one place.',items:[
-   ['◫','Account overview','Your profile and verified account status.'],
-   ['↗','Wallet activity','Review balances and recorded transactions.'],
-   ['◎','Team overview','See your direct referral activity.'],
-   ['✓','Tasks and activities','Access available platform activities.']
-  ],note:'Basic includes the core member workspace and essential account tools.'},
-  standard:{name:'Standard dashboard',summary:'A broader workspace with additional progress and activity insights.',items:[
-   ['◫','Everything in Basic','All essential account, wallet and activity tools.'],
-   ['▥','Progress summaries','Review weekly and monthly activity summaries.'],
-   ['◎','Expanded team view','See a broader overview of your team activity.'],
-   ['✦','Achievement tracking','Review milestones and completed activities.'],
-   ['◷','Activity history','Follow your recent platform activity in one place.']
-  ],note:'Standard adds expanded progress views. Figures reflect recorded activity and are not earnings promises.'},
-  premium:{name:'Premium dashboard',summary:'The most comprehensive GenZBag workspace, with expanded reporting views.',items:[
-   ['◫','Everything in Standard','All core tools and Standard dashboard views.'],
-   ['▥','Advanced insights','A more detailed view of recorded account activity.'],
-   ['◎','Team analytics','Expanded team activity and growth summaries.'],
-   ['▤','Detailed reports','A consolidated view of available account records.'],
-   ['✦','Achievement insights','A broader view of milestones and progress.'],
-   ['⌁','Premium workspace','A refined dashboard layout with more information at a glance.']
-  ],note:'Premium adds the broadest reporting presentation. It does not guarantee referrals, income or rewards.'}
- };
- const selected=plans[plan];
- panel.dataset.plan=plan;
- if(title)title.textContent=selected.name;
- if(description)description.textContent=selected.summary;
- if(badge)badge.textContent=plan.toUpperCase();
- features.replaceChildren();
- selected.items.forEach(([icon,label,detail])=>{
-  const card=document.createElement('article');card.className='member-plan-feature';
-  const symbol=document.createElement('span');symbol.className='member-plan-feature-icon';symbol.textContent=icon;
-  const heading=document.createElement('strong');heading.textContent=label;
-  const copy=document.createElement('small');copy.textContent=detail;
-  card.append(symbol,heading,copy);features.appendChild(card);
- });
- if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
+ const code=String(record?.package_code||'').toLowerCase();
+ let plan='unavailable',label='Plan not recorded';
+ if(user?.app_metadata?.role==='admin'){
+  plan='admin';label='Administrator';
+ }else if(status==='verified'&&['basic','standard','premium'].includes(code)){
+  plan=code;label=code.charAt(0).toUpperCase()+code.slice(1);
+ }
+ summary.dataset.plan=plan;
+ summary.setAttribute('aria-label','Membership plan: '+label);
+ name.textContent=label;
 }
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
@@ -12189,7 +12414,7 @@ async function loadMemberWallet(member=currentMember){
   supabaseClient.from('activation_payment_submissions').select('amount,currency,package_code,status').eq('user_id',member.id).order('created_at',{ascending:false}).limit(1).maybeSingle()
  ]);
  renderDashboardActivationStatus(activationPayment.data,activationPayment.error,withdrawProfile.data?.country);
- renderMemberPlanDashboard(activationPayment.data);
+ renderMemberPlanSidebar(activationPayment.data);
  const savedPhone=withdrawProfile.data?.phone||member.user_metadata?.phone||member.phone||'';
  if(payoutEl)payoutEl.textContent=savedPhone||'No phone number saved';
  const phoneInput=document.getElementById('withdrawMobileNumber');if(phoneInput&&!phoneInput.value&&savedPhone)phoneInput.value=savedPhone;
