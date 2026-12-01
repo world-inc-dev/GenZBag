@@ -67,6 +67,27 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, result: Array.isArray(data) ? data[0] : data, message: "Completion confirmed and seller earnings released to the Marketplace ledger." });
     }
 
+    if (action === "request_withdrawal") {
+      const amount = Number(body?.amount);
+      const currency = String(body?.currency || "").trim().toUpperCase();
+      const payoutMethod = String(body?.payout_method || "");
+      const details = body?.payout_details && typeof body.payout_details === "object" && !Array.isArray(body.payout_details)
+        ? body.payout_details : {};
+      if (!Number.isSafeInteger(amount) || amount <= 0 || !/^[A-Z]{3}$/.test(currency)) {
+        return json({ error: "Enter a valid whole-number amount and currency." }, 400);
+      }
+      if (!["mobile_money", "bank"].includes(payoutMethod)) return json({ error: "Choose a supported payout method." }, 400);
+      const { data, error } = await admin.rpc("marketplace_request_seller_withdrawal", {
+        p_actor_id: caller.id,
+        p_amount: amount,
+        p_currency: currency,
+        p_payout_method: payoutMethod,
+        p_payout_details: details,
+      });
+      if (error) return json({ error: error.message || "Marketplace payout request could not be submitted." }, 400);
+      return json({ ok: true, result: Array.isArray(data) ? data[0] : data, message: "Payout request submitted and funds reserved for admin review." });
+    }
+
     return json({ error: "Unsupported Marketplace fulfilment action." }, 400);
   } catch (error) {
     console.error("Marketplace fulfilment error:", error instanceof Error ? error.message : error);
