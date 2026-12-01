@@ -73,13 +73,14 @@ Deno.serve(async (req: Request) => {
   const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
   const caller = callerData?.user;
   if (callerError || !caller) return json({ error: "Your session is invalid. Sign in again." }, 401);
+  const callerId = caller.id;
 
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const rateDigest = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode("marketplace-checkout:" + caller.id + ":" + serviceKey),
+    new TextEncoder().encode("marketplace-checkout:" + callerId + ":" + serviceKey),
   );
   const rateHash = Array.from(new Uint8Array(rateDigest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const { data: allowed, error: rateError } = await admin.rpc("consume_edge_rate_limit", {
@@ -112,7 +113,7 @@ Deno.serve(async (req: Request) => {
     const { data: order, error: orderError } = await admin.from("marketplace_orders")
       .select("id,product_id")
       .eq("id", body.order_id)
-      .eq("buyer_id", caller.id)
+      .eq("buyer_id", callerId)
       .eq("payment_status", "confirmed")
       .in("fulfillment_status", ["awaiting_delivery", "completed"])
       .maybeSingle();
@@ -146,7 +147,7 @@ Deno.serve(async (req: Request) => {
     const { data: order, error: orderError } = await admin.from("marketplace_orders")
       .select("id,buyer_id,transaction_reference,gross_amount,currency,payment_status,fulfillment_status")
       .eq("id", orderId)
-      .eq("buyer_id", caller.id)
+      .eq("buyer_id", callerId)
       .maybeSingle();
     if (orderError) {
       console.error("Marketplace order lookup failed:", orderError.message);
@@ -274,7 +275,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: profile, error: profileError } = await admin.from("profiles")
     .select("username,contact_email")
-    .eq("id", caller.id)
+    .eq("id", callerId)
     .maybeSingle();
   if (profileError) {
     console.error("Marketplace payer lookup failed:", profileError.message);
@@ -301,7 +302,7 @@ Deno.serve(async (req: Request) => {
         customer_email: String(profile?.contact_email || caller.email || ""),
         callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
         description: "GenZBag Marketplace order",
-        metadata: { marketplace_order_id: intent.order_id, user_id: caller.id },
+        metadata: { marketplace_order_id: intent.order_id, user_id: callerId },
       }),
     });
     const parsed: unknown = await response.json().catch(() => ({}));
