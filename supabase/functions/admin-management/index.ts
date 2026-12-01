@@ -381,6 +381,76 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "review_marketplace_seller") {
+      const sellerId = String(body.seller_id || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(sellerId) || !["approved", "rejected", "suspended"].includes(decision)) {
+        return json({ error: "Enter a valid seller and review decision." }, 400);
+      }
+      const { data: seller, error: sellerError } = await admin.from("marketplace_sellers")
+        .select("user_id,store_name,status").eq("user_id", sellerId).maybeSingle();
+      if (sellerError || !seller) return json({ error: "Marketplace seller was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_sellers").update({
+        status: decision, reviewed_by: caller.id, reviewed_at: now, review_note: note || null,
+      }).eq("user_id", sellerId);
+      if (updateError) return json({ error: "Seller review could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_seller_" + decision,
+        target_type: "marketplace_seller", target_id: sellerId,
+        details: { seller_id: sellerId, store_name: seller.store_name, previous_status: seller.status, decision, note },
+      });
+      if (auditError) return json({ error: "Seller review saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Seller status updated and audited." });
+    }
+
+    if (action === "moderate_marketplace_listing") {
+      const listingId = String(body.listing_id || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(listingId) || !["approved", "rejected", "suspended"].includes(decision)) {
+        return json({ error: "Enter a valid listing and moderation decision." }, 400);
+      }
+      const { data: listing, error: listingError } = await admin.from("marketplace_listings")
+        .select("id,title,seller_id,status").eq("id", listingId).maybeSingle();
+      if (listingError || !listing) return json({ error: "Marketplace listing was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_listings").update({
+        status: decision, rejection_note: note || null,
+        approved_by: decision === "approved" ? caller.id : null,
+        approved_at: decision === "approved" ? now : null,
+        updated_at: now,
+      }).eq("id", listingId);
+      if (updateError) return json({ error: "Listing moderation could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_listing_" + decision,
+        target_type: "marketplace_listing", target_id: listingId,
+        details: { listing_id: listingId, title: listing.title, seller_id: listing.seller_id, previous_status: listing.status, decision, note },
+      });
+      if (auditError) return json({ error: "Listing update saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Listing moderation saved and audited." });
+    }
+
+    if (action === "update_marketplace_commission") {
+      const categoryId = String(body.category_id || "");
+      const rate = Number(body.commission_rate);
+      if (!/^[0-9a-f-]{36}$/i.test(categoryId) || !Number.isFinite(rate) || rate < 0 || rate > 30) {
+        return json({ error: "Enter a valid category and commission rate from 0 to 30 percent." }, 400);
+      }
+      const { data: category, error: categoryError } = await admin.from("marketplace_categories")
+        .select("id,name,commission_rate").eq("id", categoryId).maybeSingle();
+      if (categoryError || !category) return json({ error: "Marketplace category was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_categories")
+        .update({ commission_rate: rate, updated_at: now }).eq("id", categoryId);
+      if (updateError) return json({ error: "Commission rate could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_commission_updated",
+        target_type: "marketplace_category", target_id: categoryId,
+        details: { category_id: categoryId, category_name: category.name, previous_rate: category.commission_rate, commission_rate: rate },
+      });
+      if (auditError) return json({ error: "Commission rate saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Category commission updated and audited." });
+    }
+
     if (action === "get_marketplace_financial_summary") {
       const { data, error } = await admin.rpc("admin_get_marketplace_financial_summary", {
         p_admin_id: caller.id,
