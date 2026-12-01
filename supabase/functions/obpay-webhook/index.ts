@@ -108,6 +108,7 @@ Deno.serve(async (req: Request) => {
 
   const isWalletTopup = data.reference.toUpperCase().startsWith("GB-TU-");
   const isAutomaticPayout = data.reference.toUpperCase().startsWith("GB-WD-");
+  const isMarketplaceCollection = data.reference.toUpperCase().startsWith("GB-MP-");
   if (isPayout && !isAutomaticPayout) return json({ received: true, ignored: true });
   let lookupData: Record<string, unknown> | null = null;
   const requiresLookup = payload.event === "collection.success" || isPayout;
@@ -175,6 +176,18 @@ Deno.serve(async (req: Request) => {
     });
     result = processed.data;
     error = processed.error;
+  } else if (isMarketplaceCollection) {
+    const processed = await admin.rpc("process_obpay_marketplace_webhook", {
+      p_reference: data.reference,
+      p_event: payload.event,
+      p_status: expectedStatus,
+      p_amount: lookupData ? Number(lookupData.amount) : data.amount,
+      p_currency: lookupData ? String(lookupData.currency || "") : data.currency,
+      p_provider_transaction_id: String(lookupData?.id || lookupData?.transaction_id || data.reference),
+      p_payload_sha256: payloadHash,
+    });
+    result = processed.data;
+    error = processed.error;
   } else {
     const processed = await admin.rpc("process_obpay_activation_webhook", {
       p_reference: data.reference,
@@ -193,7 +206,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Payment notification could not be processed." }, 503);
   }
   let referralEmailDispatch: { sent: number; queued: number } | null = null;
-  if (!isWalletTopup && !isAutomaticPayout && isRecord(result)) {
+  if (!isWalletTopup && !isAutomaticPayout && !isMarketplaceCollection && isRecord(result)) {
     const activationId = String(result.activation_submission_id || "");
     if (/^[0-9a-f-]{36}$/i.test(activationId)) referralEmailDispatch = await dispatchActivationReferralEmails(admin, activationId);
   }
