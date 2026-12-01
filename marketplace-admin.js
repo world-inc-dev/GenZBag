@@ -66,20 +66,19 @@ document.addEventListener('click',async e=>{
  const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]'),payoutBtn=e.target.closest('[data-market-payout]'),disputeBtn=e.target.closest('[data-market-dispute]'),refundBtn=e.target.closest('[data-market-refund]');
  try{
   if(sellerBtn){
-   const user=await requireAdmin(),id=sellerBtn.dataset.marketSeller,decision=sellerBtn.dataset.decision;
+   await requireAdmin();const id=sellerBtn.dataset.marketSeller,decision=sellerBtn.dataset.decision;
    if(!confirm('Set this seller to '+decision+'?'))return;
    const note=decision==='rejected'||decision==='suspended'?(prompt('Optional admin note:')??''):'';
    sellerBtn.disabled=true;
-   const {error}=await sb.from('marketplace_sellers').update({status:decision,reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note}).eq('user_id',id);
-   if(error)throw error;await loadMarketplaceAdmin();
+   const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'review_marketplace_seller',seller_id:id,decision,note}});
+   if(error)throw error;if(data?.error)throw Error(data.error);await loadMarketplaceAdmin();
   }else if(listingBtn){
-   const user=await requireAdmin(),id=listingBtn.dataset.marketListing,decision=listingBtn.dataset.decision;
+   await requireAdmin();const id=listingBtn.dataset.marketListing,decision=listingBtn.dataset.decision;
    if(!confirm('Set this listing to '+decision+'?'))return;
    const note=decision==='rejected'||decision==='suspended'?(prompt('Reason or moderation note:')??''):'';
    listingBtn.disabled=true;
-   const patch={status:decision,rejection_note:note,approved_by:decision==='approved'?user.id:null,approved_at:decision==='approved'?new Date().toISOString():null};
-   const {error}=await sb.from('marketplace_listings').update(patch).eq('id',id);
-   if(error)throw error;await loadMarketplaceAdmin();
+   const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'moderate_marketplace_listing',listing_id:id,decision,note}});
+   if(error)throw error;if(data?.error)throw Error(data.error);await loadMarketplaceAdmin();
   }else if(disputeBtn){
    await requireAdmin();
    const id=disputeBtn.dataset.marketDispute,resolution=disputeBtn.dataset.resolution;
@@ -121,8 +120,8 @@ document.addEventListener('click',async e=>{
   }else if(catBtn){
    await requireAdmin();const id=catBtn.dataset.marketCategory,rate=Number($('market-rate-'+id).value);
    if(!Number.isFinite(rate)||rate<0||rate>30)throw Error('Commission must be between 0 and 30 percent.');
-   catBtn.disabled=true;const {error}=await sb.from('marketplace_categories').update({commission_rate:rate,updated_at:new Date().toISOString()}).eq('id',id);
-   if(error)throw error;await loadMarketplaceAdmin();
+   catBtn.disabled=true;const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'update_marketplace_commission',category_id:id,commission_rate:rate}});
+   if(error)throw error;if(data?.error)throw Error(data.error);await loadMarketplaceAdmin();
   }
  }catch(error){alert('Marketplace action failed: '+(error.message||'Please try again.'));}
 });
