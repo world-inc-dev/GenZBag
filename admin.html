@@ -1346,6 +1346,7 @@ async function saveActivationChannel(event){
  }catch(error){setMsg('activationChannelMessage',error.message||'Payment channel could not be saved.',true);}
  finally{button.disabled=false;}
 }
+async function loadMarketplaceAdmin(){if(typeof window.__genzbagLoadMarketplaceAdmin!=='function')throw Error('Marketplace admin module is not ready.');return window.__genzbagLoadMarketplaceAdmin();}
 const loaders={overview:loadOverview,activities:loadActivitiesPage,members:loadMembers,activations:loadActivationsPage,withdrawals:loadWithdrawals,referrals:loadReferrals,ledger:loadLedger,finance:loadFinance,audit:loadAudit,marketplace:loadMarketplaceAdmin};
 $('activityCategory').addEventListener('change',syncActivityForm);
 $('socialTaskKind').addEventListener('change',syncActivityForm);
