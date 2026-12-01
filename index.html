@@ -8359,6 +8359,44 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 </style>
 
 <style id="genzbag-landing-logo-v10">.landing-brand-mark{overflow:hidden!important;display:grid!important;place-items:center!important;background:#07110c!important;border:1px solid rgba(212,175,55,.45)!important}.landing-brand-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}</style>
+<style id="genzbag-marketplace-v1">
+#marketplacePage{color:#172923}
+.market-hero{padding:clamp(20px,4vw,34px);border:1px solid rgba(255,255,255,.9);border-radius:24px;background:linear-gradient(115deg,rgba(201,198,255,.88),rgba(255,201,232,.82) 38%,rgba(255,243,176,.84) 70%,rgba(200,247,212,.88));box-shadow:0 12px 28px rgba(35,45,65,.08);margin-bottom:18px}
+.market-hero h1{font-size:clamp(23px,4vw,34px);color:#151922;margin:7px 0}.market-hero p{max-width:680px;color:#343744;font-size:12px;line-height:1.7}
+.market-kicker{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#41404d}
+.market-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.market-toolbar input{flex:1 1 230px;min-width:0;padding:12px;border:1px solid #dce5de;border-radius:12px;background:#fff;color:#172923}
+.market-categories{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.market-chip{border:1px solid rgba(40,70,55,.15);border-radius:30px;padding:8px 12px;background:rgba(255,255,255,.72);color:#24352c;font-size:10px;font-weight:800}
+.market-chip.active{background:#174b39;color:#fff;border-color:#174b39}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.market-card,.market-panel{min-width:0;padding:15px;border:1px solid rgba(255,255,255,.95);border-radius:17px;background:rgba(255,255,255,.84);box-shadow:0 8px 22px rgba(30,35,55,.06)}
+.market-card img{width:100%;height:150px;object-fit:cover;border-radius:12px;background:#edf2ee}
+.market-card h3{margin:11px 0 5px;color:#1c3025;font-size:14px}
+.market-card p{color:#5d6c63;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.market-price{display:block;margin:9px 0;color:#174b39;font-size:17px;font-weight:900}
+.market-tag{display:inline-flex;margin:2px 4px 2px 0;padding:5px 8px;border-radius:20px;background:#edf4ee;color:#315b45;font-size:9px;font-weight:800}
+.market-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px}
+.market-section-title h2{font-size:17px;color:#1d3328}
+.market-panel{margin:14px 0}
+.market-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.market-field{display:grid;gap:6px;color:#34483b;font-size:10px;font-weight:800;min-width:0}
+.market-field input,.market-field select,.market-field textarea{width:100%;min-width:0;padding:11px;border:1px solid #dce5de;border-radius:10px;background:#fff;color:#172923;font:inherit}
+.market-field textarea{min-height:86px;resize:vertical}
+.market-span-2{grid-column:1/-1}
+.market-button{border:0;border-radius:11px;padding:11px 15px;background:#174b39;color:#fff;font-size:11px;font-weight:900}
+.market-button:disabled{opacity:.55;cursor:wait}
+.market-muted{color:#68776e;font-size:10px;line-height:1.6}
+.market-feedback{min-height:16px;margin-top:8px;color:#315b45;font-size:10px}
+.market-table-wrap{overflow:auto}
+.market-table{width:100%;border-collapse:collapse;min-width:450px}
+.market-table th,.market-table td{padding:10px;border-bottom:1px solid #e8eee9;text-align:left;font-size:10px;color:#34483b}
+.market-table th{background:#f2f6f3;color:#315b45}
+.market-empty{padding:24px;text-align:center;color:#718078;font-size:11px;line-height:1.6}
+@media(max-width:850px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{padding:10px}.market-card img{height:112px}.market-card h3{font-size:12px}.market-card p{font-size:9px}.market-price{font-size:14px}.market-form{grid-template-columns:1fr}.market-span-2{grid-column:auto}}
+@media(max-width:360px){.market-grid{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -8737,7 +8775,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
       <a class="nav-link" href="#teamWorkspace" data-team-level="3" data-team-view="overview"><span class="nav-icon">📊</span>Overview</a>
     </div>
   </div>
-  <a class="nav-link" href="#featureWorkspace" data-feature="products"><span class="nav-icon">🛒</span>Products</a>
+  <a class="nav-link" href="#marketplacePage" data-marketplace-nav><span class="nav-icon">🛍️</span>Marketplace</a>
   <div class="nav-label">EARN & ACTIVITIES</div>
   <a class="nav-link" href="#chatPage" data-weekly-task="foreign_chat" data-activity-title="Foreign Chat"><span class="nav-icon">💬</span>Foreign Chat</a>
   <a class="nav-link" href="#activityPage" data-activity-category="music" data-activity-search="spotify" data-activity-title="Music Listening"><span class="nav-icon">🎧</span>Earn With Spotify</a>
@@ -9461,6 +9499,53 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
   </section>
 
+  <section class="page-view" id="marketplacePage" hidden>
+ <header class="market-hero">
+  <span class="market-kicker">GENZBAG COMMERCE</span>
+  <h1>Discover the Marketplace</h1>
+  <p>Shop products, digital resources and services from GenZBag sellers. You can also open your own shop and submit listings for review.</p>
+  <div class="market-toolbar"><input id="marketSearch" type="search" placeholder="Search products, services and sellers" aria-label="Search marketplace"><span class="market-tag">All categories</span></div>
+ </header>
+ <div class="market-section-title"><h2>Explore categories</h2><span class="market-muted" id="marketCategoryCount">Loading…</span></div>
+ <div class="market-categories" id="marketCategories"><span class="market-empty">Loading marketplace categories…</span></div>
+ <div class="market-section-title"><h2>Featured and recent listings</h2><span class="market-muted" id="marketListingCount">Loading…</span></div>
+ <div class="market-grid" id="marketListings"><div class="market-empty">Loading marketplace listings…</div></div>
+ <section class="market-panel" id="marketSellerPanel">
+  <div class="market-section-title"><h2>Open your seller shop</h2><span class="market-tag">Seller centre</span></div>
+  <p class="market-muted">Create a shop profile. Admin reviews seller applications before listings can be published. Use accurate product details and only list items you are allowed to sell.</p>
+  <div id="marketSellerStatus" class="market-feedback" role="status">Checking your seller status…</div>
+  <form class="market-form" id="marketSellerForm">
+   <label class="market-field">Shop name<input id="marketStoreName" required minlength="2" maxlength="80" placeholder="Your shop name"></label>
+   <label class="market-field">Country code<input id="marketStoreCountry" required maxlength="2" value="UG" pattern="[A-Za-z]{2}"></label>
+   <label class="market-field market-span-2">Shop description<textarea id="marketStoreDescription" maxlength="1200" placeholder="Tell customers what your shop offers"></textarea></label>
+   <button class="market-button market-span-2" id="marketSellerSubmit" type="submit">Submit seller application</button>
+  </form>
+ </section>
+ <section class="market-panel" id="marketCreateListingPanel" hidden>
+  <div class="market-section-title"><h2>Create a listing</h2><span class="market-tag">Admin approval required</span></div>
+  <form class="market-form" id="marketListingForm">
+   <label class="market-field market-span-2">Product or service title<input id="marketListingTitle" required minlength="3" maxlength="140" placeholder="What are you selling?"></label>
+   <label class="market-field">Category<select id="marketListingCategory" required></select></label>
+   <label class="market-field">Price<input id="marketListingPrice" type="number" min="1" step="1" required placeholder="Enter whole amount"></label>
+   <label class="market-field">Currency<select id="marketListingCurrency"><option value="UGX">UGX</option><option value="USD">USD</option></select></label>
+   <label class="market-field" id="marketStockField">Available stock<input id="marketListingStock" type="number" min="0" step="1" value="1"></label>
+   <label class="market-field market-span-2">Description<textarea id="marketListingDescription" required minlength="10" maxlength="5000" placeholder="Describe the item, what is included and any important conditions"></textarea></label>
+   <label class="market-field market-span-2">Cover image URL (optional)<input id="marketListingImage" type="url" placeholder="https://…"></label>
+   <button class="market-button market-span-2" id="marketListingSubmit" type="submit">Submit listing for review</button>
+  </form>
+  <p class="market-muted">Listings are not visible publicly until approved. Digital downloads and order payments are not enabled yet.</p>
+  <div class="market-feedback" id="marketListingFeedback" role="status"></div>
+ </section>
+ <section class="market-panel">
+  <div class="market-section-title"><h2>My shop listings</h2><span class="market-muted">Seller workspace</span></div>
+  <div id="marketMyListings" class="market-empty">Sign in to view your listings.</div>
+ </section>
+ <section class="market-panel">
+  <div class="market-section-title"><h2>Orders &amp; earnings</h2><span class="market-tag">Not yet enabled</span></div>
+  <p class="market-muted">Secure GenZBag checkout, order tracking, seller balances and payouts will be connected after the marketplace payment and settlement workflow has been verified. No customer payments or seller balances are being processed from this page yet.</p>
+ </section>
+ <p class="market-muted">Marketplace rules: no weapons, intoxicants, gambling services, illegal goods, counterfeit products or other age-restricted items. Listings are subject to review and local law.</p>
+</section>
   <section class="feature-workspace page-view" id="teamWorkspace" aria-live="polite" hidden>
     <div class="feature-icon">👥</div>
     <div class="feature-workspace-head"><h2 id="teamPageTitle">My Team · Overview</h2><span class="feature-status">LIVE TEAM DATA</span></div>
@@ -14470,6 +14555,7 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 #publicLanding .landing-header .landing-nav a{color:#26352c!important}
 #publicLanding .landing-header .landing-signin{color:#26352c!important;background:#ffffff!important;border-color:#d5e0d8!important}
 </style>
+<script src="./marketplace.js?v=1"></script>
 </body>
 </html>
 
