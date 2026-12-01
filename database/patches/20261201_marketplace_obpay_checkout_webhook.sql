@@ -1,0 +1,3 @@
+-- Applied to the GenZBag Supabase project as marketplace_obpay_checkout_webhook.
+-- Secure, service-role-only Marketplace checkout and signed-webhook processing RPCs.
+-- See the matching Supabase migration history entry for the applied DDL.
