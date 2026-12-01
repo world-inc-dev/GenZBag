@@ -356,6 +356,31 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, message });
     }
 
+    if (action === "resolve_marketplace_dispute") {
+      const id = String(body.id || "");
+      const resolution = String(body.resolution || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !["seller_complete", "customer_refund", "close_no_action"].includes(resolution) || note.length < 5) {
+        return json({ error: "Enter a valid dispute resolution and an audit note of at least five characters." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_resolve_marketplace_dispute", {
+        p_dispute_id: id, p_resolution: resolution, p_note: note, p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace dispute could not be resolved." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_dispute_" + resolution,
+        target_type: "marketplace_dispute", target_id: id,
+        details: { dispute_id: id, resolution, note, refund_required: data.refund_required === true },
+      });
+      if (auditError) return json({ error: "Dispute was updated, but the audit record could not be saved: " + auditError.message }, 503);
+      return json({
+        ok: true, result: data,
+        message: data.refund_required
+          ? "Dispute resolved in the customer's favour. A separate verified refund is still required; no refund has been recorded."
+          : "Marketplace dispute resolution saved.",
+      });
+    }
+
     if (action === "review_marketplace_withdrawal") {
       const id = String(body.id || "");
       const status = String(body.status || "");
