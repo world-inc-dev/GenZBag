@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GenZBag">
-<link rel="icon" type="image/svg+xml" href="./icon.svg?v=7">
+<link rel="icon" type="image/svg+xml" href="./icon.svg?v=8">
 <link rel="apple-touch-icon" href="./icon.svg?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4041,7 +4041,7 @@ body{
 }
 
 
-/* Unified GenZBag money-bag emoji brand mark across the app */
+/* Unified GenZBag glass shopping-bag brand mark across the app */
 .brand-button{gap:9px}
 .brand-logo{border-radius:9px;width:30px;height:30px}
 .brand-logo{font-size:23px;line-height:1;display:grid;place-items:center}
@@ -8669,7 +8669,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
       <span class="count" id="messageCount" hidden>0</span>
     </button>
     <button class="brand-button">
-      <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M11 16h26l-2 27H13L11 16Z" fill="#087a3d" stroke="#d9b34f" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 16V11a7 7 0 0 1 14 0v5" fill="none" stroke="#e8c45f" stroke-width="2.8" stroke-linecap="round"/><path d="M34 15 A15 15 0 1 0 36 27 H25" fill="none" stroke="#f1cf70" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-logo" aria-hidden="true"><img src="./app-icon.svg?v=8" alt="" width="100%" height="100%" decoding="async" /></span>
       <span class="brand-wordmark">GenZBag</span>
     </button>
     <a class="topbar-profile" href="#profile" aria-label="Open my profile" title="My profile">
@@ -8681,7 +8681,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 <div class="overlay" id="overlay"></div>
 
 <aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand"><span class="sidebar-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M11 16h26l-2 27H13L11 16Z" fill="#087a3d" stroke="#d9b34f" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 16V11a7 7 0 0 1 14 0v5" fill="none" stroke="#e8c45f" stroke-width="2.8" stroke-linecap="round"/><path d="M34 15 A15 15 0 1 0 36 27 H25" fill="none" stroke="#f1cf70" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sidebar-brand-name">GenZ<span>Bag</span></span></div>
+  <div class="sidebar-brand"><span class="sidebar-brand-mark" aria-hidden="true"><img src="./app-icon.svg?v=8" alt="" width="100%" height="100%" decoding="async" /></span><span class="sidebar-brand-name">GenZ<span>Bag</span></span></div>
   <a class="nav-link active" href="#dashboardPage"><span class="nav-icon">🏠</span>Dashboard</a>
 
   <div class="nav-label">ACCOUNT &amp; REWARDS</div>
@@ -14527,4 +14527,10 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
   .balance-grid .balance-card{ -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
   .balance-grid .balance-card::before{background:rgba(255,255,255,.10)!important}
 }
+</style>
+
+<style id="genzbag-glass-brand-icon-v8">
+.brand-logo img,.sidebar-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.brand-logo{overflow:hidden;padding:0;background:#07110c}
+.sidebar-brand-mark{overflow:hidden;background:#07110c}
 </style>
