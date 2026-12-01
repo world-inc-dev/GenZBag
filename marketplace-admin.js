@@ -6,7 +6,7 @@ function table(headers,rows){return rows.length?'<div class="table-wrap"><table>
 async function requireAdmin(){const {data,error}=await sb.auth.getUser();if(error||data.user?.app_metadata?.role!=='admin')throw Error('Administrator authorization is required.');return data.user;}
 async function loadMarketplaceAdmin(){
  const user=await requireAdmin();
- const [sellersQ,listingsQ,catsQ,ordersQ]=await Promise.all([
+ const [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ]=await Promise.all([
   sb.from('marketplace_sellers').select('user_id,store_name,store_description,country_code,status,created_at,review_note').order('created_at',{ascending:false}).limit(100),
   sb.from('marketplace_listings').select('id,seller_id,title,listing_type,price_amount,currency,status,created_at,rejection_note').order('created_at',{ascending:false}).limit(150),
   sb.from('marketplace_categories').select('id,name,slug,commission_rate,is_active,listing_type').order('sort_order'),
