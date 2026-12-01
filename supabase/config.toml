@@ -26,3 +26,12 @@ verify_jwt = false
 
 [functions.launch-notify-dispatch]
 verify_jwt = false
+
+[functions.marketplace-checkout]
+verify_jwt = true
+
+[functions.marketplace-fulfilment]
+verify_jwt = true
+
+[functions.marketplace-download]
+verify_jwt = true
