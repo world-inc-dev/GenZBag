@@ -9531,9 +9531,10 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    <label class="market-field" id="marketStockField">Available stock<input id="marketListingStock" type="number" min="0" step="1" value="1"></label>
    <label class="market-field market-span-2">Description<textarea id="marketListingDescription" required minlength="10" maxlength="5000" placeholder="Describe the item, what is included and any important conditions"></textarea></label>
    <label class="market-field market-span-2">Cover image URL (optional)<input id="marketListingImage" type="url" placeholder="https://…"></label>
+   <label class="market-field market-span-2" id="marketDigitalFileField" hidden>Digital file (PDF, EPUB, ZIP, DOCX or image; maximum 25 MB)<input id="marketDigitalFile" type="file" accept=".pdf,.epub,.zip,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg,.jpeg"></label>
    <button class="market-button market-span-2" id="marketListingSubmit" type="submit">Submit listing for review</button>
   </form>
-  <p class="market-muted">Listings are not visible publicly until approved. Digital downloads and order payments are not enabled yet.</p>
+  <p class="market-muted">Listings are visible only after admin approval. Digital and learning files are stored privately and delivered through short-lived, purchase-verified download links. Checkout remains paused while payment tests are completed.</p>
   <div class="market-feedback" id="marketListingFeedback" role="status"></div>
  </section>
  <section class="market-panel">
@@ -9541,8 +9542,8 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   <div id="marketMyListings" class="market-empty">Sign in to view your listings.</div>
  </section>
  <section class="market-panel">
-  <div class="market-section-title"><h2>Orders &amp; earnings</h2><span class="market-tag">Not yet enabled</span></div>
-  <p class="market-muted">Secure GenZBag checkout, order tracking, seller balances and payouts will be connected after the marketplace payment and settlement workflow has been verified. No customer payments or seller balances are being processed from this page yet.</p>
+  <div class="market-section-title"><h2>Orders, refunds &amp; earnings</h2><span class="market-tag">Marketplace workspace</span></div>
+  <p class="market-muted">Your order history, fulfilment updates, dispute records, refund references, seller ledger and manual payout requests appear in the seller workspace below. Checkout remains paused until end-to-end payment and refund validation is complete.</p>
  </section>
  <p class="market-muted">Marketplace rules: no weapons, intoxicants, gambling services, illegal goods, counterfeit products or other age-restricted items. Listings are subject to review and local law.</p>
 </section>
