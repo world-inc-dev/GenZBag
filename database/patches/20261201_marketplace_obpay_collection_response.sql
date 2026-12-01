@@ -1,0 +1,2 @@
+-- Applied to the GenZBag Supabase project as marketplace_obpay_collection_response.
+-- Records the ObPay collection response and safely restores stock on definitive failure.
