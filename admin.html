@@ -718,9 +718,9 @@ th{background:rgba(232,229,255,.72)!important;color:#443b83!important}td{color:#
   <section class="panel"><h2>Seller applications</h2><div id="marketAdminSellers" class="empty">Loading seller applications…</div></section>
   <section class="panel"><h2>Listing moderation queue</h2><div id="marketAdminListings" class="empty">Loading listings…</div></section>
   <section class="panel"><h2>Seller payout requests</h2><p class="muted">Complete a manual payout only after the transfer has actually been sent and you have its transaction reference.</p><div id="marketAdminPayouts" class="empty">Loading seller payout requests…</div></section>
-  <section class="panel"><h2>Marketplace disputes</h2><p class="muted">Review buyer/seller issues. Choosing a customer refund outcome does not send or record a refund; it flags the order for the separate verified-refund process.</p><div id="marketAdminDisputes" class="empty">Loading Marketplace disputes…</div></section>
+  <section class="panel"><h2>Marketplace disputes</h2><p class="muted">Review buyer/seller issues. Choosing a customer refund outcome does not send or record a refund; it flags the order for the separate manual refund-recording process.</p><div id="marketAdminDisputes" class="empty">Loading Marketplace disputes…</div></section>
   <section class="panel"><h2>Category commissions</h2><p class="muted">Commission is charged only on completed sales after checkout and settlement are enabled.</p><div id="marketAdminCategories" class="empty">Loading categories…</div></section>
-  <div class="notice">Live Marketplace checkout remains disabled pending end-to-end payment and refund testing. Seller payouts are manual: transfer funds first, then record the actual bank or mobile-money reference. Disputes can be reviewed here; a customer-refund outcome only flags the case for a separate verified refund and does not send money.</div>
+  <div class="notice">Live Marketplace checkout remains disabled pending end-to-end payment and refund testing. Seller payouts are manual: transfer funds first, then record the actual bank or mobile-money reference. Disputes can be reviewed here; a customer-refund outcome flags the case for a manual refund record; the admin must send the refund externally and reconcile its reference.</div>
  </section>
 <section class="page" id="page-audit" hidden><div class="page-head"><div><div class="eyebrow">SECURITY &amp; ACCOUNTABILITY</div><h1>Administrator audit log</h1><p>Review recent privileged changes and recorded decisions.</p></div><button class="btn" id="refreshAudit">Refresh</button></div><section class="panel"><div id="auditTable" class="empty">Loading…</div></section></section>
 <p class="footer-note">GenZBag Admin Portal · Access is restricted to authorised administrator accounts. Every privileged mutation must be authorised server-side.</p>
@@ -1541,7 +1541,7 @@ footer :is(p,span,small,strong,a),.side-footer :is(p,span,small,strong,a),.termi
 .member-details-card h3{font-size:13px;margin:18px 0 9px;color:#183129}
 @media(max-width:540px){.member-detail-metrics{grid-template-columns:1fr 1fr}.member-detail-profile{grid-template-columns:1fr}.member-detail-metric strong{font-size:19px}}
 </style>
-<script src="./marketplace-admin.js?v=4"></script>
+<script src="./marketplace-admin.js?v=5"></script>
 </body>
 </html>
 <!-- Pages deployment refresh: 2026-11-26 -->
