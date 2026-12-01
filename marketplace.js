@@ -22,24 +22,34 @@ async function loadMine(){
  const [listingsQ,ordersQ,salesQ,ledgerQ,payoutsQ]=await Promise.all([
   sb.from('marketplace_listings').select('id,title,listing_type,price_amount,currency,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50),
   sb.from('marketplace_orders').select('id,order_number,currency,total_amount,status,payment_status,created_at').eq('customer_id',user.id).order('created_at',{ascending:false}).limit(50),
-  sb.from('marketplace_order_items').select('id,order_id,title_snapshot,quantity,unit_price,seller_net,fulfilment_status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(100),
+  sb.from('marketplace_order_items').select('id,order_id,title_snapshot,listing_type,quantity,unit_price,seller_net,fulfilment_status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(100),
   sb.from('marketplace_seller_ledger').select('entry_type,direction,amount,currency,created_at,note').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(200),
   sb.from('marketplace_withdrawals').select('id,amount,currency,payout_method,status,provider_reference,created_at,paid_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50)
  ]);
  for(const q of [listingsQ,ordersQ,salesQ,ledgerQ,payoutsQ])if(q.error){host.textContent='Marketplace account details could not be loaded: '+q.error.message;return;}
  const listings=listingsQ.data||[],orders=ordersQ.data||[],sales=salesQ.data||[],ledger=ledgerQ.data||[],payouts=payoutsQ.data||[];
+ const orderItemsQ=orders.length?await sb.from('marketplace_order_items').select('id,order_id,title_snapshot,listing_type,quantity,fulfilment_status,seller_id').in('order_id',orders.map(x=>x.id)):{data:[],error:null};
+ if(orderItemsQ.error){host.textContent='Order items could not be loaded: '+orderItemsQ.error.message;return;}
+ const customerItems=orderItemsQ.data||[];
  const netByCurrency={};
  ledger.forEach(x=>{const c=x.currency||'UGX';netByCurrency[c]=(netByCurrency[c]||0)+(x.direction==='credit'?Number(x.amount):-Number(x.amount));});
  const section=(title,body)=>'<section class="market-panel" style="margin:16px 0;padding:16px"><h3 style="margin:0 0 12px">'+title+'</h3>'+body+'</section>';
  const table=(headers,rows)=>rows.length?'<div class="market-table-wrap"><table class="market-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<div class="market-empty">No records yet.</div>';
  const orderRows=orders.map(x=>'<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
- const saleRows=sales.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td></tr>');
+ const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td></tr>');
+ const saleRows=sales.map(x=>{
+  let action='—';
+  if(x.fulfilment_status==='not_started')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="processing">Start processing</button>';
+  else if(x.fulfilment_status==='processing')action=x.listing_type==='physical'?'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="dispatched">Mark dispatched</button>':'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="submitted">Submit to customer</button>';
+  else if(x.fulfilment_status==='dispatched')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="delivered">Mark delivered</button>';
+  return '<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+action+'</td></tr>';
+ });
  const listingRows=listings.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td></tr>');
  const ledgerRows=ledger.slice(0,30).map(x=>'<tr><td>'+esc(x.entry_type.replace(/_/g,' '))+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
  const payoutRows=payouts.map(x=>'<tr><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.provider_reference||'—')+'</td></tr>');
  const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
- host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+
- section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment'],saleRows))+
+ host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Action'],customerItemRows))+
+ section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment','Action'],saleRows))+
  section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Only completed and released Marketplace earnings can be requested. Payouts are reviewed and sent manually by the admin.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows)+(seller?.status==='approved'?'<form id="marketPayoutRequestForm" style="display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px"><h4>Request a manual payout</h4><label>Amount<input id="marketPayoutAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label>Currency<select id="marketPayoutCurrency" style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px">'+[...new Set(['UGX',...ledger.map(x=>x.currency)])].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>Mobile-money number<input id="marketPayoutPhone" type="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><button class="market-button" type="submit">Submit payout request</button><p style="font-size:11px;color:#64748b">Submitting reserves the amount. It does not send money automatically.</p></form>':'<p style="font-size:12px;color:#64748b;margin-top:10px">Seller approval is required before requesting payouts.</p>'))+
  section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
  section('My Listings',table(['Listing','Type','Price','Status'],listingRows));
@@ -106,6 +116,26 @@ $('marketListings')?.addEventListener('click',async e=>{
  }
 });
 
+$('marketMyListings')?.addEventListener('click',async e=>{
+ const fulfil=e.target.closest('[data-market-fulfil]'),confirm=e.target.closest('[data-market-confirm]');
+ if(!fulfil&&!confirm)return;
+ const button=fulfil||confirm;button.disabled=true;
+ try{
+  if(fulfil){
+   const note=prompt('Optional update for the customer (do not enter private information):')||'';
+   const {error}=await sb.rpc('marketplace_update_item_fulfilment',{p_order_item_id:fulfil.dataset.marketFulfil,p_next_status:fulfil.dataset.nextStatus,p_seller_note:note});
+   if(error)throw error;
+   alert('Order item updated.');
+  }else{
+   if(!confirm('Confirm that you received this item and it is complete?'))return;
+   const {error}=await sb.rpc('marketplace_confirm_item_completion',{p_order_item_id:confirm.dataset.marketConfirm});
+   if(error)throw error;
+   alert('Completion confirmed. The seller earnings have been released to the Marketplace ledger.');
+  }
+  await loadMine();
+ }catch(error){alert('Marketplace update failed: '+(error.message||'Please try again.'));}
+ finally{button.disabled=false;}
+});
 $('marketMyListings')?.addEventListener('submit',async e=>{
  if(e.target.id!=='marketPayoutRequestForm')return;
  e.preventDefault();
