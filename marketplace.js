@@ -40,7 +40,7 @@ async function loadMine(){
  const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
  host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+
  section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment'],saleRows))+
- section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Ledger balance is based only on recorded Marketplace ledger entries. Earnings are not released until order completion is implemented and verified.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows))+
+ section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Only completed and released Marketplace earnings can be requested. Payouts are reviewed and sent manually by the admin.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows)+(seller?.status==='approved'?'<form id="marketPayoutRequestForm" style="display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px"><h4>Request a manual payout</h4><label>Amount<input id="marketPayoutAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label>Currency<select id="marketPayoutCurrency" style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px">'+[...new Set(['UGX',...ledger.map(x=>x.currency)])].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>Mobile-money number<input id="marketPayoutPhone" type="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><button class="market-button" type="submit">Submit payout request</button><p style="font-size:11px;color:#64748b">Submitting reserves the amount. It does not send money automatically.</p></form>':'<p style="font-size:12px;color:#64748b;margin-top:10px">Seller approval is required before requesting payouts.</p>'))+
  section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
  section('My Listings',table(['Listing','Type','Price','Status'],listingRows));
 }
@@ -106,6 +106,22 @@ $('marketListings')?.addEventListener('click',async e=>{
  }
 });
 
+$('marketMyListings')?.addEventListener('submit',async e=>{
+ if(e.target.id!=='marketPayoutRequestForm')return;
+ e.preventDefault();
+ const button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const amount=Number($('marketPayoutAmount').value),currency=$('marketPayoutCurrency').value,phone=$('marketPayoutPhone').value.trim();
+  if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a valid whole-number amount.');
+  if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone))throw Error('Enter a valid mobile-money number.');
+  const {data,error}=await sb.rpc('marketplace_request_seller_withdrawal',{p_amount:amount,p_currency:currency,p_payout_method:'mobile_money',p_payout_details:{phone_number:phone}});
+  if(error)throw error;
+  const request=Array.isArray(data)?data[0]:data;
+  alert('Payout request submitted. Status: '+(request?.withdrawal_status||'pending')+'. The amount has been reserved for admin review.');
+  await loadMine();
+ }catch(error){alert('Payout request failed: '+(error.message||'Please try again.'));}
+ finally{button.disabled=false;}
+});
 $('marketSearch')?.addEventListener('input',renderListings);
 $('marketSellerForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=$('marketSellerSubmit');button.disabled=true;
