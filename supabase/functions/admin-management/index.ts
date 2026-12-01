@@ -356,6 +356,39 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, message });
     }
 
+    if (action === "review_marketplace_withdrawal") {
+      const id = String(body.id || "");
+      const status = String(body.status || "");
+      const note = String(body.note || "").trim().slice(0, 500);
+      const providerReference = String(body.provider_reference || "").trim().slice(0, 120);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !["under_review", "approved", "processing", "paid", "rejected"].includes(status)) {
+        return json({ error: "Invalid Marketplace payout request or decision." }, 400);
+      }
+      if (status === "paid" && providerReference.length < 5) {
+        return json({ error: "Enter the actual payment transaction reference. Record paid only after the transfer has completed." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_review_marketplace_withdrawal", {
+        p_request_id: id,
+        p_status: status,
+        p_note: note,
+        p_provider_reference: providerReference,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace payout could not be updated." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id,
+        action: "marketplace_withdrawal_" + status,
+        target_type: "marketplace_withdrawal",
+        target_id: id,
+        details: { request_id: id, status, note, provider_reference: status === "paid" ? providerReference : null },
+      });
+      if (auditError) return json({ error: "Payout was updated, but the audit record could not be saved: " + auditError.message }, 503);
+      const message = status === "paid" ? "Marketplace payout recorded with its payment reference."
+        : status === "rejected" ? "Marketplace payout rejected and reserved funds released."
+        : "Marketplace payout status updated to " + status.replace(/_/g, " ") + ".";
+      return json({ ok: true, message, duplicate: data.duplicate === true });
+    }
+
     if (action === "review_activation") {
       const id = String(body.id || "");
       const status = String(body.status || "");
