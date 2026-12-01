@@ -1534,6 +1534,83 @@ $('activationTable').addEventListener('click',async e=>{
 $('withdrawalTable').addEventListener('click',async e=>{const b=e.target.closest('[data-withdraw-action]');if(!b)return;const row=b.closest('[data-withdrawal]'),decision=b.dataset.withdrawAction;if(!confirm('Confirm '+decision.replace('_',' ')+' for this withdrawal?'))return;let provider_reference='';if(decision==='paid'){provider_reference=String(prompt('Enter the genuine mobile-money transaction reference:')||'').trim();if(provider_reference.length<5){alert('A valid transaction reference is required.');return;}}const note=prompt('Optional administrator note:');if(note===null)return;b.disabled=true;try{const r=await adminAction({action:'review_withdrawal',id:row.dataset.withdrawal,status:decision,note,provider_reference});alert(r.message||'Withdrawal decision saved.');await loadWithdrawals();await loadOverview();}catch(err){alert(err.message);b.disabled=false;}});
 if(adminSupabase){adminSupabase.auth.getSession().then(({data,error})=>{if(error){showLogin();return;}if(data.session)requireAdmin(data.session);else showLogin();});adminSupabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showLogin();});}else{showLogin();setMsg('loginMessage',supabaseInitError||'Sign-in service did not load. Check your connection and try again; your details will stay on this page.',true);}
 </script>
+
+<!-- Restored the established GenZBag admin pastel-gradient glass design. -->
+<style id="genzbag-global-pastel-theme">
+:root{--genzbag-platform-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--admin-ink:#202333;--admin-muted:#596078}
+html,body{min-height:100%;background:var(--genzbag-platform-gradient)!important;background-attachment:fixed!important;color:var(--admin-ink)!important}
+body{background-image:var(--genzbag-platform-gradient)!important;background-repeat:no-repeat;background-size:cover;background-attachment:fixed!important}
+.top,.side{background:rgba(255,255,255,.82)!important;color:var(--admin-ink)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.layout,.main{background:transparent!important;color:var(--admin-ink)!important}
+.metric,.panel,.login-card,.modal-card,.table-wrap,.notice{background:rgba(255,255,255,.84)!important;color:var(--admin-ink)!important;border:1px solid rgba(255,255,255,.94)!important;box-shadow:0 12px 32px rgba(55,50,90,.09)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand,.page-head h1,.panel h2,.login-card h1,.modal-card h2,.nav{color:var(--admin-ink)!important}.top-right,.page-head p,.muted,.empty,.side-label{color:var(--admin-muted)!important}
+.nav:hover,.nav.active{background:rgba(255,255,255,.9)!important;color:#5146a8!important;border-color:rgba(104,87,180,.22)!important}
+th{background:rgba(232,229,255,.72)!important;color:#443b83!important}td{color:#303449!important}
+.login-wrap{background:transparent!important}
+@media(prefers-reduced-transparency:reduce){.top,.side,.metric,.panel,.login-card,.modal-card,.table-wrap,.notice{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
+</style>
+
+<style id="genzbag-admin-live-theme-override-v2">
+:root{color-scheme:light;--bg:#f7f5ff;--panel:rgba(255,255,255,.88);--panel2:rgba(255,255,255,.94);--line:rgba(104,94,150,.18);--text:#202333;--muted:#596078;--gold:#6656a8;--gold2:#5146a8;--green:#28734c;--red:#b93855}
+html,body{min-height:100%;background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-attachment:fixed!important;color:#202333!important}
+body{background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;color:#202333!important}
+.shell,.layout,.main{background:transparent!important;color:#202333!important}
+.top,.side{background:rgba(255,255,255,.86)!important;color:#202333!important;border-color:rgba(255,255,255,.95)!important;box-shadow:0 8px 28px rgba(55,50,90,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand,.side-label,.nav a,.nav button,.top :is(span,a,button){color:#202333!important}
+.nav a.active,.nav button.active,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.95)!important;color:#5146a8!important}
+.panel,.metric,.login-card,.modal-card,.chart-panel,.task-form-panel,.task-list-panel,.task-review-panel,.finance-report-panel,.finance-statement-card,.withdrawal-diagram-card,.recent-panel,.queue-panel,.table-wrap,.notice{background:rgba(255,255,255,.88)!important;color:#202333!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 12px 32px rgba(55,50,90,.09)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span),.login-card :is(h1,h2,h3,h4,p,label,small,strong,span),.chart-panel :is(h1,h2,h3,h4,p,label,small,strong,span){color:#202333!important}
+input,select,textarea{background:#fff!important;color:#202333!important;border-color:rgba(104,94,150,.22)!important}
+input::placeholder,textarea::placeholder{color:#73788c!important}
+.btn:not(.danger),button.secondary{color:#342d62!important;border-color:rgba(104,94,150,.24)!important}
+@media(prefers-reduced-transparency:reduce){.top,.side,.panel,.metric,.login-card,.modal-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
+</style>
+
+<style id="genzbag-admin-full-dashboard-theme-v3">
+/* Apply the same platform-wide canvas and consistent glass surfaces to every admin page. */
+:root{color-scheme:light;--gb-admin-canvas:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--gb-admin-ink:#202333;--gb-admin-muted:#62677b;--gb-admin-surface:rgba(255,255,255,.92);--gb-admin-line:rgba(91,83,130,.16);--gb-admin-shadow:0 10px 28px rgba(47,43,76,.09)}
+html,body{min-height:100%;background:var(--gb-admin-canvas)!important;background-attachment:fixed!important;background-repeat:no-repeat!important;background-size:cover!important;color:var(--gb-admin-ink)!important}
+body{background-image:var(--gb-admin-canvas)!important}
+#appView,.layout,.main,.page,.page-head,.overview-intro,.grid,.metrics-grid,.overview-chart-grid,.overview-bottom-grid,.finance-analysis-grid{background:transparent!important;color:var(--gb-admin-ink)!important}
+.top,.side{background:rgba(255,255,255,.9)!important;color:var(--gb-admin-ink)!important;border-color:rgba(255,255,255,.97)!important;box-shadow:0 6px 24px rgba(47,43,76,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand,.side-label,.nav a,.nav button,.top :is(span,a,button){color:var(--gb-admin-ink)!important}
+.nav a.active,.nav button.active,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.97)!important;color:#5146a8!important;border-color:rgba(112,99,177,.2)!important}
+#appView [class*="panel"],#appView [class*="card"],#appView [class*="metric"],#appView [class*="callout"],#appView [class*="notice"],#appView [class*="queue"],#appView [class*="chart"],#appView [class*="snapshot"],#appView [class*="statement"],#appView [class*="diagram"],#appView [class*="highlight"],#appView [class*="recent"],
+.panel,.metric,.login-card,.modal-card,.chart-panel,.task-form-panel,.task-list-panel,.task-review-panel,.finance-report-panel,.finance-statement-card,.withdrawal-diagram-card,.recent-panel,.queue-panel,.table-wrap,.notice,.finance-snapshot-callout,.finance-netprofit-notice,.finance-statement-highlight{
+ background:var(--gb-admin-surface)!important;background-image:none!important;color:var(--gb-admin-ink)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:var(--gb-admin-shadow)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px
+}
+#appView :is(h1,h2,h3,h4,p,label,small,strong,span,.muted,.eyebrow,.page-head),.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span){color:var(--gb-admin-ink)!important;-webkit-text-fill-color:var(--gb-admin-ink)!important}
+#appView .muted,#appView small,#appView .eyebrow{color:var(--gb-admin-muted)!important;-webkit-text-fill-color:var(--gb-admin-muted)!important}
+#appView input,#appView select,#appView textarea{background:rgba(255,255,255,.98)!important;color:var(--gb-admin-ink)!important;border:1px solid var(--gb-admin-line)!important}
+#appView input::placeholder,#appView textarea::placeholder{color:#73788c!important}
+#appView table,#appView thead,#appView tbody,#appView tr{color:var(--gb-admin-ink)!important}
+#appView th{background:rgba(245,244,251,.95)!important;color:#34364a!important}
+#appView td{color:var(--gb-admin-ink)!important;border-color:var(--gb-admin-line)!important}
+#appView .status,#appView .badge{font-weight:700}
+@media(max-width:760px){#appView [class*="panel"],#appView [class*="card"],#appView [class*="metric"]{border-radius:14px}}
+@media(prefers-reduced-transparency:reduce){.top,.side,#appView [class*="panel"],#appView [class*="card"],#appView [class*="metric"]{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.98)!important}}
+</style>
+
+<style id="genzbag-admin-exact-platform-design-v4">
+:root{--gb-exact-gradient:linear-gradient(90deg, #C9C6FF 0%, #FFC9E8 35%, #FFF3B0 70%, #C8F7D4 100%);--gb-exact-ink:#171717;--gb-exact-muted:#55545d;--gb-exact-card:rgba(255,255,255,.91);--gb-exact-border:rgba(255,255,255,.88);--gb-exact-shadow:0 8px 22px rgba(30,35,55,.09)}
+html,body{min-height:100%!important;background:var(--gb-exact-gradient)!important;background-image:var(--gb-exact-gradient)!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-size:cover!important;background-color:transparent!important;color:var(--gb-exact-ink)!important}
+#appView,.layout,.main,.page,.page-head,.overview-intro,.grid,.metrics-grid,.overview-chart-grid,.overview-bottom-grid,.finance-analysis-grid,.page>section,.page>div{background:transparent!important;background-image:none!important;color:var(--gb-exact-ink)!important}
+.top,.side{background:rgba(255,255,255,.70)!important;background-image:none!important;color:var(--gb-exact-ink)!important;border-color:var(--gb-exact-border)!important;box-shadow:0 6px 24px rgba(30,35,55,.07)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand,.side-label,.side-footer,.nav a,.nav button,.top :is(span,a,button){color:var(--gb-exact-ink)!important}
+.nav a.active,.nav button.active,.nav a:hover,.nav button:hover{background:rgba(255,255,255,.88)!important;color:#5146a8!important}
+#appView [class*="panel"],#appView [class*="card"],#appView [class*="metric"],#appView [class*="callout"],#appView [class*="notice"],#appView [class*="queue"],#appView [class*="chart"],#appView [class*="snapshot"],#appView [class*="statement"],#appView [class*="diagram"],#appView [class*="highlight"],#appView [class*="recent"],
+.panel,.metric,.login-card,.modal-card,.chart-panel,.task-form-panel,.task-list-panel,.task-review-panel,.finance-report-panel,.finance-statement-card,.withdrawal-diagram-card,.recent-panel,.queue-panel,.table-wrap,.notice,.finance-snapshot-callout,.finance-netprofit-notice,.finance-statement-highlight{
+ background:var(--gb-exact-card)!important;background-image:none!important;color:var(--gb-exact-ink)!important;border:1px solid var(--gb-exact-border)!important;box-shadow:var(--gb-exact-shadow)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+#appView :is(h1,h2,h3,h4,p,label,small,strong,span,.muted,.eyebrow),.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span){color:var(--gb-exact-ink)!important;-webkit-text-fill-color:var(--gb-exact-ink)!important}
+#appView .muted,#appView small{color:var(--gb-exact-muted)!important;-webkit-text-fill-color:var(--gb-exact-muted)!important}
+#appView input,#appView select,#appView textarea{background:rgba(255,255,255,.97)!important;color:var(--gb-exact-ink)!important;border:1px solid rgba(80,75,110,.20)!important}
+#appView th{background:rgba(255,255,255,.96)!important;color:var(--gb-exact-ink)!important}
+#appView td{color:var(--gb-exact-ink)!important;border-color:rgba(80,75,110,.16)!important}
+footer,.side-footer,.terminal-footer{background:var(--gb-exact-gradient)!important;background-image:var(--gb-exact-gradient)!important;background-color:transparent!important;color:var(--gb-exact-ink)!important;border-color:rgba(255,255,255,.82)!important}
+footer :is(p,span,small,strong,a),.side-footer :is(p,span,small,strong,a),.terminal-footer :is(p,span,small,strong,a){color:var(--gb-exact-ink)!important;-webkit-text-fill-color:var(--gb-exact-ink)!important}
+@media(prefers-reduced-transparency:reduce){.top,.side,#appView [class*="panel"],#appView [class*="card"],#appView [class*="metric"]{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.88)!important}}
+</style>
 </body>
 </html>
 <!-- Pages deployment refresh: 2026-11-26 -->
