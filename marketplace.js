@@ -14,15 +14,35 @@ function renderListings(){
  const rows=allListings.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(!q||[x.title,x.description,x.store_name,x.listing_type].join(' ').toLowerCase().includes(q)));
  $('marketListingCount').textContent=rows.length+' listings';
  if(!rows.length){host.innerHTML='<div class="market-empty market-panel" style="grid-column:1/-1">No approved listings match your search yet. Sellers can apply to open a shop and submit products for review.</div>';return;}
- host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="${esc(x.id)}">Buy now</button></article>').join('');
+ host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="'+esc(x.id)+'">Buy now</button></article>').join('');
 }
 async function loadMine(){
  const host=$('marketMyListings');if(!host)return;
- if(!user){host.textContent='Sign in to view your listings.';return;}
- const {data,error}=await sb.from('marketplace_listings').select('id,title,listing_type,price_amount,currency,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50);
- if(error){host.textContent='Your listings could not be loaded: '+error.message;return;}
- if(!data?.length){host.innerHTML='<div class="market-empty">You have not submitted any listings yet.</div>';return;}
- host.innerHTML='<div class="market-table-wrap"><table class="market-table"><thead><tr><th>Listing</th><th>Type</th><th>Price</th><th>Status</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td></tr>').join('')+'</tbody></table></div>';
+ if(!user){host.textContent='Sign in to view your Marketplace orders and shop.';return;}
+ const [listingsQ,ordersQ,salesQ,ledgerQ,payoutsQ]=await Promise.all([
+  sb.from('marketplace_listings').select('id,title,listing_type,price_amount,currency,status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50),
+  sb.from('marketplace_orders').select('id,order_number,currency,total_amount,status,payment_status,created_at').eq('customer_id',user.id).order('created_at',{ascending:false}).limit(50),
+  sb.from('marketplace_order_items').select('id,order_id,title_snapshot,quantity,unit_price,seller_net,fulfilment_status,created_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(100),
+  sb.from('marketplace_seller_ledger').select('entry_type,direction,amount,currency,created_at,note').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(200),
+  sb.from('marketplace_withdrawals').select('id,amount,currency,payout_method,status,provider_reference,created_at,paid_at').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ for(const q of [listingsQ,ordersQ,salesQ,ledgerQ,payoutsQ])if(q.error){host.textContent='Marketplace account details could not be loaded: '+q.error.message;return;}
+ const listings=listingsQ.data||[],orders=ordersQ.data||[],sales=salesQ.data||[],ledger=ledgerQ.data||[],payouts=payoutsQ.data||[];
+ const netByCurrency={};
+ ledger.forEach(x=>{const c=x.currency||'UGX';netByCurrency[c]=(netByCurrency[c]||0)+(x.direction==='credit'?Number(x.amount):-Number(x.amount));});
+ const section=(title,body)=>'<section class="market-panel" style="margin:16px 0;padding:16px"><h3 style="margin:0 0 12px">'+title+'</h3>'+body+'</section>';
+ const table=(headers,rows)=>rows.length?'<div class="market-table-wrap"><table class="market-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<div class="market-empty">No records yet.</div>';
+ const orderRows=orders.map(x=>'<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
+ const saleRows=sales.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td></tr>');
+ const listingRows=listings.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td></tr>');
+ const ledgerRows=ledger.slice(0,30).map(x=>'<tr><td>'+esc(x.entry_type.replace(/_/g,' '))+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
+ const payoutRows=payouts.map(x=>'<tr><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.provider_reference||'—')+'</td></tr>');
+ const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
+ host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+
+ section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment'],saleRows))+
+ section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Ledger balance is based only on recorded Marketplace ledger entries. Earnings are not released until order completion is implemented and verified.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows))+
+ section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
+ section('My Listings',table(['Listing','Type','Price','Status'],listingRows));
 }
 async function refreshSeller(){
  const status=$('marketSellerStatus'),form=$('marketSellerForm'),panel=$('marketCreateListingPanel');
