@@ -123,13 +123,13 @@ $('marketMyListings')?.addEventListener('click',async e=>{
  try{
   if(fulfil){
    const note=prompt('Optional update for the customer (do not enter private information):')||'';
-   const {error}=await sb.rpc('marketplace_update_item_fulfilment',{p_order_item_id:fulfil.dataset.marketFulfil,p_next_status:fulfil.dataset.nextStatus,p_seller_note:note});
-   if(error)throw error;
+   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'update_fulfilment',order_item_id:fulfil.dataset.marketFulfil,next_status:fulfil.dataset.nextStatus,seller_note:note}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
    alert('Order item updated.');
   }else{
    if(!window.confirm('Confirm that you received this item and it is complete?'))return;
-   const {error}=await sb.rpc('marketplace_confirm_item_completion',{p_order_item_id:confirmButton.dataset.marketConfirm});
-   if(error)throw error;
+   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'confirm_completion',order_item_id:confirmButton.dataset.marketConfirm}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
    alert('Completion confirmed. The seller earnings have been released to the Marketplace ledger.');
   }
   await loadMine();
@@ -144,9 +144,9 @@ $('marketMyListings')?.addEventListener('submit',async e=>{
   const amount=Number($('marketPayoutAmount').value),currency=$('marketPayoutCurrency').value,phone=$('marketPayoutPhone').value.trim();
   if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a valid whole-number amount.');
   if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone))throw Error('Enter a valid mobile-money number.');
-  const {data,error}=await sb.rpc('marketplace_request_seller_withdrawal',{p_amount:amount,p_currency:currency,p_payout_method:'mobile_money',p_payout_details:{phone_number:phone}});
-  if(error)throw error;
-  const request=Array.isArray(data)?data[0]:data;
+  const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'request_withdrawal',amount,currency,payout_method:'mobile_money',payout_details:{phone_number:phone}}});
+  if(error)throw error;if(data?.error)throw Error(data.error);
+  const request=data?.result||{};
   alert('Payout request submitted. Status: '+(request?.withdrawal_status||'pending')+'. The amount has been reserved for admin review.');
   await loadMine();
  }catch(error){alert('Payout request failed: '+(error.message||'Please try again.'));}
