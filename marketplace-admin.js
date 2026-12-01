@@ -17,6 +17,22 @@ async function loadMarketplaceAdmin(){
  ]);
  for(const q of [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ,disputesQ,refundsQ])if(q.error)throw q.error;
  const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[],payouts=payoutsQ.data||[],disputes=disputesQ.data||[],refunds=refundsQ.data||[];
+ const {data:financeData,error:financeError}=await sb.functions.invoke('admin-management',{body:{action:'get_marketplace_financial_summary'}});
+ const finance=financeData?.summary||null;
+ const financeHost=$('marketAdminFinance');
+ if(financeHost){
+  if(financeError||financeData?.error||!finance){
+   financeHost.innerHTML='<div class="empty">Financial reconciliation could not be loaded. '+esc(financeData?.error||financeError?.message||'Try refreshing.')+'</div>';
+  }else{
+   const totals=finance.currency_totals||[];
+   const rows=totals.map(x=>'<tr><td><strong>'+esc(x.currency)+'</strong></td><td>'+money(x.gross_collections,x.currency)+'</td><td>'+money(x.recorded_refunds,x.currency)+'</td><td>'+money(x.net_after_recorded_refunds,x.currency)+'</td><td>'+money(x.commission_gross,x.currency)+'</td><td>'+money(x.commission_refunded,x.currency)+'</td><td>'+money(x.seller_ledger_net,x.currency)+'</td><td>'+money(x.paid_manual_payouts,x.currency)+'</td><td>'+money(x.pending_payout_reservations,x.currency)+'</td></tr>');
+   const counts=finance.counts||{};
+   financeHost.innerHTML='<div class="grid metrics-grid"><article class="metric"><small>Total orders</small><strong>'+Number(counts.orders_total||0)+'</strong></article><article class="metric"><small>Paid / refunded orders</small><strong>'+Number(counts.orders_paid||0)+'</strong></article><article class="metric"><small>Pending payments</small><strong>'+Number(counts.orders_pending_payment||0)+'</strong></article><article class="metric"><small>Open disputes</small><strong>'+Number(counts.open_disputes||0)+'</strong></article><article class="metric"><small>Refund records</small><strong>'+Number(counts.refund_records||0)+'</strong></article><article class="metric"><small>Open payout requests</small><strong>'+Number(counts.payout_requests_open||0)+'</strong></article></div>'+
+   table(['Currency','Gross collections','Recorded refunds','Net after refunds','Gross commission','Commission reversed','Seller ledger net','Paid manual payouts','Reserved payouts'],rows)+
+   '<div class="notice" style="margin-top:14px"><strong>Reconciliation notes:</strong> '+esc(finance.refund_basis||'Refunds are manually recorded.')+' Cash position: '+esc(finance.cash_position||'Not available.')+' Figures are ledger/provider records, not proof of cash reserves. Reconcile against provider statements and bank/mobile-money records.</div><small class="muted">Generated '+new Date(finance.generated_at).toLocaleString()+'</small>';
+  }
+ }
+
  const refundByItem=Object.fromEntries(refunds.map(x=>[x.order_item_id,x]));
  $('marketAdminSellerCount').textContent=sellers.filter(x=>x.status==='pending_review').length;
  $('marketAdminPendingCount').textContent=listings.filter(x=>x.status==='pending_review').length;
