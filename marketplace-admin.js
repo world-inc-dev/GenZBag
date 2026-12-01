@@ -10,10 +10,11 @@ async function loadMarketplaceAdmin(){
   sb.from('marketplace_sellers').select('user_id,store_name,store_description,country_code,status,created_at,review_note').order('created_at',{ascending:false}).limit(100),
   sb.from('marketplace_listings').select('id,seller_id,title,listing_type,price_amount,currency,status,created_at,rejection_note').order('created_at',{ascending:false}).limit(150),
   sb.from('marketplace_categories').select('id,name,slug,commission_rate,is_active,listing_type').order('sort_order'),
-  sb.from('marketplace_orders').select('id',{count:'exact',head:true})
+  sb.from('marketplace_orders').select('id',{count:'exact',head:true}),
+  sb.from('marketplace_withdrawals').select('id,seller_id,amount,currency,payout_method,payout_details,status,provider_reference,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
- for(const q of [sellersQ,listingsQ,catsQ,ordersQ])if(q.error)throw q.error;
- const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[];
+ for(const q of [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ])if(q.error)throw q.error;
+ const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[],payouts=payoutsQ.data||[];
  $('marketAdminSellerCount').textContent=sellers.filter(x=>x.status==='pending_review').length;
  $('marketAdminPendingCount').textContent=listings.filter(x=>x.status==='pending_review').length;
  $('marketAdminApprovedCount').textContent=listings.filter(x=>x.status==='approved').length;
@@ -22,6 +23,11 @@ async function loadMarketplaceAdmin(){
  const sellerNames=Object.fromEntries(sellers.map(x=>[x.user_id,x.store_name]));
  $('marketAdminListings').innerHTML=table(['Listing','Seller','Type','Price','Status','Actions'],listings.map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><small>'+esc(x.id)+'</small></td><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+(x.status==='pending_review'?'<div class="actions"><button class="btn" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="rejected">Reject</button></div>':(x.status==='approved'?'<button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="suspended">Suspend</button>':'<button class="btn secondary" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button>'))+'</td></tr>'));
  $('marketAdminCategories').innerHTML=table(['Category','Listing type','Commission %','Status','Action'],cats.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong></td><td>'+esc(x.listing_type)+'</td><td><input aria-label="Commission for '+esc(x.name)+'" type="number" min="0" max="30" step="0.5" value="'+Number(x.commission_rate)+'" id="market-rate-'+esc(x.id)+'" style="width:82px;padding:7px;border:1px solid #dce5de;border-radius:8px"></td><td>'+ (x.is_active?'Active':'Inactive')+'</td><td><button class="btn secondary" data-market-category="'+esc(x.id)+'">Save rate</button></td></tr>'));
+ $('marketAdminPayouts').innerHTML=table(['Seller','Amount','Destination','Status','Requested'],payouts.map(x=>{
+  const details=x.payout_details||{};
+  const destination=x.payout_method==='mobile_money'?(details.phone_number||'Mobile money'):[details.bank_name,details.account_name,details.account_number].filter(Boolean).join(' · ')||'Bank transfer';
+  return '<tr><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(destination)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>';
+ }));
 }
 document.addEventListener('click',async e=>{
  const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]');
