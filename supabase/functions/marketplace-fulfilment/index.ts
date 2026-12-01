@@ -42,6 +42,27 @@ Deno.serve(async (req: Request) => {
     const itemId = String(body?.order_item_id || "");
     if (!UUID.test(itemId)) return json({ error: "A valid order item is required." }, 400);
 
+    if (action === "get_shipping_details") {
+      const { data: item, error: itemError } = await admin.from("marketplace_order_items")
+        .select("id,order_id,seller_id,listing_type").eq("id", itemId).maybeSingle();
+      if (itemError || !item) return json({ error: "Order item was not found." }, 404);
+      if (item.seller_id !== caller.id || item.listing_type !== "physical") {
+        return json({ error: "You are not authorised to view these delivery details." }, 403);
+      }
+      const { data: order, error: orderError } = await admin.from("marketplace_orders")
+        .select("customer_id,payment_status,shipping_details").eq("id", item.order_id).maybeSingle();
+      if (orderError || !order || !["verified", "partially_refunded"].includes(order.payment_status)) {
+        return json({ error: "Verified paid order details are unavailable." }, 409);
+      }
+      const details = order.shipping_details && typeof order.shipping_details === "object" ? order.shipping_details : {};
+      return json({ ok: true, shipping_details: {
+        recipient_name: String(details.recipient_name || ""),
+        address: String(details.address || ""),
+        district: String(details.district || ""),
+        contact_phone: String(details.contact_phone || ""),
+      }});
+    }
+
     if (action === "update_fulfilment") {
       const nextStatus = String(body?.next_status || "");
       const note = String(body?.seller_note || "").trim().slice(0, 1000);
