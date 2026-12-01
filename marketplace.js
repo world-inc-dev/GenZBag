@@ -28,6 +28,9 @@ async function loadMine(){
  ]);
  for(const q of [listingsQ,ordersQ,salesQ,ledgerQ,payoutsQ])if(q.error){host.textContent='Marketplace account details could not be loaded: '+q.error.message;return;}
  const listings=listingsQ.data||[],orders=ordersQ.data||[],sales=salesQ.data||[],ledger=ledgerQ.data||[],payouts=payoutsQ.data||[];
+ const refundsQ=orders.length?await sb.from('marketplace_refunds').select('id,order_id,order_item_id,amount,currency,refund_method,external_reference,status,created_at').in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}):{data:[],error:null};
+ if(refundsQ.error){host.textContent='Refund history could not be loaded: '+refundsQ.error.message;return;}
+ const customerRefunds=refundsQ.data||[];
  const orderItemsQ=orders.length?await sb.from('marketplace_order_items').select('id,order_id,title_snapshot,listing_type,quantity,fulfilment_status,seller_id').in('order_id',orders.map(x=>x.id)):{data:[],error:null};
  if(orderItemsQ.error){host.textContent='Order items could not be loaded: '+orderItemsQ.error.message;return;}
  const customerItems=orderItemsQ.data||[];
@@ -41,7 +44,13 @@ async function loadMine(){
  ledger.forEach(x=>{const c=x.currency||'UGX';netByCurrency[c]=(netByCurrency[c]||0)+(x.direction==='credit'?Number(x.amount):-Number(x.amount));});
  const section=(title,body)=>'<section class="market-panel" style="margin:16px 0;padding:16px"><h3 style="margin:0 0 12px">'+title+'</h3>'+body+'</section>';
  const table=(headers,rows)=>rows.length?'<div class="market-table-wrap"><table class="market-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<div class="market-empty">No records yet.</div>';
- const orderRows=orders.map(x=>'<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
+ const refundsByOrder={};customerRefunds.forEach(x=>{(refundsByOrder[x.order_id] ||= []).push(x);});
+ const orderRows=orders.map(x=>{
+  const orderRefunds=refundsByOrder[x.id]||[];
+  const refundTotal=orderRefunds.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  const refundLabel=refundTotal?money(refundTotal,x.currency)+' recorded':'—';
+  return '<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(refundLabel)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>';
+ });
  const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td><td>'+(!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—')+'</td></tr>');
  const saleRows=sales.map(x=>{
   let action='—';
@@ -59,7 +68,8 @@ async function loadMine(){
  const ledgerRows=ledger.slice(0,30).map(x=>'<tr><td>'+esc(x.entry_type.replace(/_/g,' '))+'</td><td>'+esc(x.direction)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
  const payoutRows=payouts.map(x=>'<tr><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.provider_reference||'—')+'</td></tr>');
  const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
- host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Date'],orderRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Confirm','Issue'],customerItemRows))+section('Dispute history',table(['Item','Reason','Description','Seller response','Status','Action'],disputeRows))+
+ const refundRows=customerRefunds.map(x=>'<tr><td>'+esc(x.order_item_id.slice(0,8).toUpperCase())+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.refund_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.external_reference)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
+ host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Refunds','Date'],orderRows))+section('Refund tracking',table(['Order item','Amount','Method','Record status','Transfer reference','Date'],refundRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Confirm','Issue'],customerItemRows))+section('Dispute history',table(['Item','Reason','Description','Seller response','Status','Action'],disputeRows))+
  section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment','Action'],saleRows))+
  section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Only completed and released Marketplace earnings can be requested. Payouts are reviewed and sent manually by the admin.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows)+(seller?.status==='approved'?'<form id="marketPayoutRequestForm" style="display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px"><h4>Request a manual payout</h4><label>Amount<input id="marketPayoutAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label>Currency<select id="marketPayoutCurrency" style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px">'+[...new Set(['UGX',...ledger.map(x=>x.currency)])].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>Mobile-money number<input id="marketPayoutPhone" type="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><button class="market-button" type="submit">Submit payout request</button><p style="font-size:11px;color:#64748b">Submitting reserves the amount. It does not send money automatically.</p></form>':'<p style="font-size:12px;color:#64748b;margin-top:10px">Seller approval is required before requesting payouts.</p>'))+
  section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
