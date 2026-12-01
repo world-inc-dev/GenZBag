@@ -23,14 +23,19 @@ async function loadMarketplaceAdmin(){
  const sellerNames=Object.fromEntries(sellers.map(x=>[x.user_id,x.store_name]));
  $('marketAdminListings').innerHTML=table(['Listing','Seller','Type','Price','Status','Actions'],listings.map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><small>'+esc(x.id)+'</small></td><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+(x.status==='pending_review'?'<div class="actions"><button class="btn" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="rejected">Reject</button></div>':(x.status==='approved'?'<button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="suspended">Suspend</button>':'<button class="btn secondary" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button>'))+'</td></tr>'));
  $('marketAdminCategories').innerHTML=table(['Category','Listing type','Commission %','Status','Action'],cats.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong></td><td>'+esc(x.listing_type)+'</td><td><input aria-label="Commission for '+esc(x.name)+'" type="number" min="0" max="30" step="0.5" value="'+Number(x.commission_rate)+'" id="market-rate-'+esc(x.id)+'" style="width:82px;padding:7px;border:1px solid #dce5de;border-radius:8px"></td><td>'+ (x.is_active?'Active':'Inactive')+'</td><td><button class="btn secondary" data-market-category="'+esc(x.id)+'">Save rate</button></td></tr>'));
- $('marketAdminPayouts').innerHTML=table(['Seller','Amount','Destination','Status','Requested'],payouts.map(x=>{
+ $('marketAdminPayouts').innerHTML=table(['Seller','Amount','Destination','Status','Requested','Admin actions'],payouts.map(x=>{
   const details=x.payout_details||{};
   const destination=x.payout_method==='mobile_money'?(details.phone_number||'Mobile money'):[details.bank_name,details.account_name,details.account_number].filter(Boolean).join(' · ')||'Bank transfer';
-  return '<tr><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(destination)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>';
+  let actions='';
+  if(x.status==='pending')actions='<button class="btn secondary" data-market-payout="'+esc(x.id)+'" data-decision="under_review">Review</button> <button class="btn" data-market-payout="'+esc(x.id)+'" data-decision="approved">Approve</button> <button class="btn danger" data-market-payout="'+esc(x.id)+'" data-decision="rejected">Reject</button>';
+  else if(x.status==='under_review')actions='<button class="btn" data-market-payout="'+esc(x.id)+'" data-decision="approved">Approve</button> <button class="btn danger" data-market-payout="'+esc(x.id)+'" data-decision="rejected">Reject</button>';
+  else if(x.status==='approved')actions='<button class="btn" data-market-payout="'+esc(x.id)+'" data-decision="processing">Mark processing</button>';
+  else if(x.status==='processing')actions='<button class="btn" data-market-payout="'+esc(x.id)+'" data-decision="paid">Record paid</button>';
+  return '<tr><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(destination)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><div class="actions">'+(actions||'—')+'</div></td></tr>';
  }));
 }
 document.addEventListener('click',async e=>{
- const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]');
+ const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]'),payoutBtn=e.target.closest('[data-market-payout]');
  try{
   if(sellerBtn){
    const user=await requireAdmin(),id=sellerBtn.dataset.marketSeller,decision=sellerBtn.dataset.decision;
@@ -47,6 +52,20 @@ document.addEventListener('click',async e=>{
    const patch={status:decision,rejection_note:note,approved_by:decision==='approved'?user.id:null,approved_at:decision==='approved'?new Date().toISOString():null};
    const {error}=await sb.from('marketplace_listings').update(patch).eq('id',id);
    if(error)throw error;await loadMarketplaceAdmin();
+  }else if(payoutBtn){
+   await requireAdmin();
+   const id=payoutBtn.dataset.marketPayout,status=payoutBtn.dataset.decision;
+   const note=status==='rejected'?(prompt('Reason for rejecting this payout request:')||''): '';
+   let providerReference='';
+   if(status==='paid'){
+    if(!confirm('Confirm that the transfer has already been completed outside GenZBag? Only then record it as paid.'))return;
+    providerReference=(prompt('Enter the actual mobile-money or bank transaction reference:')||'').trim();
+    if(providerReference.length<5)throw Error('A valid completed-payment reference is required.');
+   }else if(!confirm('Change this Marketplace payout to '+status.replace(/_/g,' ')+'?'))return;
+   payoutBtn.disabled=true;
+   const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'review_marketplace_withdrawal',id,status,note,provider_reference:providerReference}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
+   alert(data?.message||'Marketplace payout updated.');await loadMarketplaceAdmin();
   }else if(catBtn){
    await requireAdmin();const id=catBtn.dataset.marketCategory,rate=Number($('market-rate-'+id).value);
    if(!Number.isFinite(rate)||rate<0||rate>30)throw Error('Commission must be between 0 and 30 percent.');
