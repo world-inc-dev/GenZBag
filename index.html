@@ -13785,5 +13785,884 @@ html body #genzActivationGate svg {
 }
 </style>
 
+
+<!-- Restored the established GenZBag pastel-gradient and Category 13 glass design; Marketplace functionality retained. -->
+<style id="genzbag-global-pastel-theme">
+:root{--genzbag-platform-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--genzbag-ink:#202333;--genzbag-muted:#596078;--genzbag-glass:rgba(255,255,255,.82)}
+html,body{min-height:100%;background:var(--genzbag-platform-gradient)!important;background-attachment:fixed!important;color:var(--genzbag-ink)}
+body{background-image:var(--genzbag-platform-gradient)!important;background-repeat:no-repeat;background-size:cover;background-attachment:fixed!important}
+#app,.app,.app-shell,.main,.content,.page-content,.dashboard,.dashboard-content{background:transparent!important}
+.topbar{background:rgba(255,255,255,.86)!important;color:var(--genzbag-ink)!important;box-shadow:0 5px 22px rgba(50,48,90,.08)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sidebar{background:rgba(255,255,255,.78)!important;color:var(--genzbag-ink)!important;border-right:1px solid rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.sidebar-brand,.nav-link,.nav-label,.sidebar-footer{color:var(--genzbag-ink)!important}.nav-label{opacity:.68}.nav-link:hover,.nav-link.active{background:rgba(255,255,255,.82)!important;color:#5146a8!important}.nav-link.active{border-left-color:#8a78d8!important}
+.card,.panel,.metric,.modal-card,.genz-activation-card,.profile-card,.section-card{background:var(--genzbag-glass)!important;color:var(--genzbag-ink)!important;border:1px solid rgba(255,255,255,.94)!important;box-shadow:0 12px 32px rgba(55,50,90,.09)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card :is(h1,h2,h3,h4,p,label,small,strong,span),.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span){color:inherit}
+.genz-activation-gate{background:var(--genzbag-platform-gradient)!important;color:var(--genzbag-ink)!important}.genz-activation-card{color:var(--genzbag-ink)!important}.genz-activation-card h1,.genz-activation-card p,.genz-activation-brand,.genz-activation-fee span,.genz-activation-fee strong{color:var(--genzbag-ink)!important}.genz-activation-fee{background:rgba(255,255,255,.7)!important;border-color:rgba(255,255,255,.95)!important}
+input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{color:#73788c}
+@media(prefers-reduced-transparency:reduce){.topbar,.sidebar,.card,.panel,.metric,.modal-card,.genz-activation-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.96)!important}}
+</style>
+
+<style id="genzbag-live-theme-override-v2">
+:root{color-scheme:light;--genzbag-platform-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)}
+html,body{min-height:100%;background:var(--genzbag-platform-gradient)!important;background-attachment:fixed!important;color:#202333!important}
+body{background-image:var(--genzbag-platform-gradient)!important;background-repeat:no-repeat!important;background-size:cover!important}
+#app,.app,.app-shell,.main,.content,.page-content,.dashboard,.dashboard-content,main{background:transparent!important;color:#202333!important}
+.topbar{background:rgba(255,255,255,.9)!important;color:#202333!important;border-bottom:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 22px rgba(50,48,90,.09)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sidebar{background:rgba(255,255,255,.84)!important;color:#202333!important;border-right:1px solid rgba(255,255,255,.95)!important;box-shadow:8px 0 30px rgba(50,48,90,.05)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.sidebar-brand,.sidebar-brand *, .nav-link,.nav-label,.sidebar-footer,.topbar :is(span,a,button){color:#202333!important}
+.nav-link:hover,.nav-link.active{background:rgba(255,255,255,.94)!important;color:#5146a8!important;border-color:rgba(138,120,216,.45)!important}
+.card,.panel,.metric,.modal-card,.welcome-card,.network-card,.balance-card,.profit-box,.expenses-card,.dashboard-insights-card,.profile-card,.section-card,.member-plan-panel,.member-plan-feature,.task-card,.activity-card,.quick-action-card,.stat-card,.chart-card,.table-wrap,.empty-state{background:rgba(255,255,255,.86)!important;color:#202333!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 12px 32px rgba(55,50,90,.09)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card :is(h1,h2,h3,h4,p,label,small,strong,span),.panel :is(h1,h2,h3,h4,p,label,small,strong,span),.metric :is(h1,h2,h3,h4,p,label,small,strong,span),.welcome-card :is(h1,h2,h3,h4,p,label,small,strong,span),.network-card :is(h1,h2,h3,h4,p,label,small,strong,span),.balance-card :is(h1,h2,h3,h4,p,label,small,strong,span),.profit-box :is(h1,h2,h3,h4,p,label,small,strong,span),.expenses-card :is(h1,h2,h3,h4,p,label,small,strong,span){color:#202333!important}
+.network-card,.balance-card,.balance-card.blue,.balance-card.purple,.balance-card.red,.balance-card.green,.balance-card.orange{background:rgba(255,255,255,.88)!important;color:#202333!important}
+.network-card :is(h1,h2,h3,h4,p,span,strong,small),.balance-card :is(h1,h2,h3,h4,p,span,strong,small){color:#202333!important}
+button,.btn,.icon-btn,.genz-activation-secondary{box-shadow:0 4px 14px rgba(60,50,100,.08)}
+input,select,textarea{background:rgba(255,255,255,.96)!important;color:#202333!important;border-color:rgba(110,100,150,.22)!important}
+input::placeholder,textarea::placeholder{color:#73788c!important}
+@media(prefers-reduced-transparency:reduce){.topbar,.sidebar,.card,.panel,.metric,.modal-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)!important}}
+</style>
+
+<style id="genzbag-full-dashboard-theme-v3">
+/* Complete dashboard skin: the platform gradient is the page canvas; dashboard surfaces stay light and readable. */
+:root{color-scheme:light;--gb-canvas:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--gb-ink:#202333;--gb-muted:#62677b;--gb-surface:rgba(255,255,255,.91);--gb-line:rgba(91,83,130,.16);--gb-shadow:0 10px 28px rgba(47,43,76,.09)}
+html,body{min-height:100%;background:var(--gb-canvas)!important;background-attachment:fixed!important;background-repeat:no-repeat!important;background-size:cover!important;color:var(--gb-ink)!important}
+body{background-image:var(--gb-canvas)!important}
+#dashboard,#dashboardPage,#wallet,#teamWorkspace,#teamPage,#memberPlanPage,#activityPage,#notificationsPage,#chatPage,#uplinePage,.page-view,.page-content,.dashboard-content,.main-content,.content-area,.workspace,.feature-workspace{background:transparent!important;color:var(--gb-ink)!important}
+#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar{background:rgba(255,255,255,.88)!important;color:var(--gb-ink)!important;border-color:rgba(255,255,255,.96)!important;box-shadow:0 6px 24px rgba(47,43,76,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sidebar-brand,.sidebar-brand *,#sidebar :is(a,button,span),.sidebar :is(a,button,span),.topbar :is(a,button,span),.nav-link,.nav-label{color:var(--gb-ink)!important}
+.nav-link:hover,.nav-link.active,#sidebar .active{background:rgba(255,255,255,.96)!important;color:#5146a8!important;border-color:rgba(112,99,177,.22)!important}
+#dashboard [class*="card"],#dashboard [class*="panel"],#dashboard [class*="box"],#dashboard [class*="stat"],#dashboard [class*="metric"],#dashboard [class*="workspace"],#dashboard [class*="table"],
+.page-view [class*="card"],.page-view [class*="panel"],.page-view [class*="box"],.page-view [class*="stat"],.page-view [class*="metric"],.page-view [class*="workspace"],.page-view [class*="table"],
+#wallet [class*="card"],#wallet [class*="panel"],#teamWorkspace [class*="card"],#teamWorkspace [class*="panel"],
+.card,.panel,.metric,.welcome-card,.network-card,.balance-card,.profit-box,.expenses-card,.dashboard-insights-card,.profile-card,.section-card,.member-plan-panel,.member-plan-feature,.task-card,.activity-card,.quick-action-card,.stat-card,.chart-card,.table-wrap,.empty-state,.profile-row,.profile-stat-card,.withdraw-info-card,.feature-detail-panel,.feature-workspace,.ref-body,.schedule-row,.team-member-row,.leaderboard-stat,.challenge-launch-card,.app-promo{
+ background:var(--gb-surface)!important;background-image:none!important;color:var(--gb-ink)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:var(--gb-shadow)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px
+}
+#dashboard [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span,div),#dashboard [class*="panel"] :is(h1,h2,h3,h4,p,label,small,strong,span),
+.page-view [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span),.page-view [class*="panel"] :is(h1,h2,h3,h4,p,label,small,strong,span),
+#dashboard :is(h1,h2,h3,h4,p,label,small,.muted,.eyebrow),.page-view :is(h1,h2,h3,h4,p,label,small,.muted,.eyebrow){color:var(--gb-ink)!important;-webkit-text-fill-color:var(--gb-ink)!important}
+#dashboard .muted,#dashboard .admin-muted,#dashboard small,.page-view .muted,.page-view small{color:var(--gb-muted)!important;-webkit-text-fill-color:var(--gb-muted)!important}
+#dashboard .balance-card,#dashboard .balance-card.blue,#dashboard .balance-card.purple,#dashboard .balance-card.red,#dashboard .balance-card.green,#dashboard .balance-card.orange,#dashboard .network-card{background:var(--gb-surface)!important;background-image:none!important;color:var(--gb-ink)!important}
+#dashboard input,#dashboard select,#dashboard textarea,.page-view input,.page-view select,.page-view textarea,#wallet input,#wallet select,#wallet textarea{background:rgba(255,255,255,.97)!important;color:var(--gb-ink)!important;border:1px solid var(--gb-line)!important}
+#dashboard input::placeholder,#dashboard textarea::placeholder,.page-view input::placeholder,.page-view textarea::placeholder{color:#73788c!important}
+#dashboard button,.page-view button{border-radius:10px}
+@media(max-width:760px){#dashboard [class*="card"],.page-view [class*="card"],.page-view [class*="panel"]{border-radius:14px}}
+@media(prefers-reduced-transparency:reduce){#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar,#dashboard [class*="card"],.page-view [class*="card"],.page-view [class*="panel"]{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.98)!important}}
+</style>
+
+<style id="genzbag-exact-platform-design-v5">
+/* Force the actual fixed landing-page shell to paint the requested gradient. */
+html,body{background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-color:#C9C6FF!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-size:cover!important}
+.public-landing,#publicLanding{background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-color:#C9C6FF!important;color:#171717!important}
+.landing-main,.landing-hero,.landing-content,.landing-section,.main,#dashboard,#dashboardPage,.page-view{background:transparent!important;background-color:transparent!important;background-image:none!important;color:#171717!important}
+.public-landing footer,.public-landing .landing-footer,.public-landing .side-footer,.public-landing .terminal-footer{background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;color:#171717!important}
+</style>
+
+<style id="genzbag-exact-platform-design-v4">
+:root{--gb-exact-gradient:linear-gradient(90deg, #C9C6FF 0%, #FFC9E8 35%, #FFF3B0 70%, #C8F7D4 100%);--gb-exact-ink:#171717;--gb-exact-muted:#55545d;--gb-exact-card:rgba(255,255,255,.70);--gb-exact-border:rgba(255,255,255,.88);--gb-exact-shadow:0 8px 22px rgba(30,35,55,.09)}
+html,body{min-height:100%!important;background:var(--gb-exact-gradient)!important;background-image:var(--gb-exact-gradient)!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-size:cover!important;background-color:transparent!important;color:var(--gb-exact-ink)!important}
+body{font-family:inherit}
+#publicLanding,#dashboard,#dashboardPage,#adminPage,#wallet,#teamWorkspace,#memberPlanPage,#activityPage,#notificationsPage,#chatPage,#uplinePage,
+.page-view,.page-content,.main-content,.dashboard-content,.dashboard-main,.dashboard-shell,.app-shell,.landing-main,.landing-section,.workspace,.content-area,
+main,main>section,main>div,section:not([class*="card"]):not([class*="panel"]),.page-view>section,.page-view>main,.page-view>.content,.page-view>.page-content{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;color:var(--gb-exact-ink)!important
+}
+#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar,.landing-header,.landing-nav{
+ background:rgba(255,255,255,.70)!important;background-image:none!important;color:var(--gb-exact-ink)!important;border-color:var(--gb-exact-border)!important;box-shadow:0 6px 24px rgba(30,35,55,.07)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+#sidebar :is(a,button,span,small),.sidebar :is(a,button,span,small),.topbar :is(a,button,span),.landing-header :is(a,button,span),.landing-nav a{color:var(--gb-exact-ink)!important}
+.nav-link:hover,.nav-link.active,#sidebar .active,.nav a.active,.nav button.active{background:rgba(255,255,255,.88)!important;color:#5146a8!important}
+.card,.panel,.metric,.welcome-card,.network-card,.balance-card,.profit-box,.expenses-card,.dashboard-insights-card,.profile-card,.section-card,.member-plan-panel,.member-plan-feature,.task-card,.activity-card,.quick-action-card,.stat-card,.chart-card,.table-wrap,.empty-state,.profile-row,.profile-stat-card,.withdraw-info-card,.feature-detail-panel,.feature-workspace,.ref-body,.schedule-row,.team-member-row,.leaderboard-stat,.challenge-launch-card,.app-promo,
+#dashboardPage [class*="card"],#dashboardPage [class*="panel"],#dashboardPage [class*="metric"],#dashboardPage [class*="stat"],
+#dashboard [class*="card"],#dashboard [class*="panel"],#dashboard [class*="metric"],#dashboard [class*="stat"],
+.page-view [class*="card"],.page-view [class*="panel"],.page-view [class*="metric"],.page-view [class*="stat"],
+#wallet [class*="card"],#wallet [class*="panel"],#teamWorkspace [class*="card"],#teamWorkspace [class*="panel"]{
+ background:var(--gb-exact-card)!important;background-image:none!important;color:var(--gb-exact-ink)!important;border:1px solid var(--gb-exact-border)!important;box-shadow:var(--gb-exact-shadow)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.card :is(h1,h2,h3,h4,p,label,small,strong,span),.panel :is(h1,h2,h3,h4,p,label,small,strong,span),
+#dashboardPage :is(h1,h2,h3,h4,p,label,small,strong),#dashboard :is(h1,h2,h3,h4,p,label,small,strong),.page-view :is(h1,h2,h3,h4,p,label,small,strong),
+#dashboardPage [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span),.page-view [class*="card"] :is(h1,h2,h3,h4,p,label,small,strong,span){
+ color:var(--gb-exact-ink)!important;-webkit-text-fill-color:var(--gb-exact-ink)!important
+}
+#dashboardPage .muted,#dashboard .muted,.page-view .muted,.page-view small,.sidebar-footer{color:var(--gb-exact-muted)!important}
+#dashboardPage input,#dashboardPage select,#dashboardPage textarea,#dashboard input,#dashboard select,#dashboard textarea,.page-view input,.page-view select,.page-view textarea{
+ background:rgba(255,255,255,.97)!important;color:var(--gb-exact-ink)!important;border:1px solid rgba(80,75,110,.20)!important
+}
+#dashboardPage input::placeholder,#dashboard input::placeholder,.page-view input::placeholder,#dashboardPage textarea::placeholder{color:#666!important}
+footer,.landing-footer,.profile-page-footer,.genz-fast-footer,.sidebar-footer,.side-footer,.terminal-footer{
+ background:var(--gb-exact-gradient)!important;background-image:var(--gb-exact-gradient)!important;background-color:transparent!important;color:var(--gb-exact-ink)!important;border-color:rgba(255,255,255,.82)!important
+}
+footer :is(p,span,small,strong,a,button),.landing-footer :is(p,span,small,strong,a,button),.profile-page-footer :is(p,span,small,strong,a),.genz-fast-footer :is(p,span,small,strong,a),.sidebar-footer :is(p,span,small,strong,a),.side-footer :is(p,span,small,strong,a),.terminal-footer :is(p,span,small,strong,a){color:var(--gb-exact-ink)!important;-webkit-text-fill-color:var(--gb-exact-ink)!important}
+footer a:hover,.landing-footer a:hover{color:#5146a8!important}
+@media(prefers-reduced-transparency:reduce){#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar,.card,.panel,.page-view [class*="card"],.page-view [class*="panel"]{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.88)!important}}
+</style>
+
+<style id="genzbag-exact-platform-design-v6">
+/* Final cascade layer: this must remain after every older theme override. */
+:root{--gb-final-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);--gb-final-ink:#171717}
+html,body{min-height:100%!important;background:var(--gb-final-gradient)!important;background-image:var(--gb-final-gradient)!important;background-color:#C9C6FF!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-size:cover!important;color:var(--gb-final-ink)!important}
+body{background:var(--gb-final-gradient)!important;background-image:var(--gb-final-gradient)!important}
+.public-landing,#publicLanding{background:var(--gb-final-gradient)!important;background-image:var(--gb-final-gradient)!important;background-color:#C9C6FF!important;color:var(--gb-final-ink)!important}
+#dashboard,#dashboardPage,#wallet,#teamWorkspace,#teamPage,#memberPlanPage,#activityPage,#notificationsPage,#chatPage,#uplinePage,.page-view,.page-content,.dashboard-content,.dashboard-main,.dashboard-shell,.main-content,.content-area,.workspace,.feature-workspace,main{background:transparent!important;background-image:none!important;background-color:transparent!important;color:var(--gb-final-ink)!important}
+.public-landing :is(.landing-main,.landing-hero,.landing-content,.landing-section,.landing-container),#publicLanding :is(.landing-main,.landing-hero,.landing-content,.landing-section,.landing-container){background:transparent!important;background-image:none!important}
+#sidebar,.sidebar,.topbar,.dashboard-topbar,.mobile-topbar,.landing-header,.landing-nav{background:rgba(255,255,255,.76)!important;color:var(--gb-final-ink)!important;border-color:rgba(255,255,255,.9)!important}
+.card,.panel,.metric,.welcome-card,.network-card,.balance-card,.profit-box,.expenses-card,.dashboard-insights-card,.profile-card,.section-card,.member-plan-panel,.member-plan-feature,.task-card,.activity-card,.quick-action-card,.stat-card,.chart-card,.table-wrap,.empty-state,.profile-row,.profile-stat-card,.withdraw-info-card,.feature-detail-panel,.feature-workspace,.ref-body,.schedule-row,.team-member-row,.leaderboard-stat,.challenge-launch-card,.app-promo,#dashboard [class*="card"],#dashboard [class*="panel"],.page-view [class*="card"],.page-view [class*="panel"]{background:rgba(255,255,255,.78)!important;background-image:none!important;color:var(--gb-final-ink)!important;border:1px solid rgba(255,255,255,.92)!important;box-shadow:0 8px 22px rgba(30,35,55,.09)!important}
+html body :is(h1,h2,h3,h4,p,label,small,strong,span,.muted,.eyebrow){color:var(--gb-final-ink)}
+footer,.landing-footer,.profile-page-footer,.genz-fast-footer,.sidebar-footer,.side-footer,.terminal-footer{background:var(--gb-final-gradient)!important;background-image:var(--gb-final-gradient)!important;background-color:#C9C6FF!important;color:var(--gb-final-ink)!important}
+footer :is(p,span,small,strong,a,button),.landing-footer :is(p,span,small,strong,a,button),.profile-page-footer :is(p,span,small,strong,a),.genz-fast-footer :is(p,span,small,strong,a),.sidebar-footer :is(p,span,small,strong,a),.side-footer :is(p,span,small,strong,a),.terminal-footer :is(p,span,small,strong,a){color:var(--gb-final-ink)!important;-webkit-text-fill-color:var(--gb-final-ink)!important}
+</style>
+
+<style id="genzbag-exact-platform-design-v7">
+/* Apply the requested gradient directly to every member-app canvas layer.
+   This avoids relying on a transparent child revealing the body background. */
+:root{
+  --gb-platform-gradient:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);
+  --gb-platform-ink:#171717;
+}
+html,body{
+  min-height:100%!important;
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+  color:var(--gb-platform-ink)!important;
+}
+body{position:relative!important}
+body #dashboard,
+body main#dashboard,
+body #dashboardPage,
+body #dashboard .page-view,
+body main.main,
+body .main,
+body .page-content,
+body .dashboard-content,
+body .dashboard-main,
+body .dashboard-shell,
+body .main-content,
+body .content-area,
+body .workspace,
+body #wallet,
+body #teamWorkspace,
+body #teamPage,
+body #memberPlanPage,
+body #activityPage,
+body #notificationsPage,
+body #chatPage,
+body #uplinePage{
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  color:var(--gb-platform-ink)!important;
+}
+body #dashboardPage>section:not(.card):not(.panel),
+body .page-view>section:not(.card):not(.panel){
+  background:transparent!important;
+}
+body .card,
+body .panel,
+body .metric,
+body .welcome-card,
+body .network-card,
+body .balance-card,
+body .profit-box,
+body .expenses-card,
+body .dashboard-insights-card,
+body .profile-card,
+body .section-card,
+body .member-plan-panel,
+body .member-plan-feature,
+body .task-card,
+body .activity-card,
+body .quick-action-card,
+body .stat-card,
+body .chart-card,
+body .table-wrap,
+body .empty-state,
+body .profile-row,
+body .profile-stat-card,
+body .withdraw-info-card,
+body .feature-detail-panel,
+body .feature-workspace,
+body .ref-body,
+body .schedule-row,
+body .team-member-row,
+body .leaderboard-stat,
+body .challenge-launch-card,
+body .app-promo,
+body #dashboard [class*="card"],
+body #dashboard [class*="panel"],
+body .page-view [class*="card"],
+body .page-view [class*="panel"]{
+  background:rgba(255,255,255,.78)!important;
+  background-image:none!important;
+  color:var(--gb-platform-ink)!important;
+  border-color:rgba(255,255,255,.92)!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+}
+body #sidebar,
+body .sidebar,
+body .topbar,
+body .dashboard-topbar,
+body .mobile-topbar,
+body .landing-header,
+body .landing-nav{
+  background:rgba(255,255,255,.76)!important;
+  color:var(--gb-platform-ink)!important;
+}
+body footer,
+body .landing-footer,
+body .profile-page-footer,
+body .genz-fast-footer,
+body .sidebar-footer,
+body .side-footer,
+body .terminal-footer{
+  background:var(--gb-platform-gradient)!important;
+  background-image:var(--gb-platform-gradient)!important;
+  background-color:#C9C6FF!important;
+  color:var(--gb-platform-ink)!important;
+}
+body footer *,
+body .landing-footer *,
+body .profile-page-footer *,
+body .genz-fast-footer *,
+body .sidebar-footer *,
+body .side-footer *,
+body .terminal-footer *{
+  color:var(--gb-platform-ink)!important;
+  -webkit-text-fill-color:var(--gb-platform-ink)!important;
+}
+</style>
+
+<style id="genzbag-wallet-heading-black-v1">
+  #withdrawalRulesPanel .withdraw-page-heading .withdraw-page-kicker,
+  #withdrawalRulesPanel .withdraw-page-heading h2,
+  #withdrawalRulesPanel .withdraw-page-heading p {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    opacity: 1 !important;
+  }
+</style>
+
+<style id="genzbag-withdrawal-professional-gradient-v1">
+/* Rebuilt withdrawal workspace: same gradient canvas and translucent surfaces as the member dashboard. */
+html body #featureWorkspace.withdraw-mode{
+  width:100%!important;max-width:100%!important;margin:0!important;padding:clamp(12px,2vw,22px)!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
+  color:#171717!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #featureWorkspace.withdraw-mode>.feature-detail-panel{
+  width:100%!important;max-width:1120px!important;margin:0 auto!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
+  color:#171717!important;box-shadow:none!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
+  display:grid!important;width:100%!important;max-width:1120px!important;margin:0 auto!important;padding:0!important;
+  grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr)!important;
+  grid-template-areas:
+    "heading heading"
+    "warning warning"
+    "form balance"
+    "form rules"
+    "form safety"
+    "success success";
+  align-items:start!important;gap:14px!important;
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;color:#171717!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel[hidden]{display:none!important}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel>.withdraw-page-heading{
+  grid-area:heading;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:16px!important;margin:0!important;padding:2px 2px 5px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-kicker{
+  display:block!important;margin:0 0 6px!important;color:#444!important;
+  font-size:10px!important;font-weight:850!important;letter-spacing:1.5px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-heading h2{
+  margin:0!important;color:#000!important;-webkit-text-fill-color:#000!important;
+  font-size:clamp(25px,3vw,32px)!important;line-height:1.12!important;font-weight:850!important;letter-spacing:-.7px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-heading p{
+  margin:7px 0 0!important;color:#333!important;-webkit-text-fill-color:#333!important;
+  font-size:13px!important;line-height:1.5!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-heading-icon{
+  width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.95)!important;border-radius:15px!important;
+  background:rgba(255,255,255,.68)!important;color:#171717!important;font-size:23px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning{
+  grid-area:warning;display:flex!important;align-items:flex-start!important;gap:11px!important;
+  margin:0!important;padding:12px 14px!important;border:1px solid rgba(176,126,20,.25)!important;
+  border-radius:14px!important;background:rgba(255,248,220,.82)!important;color:#171717!important;
+  box-shadow:0 5px 16px rgba(45,35,20,.05)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning p{
+  margin:1px 0 0!important;color:#292313!important;font-size:11px!important;line-height:1.55!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning strong{color:#171717!important}
+html body #featureWorkspace.withdraw-mode .withdraw-warning-icon{
+  width:25px!important;height:25px!important;flex:0 0 25px!important;display:grid!important;place-items:center!important;
+  border:1.5px solid #a77918!important;border-radius:50%!important;color:#805b10!important;font-size:13px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-form-card,
+html body #featureWorkspace.withdraw-mode .withdraw-info-card,
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card,
+html body #featureWorkspace.withdraw-mode .withdraw-history-item,
+html body #featureWorkspace.withdraw-mode .withdraw-success-card{
+  box-sizing:border-box!important;min-width:0!important;
+  border:1px solid rgba(255,255,255,.94)!important;border-radius:17px!important;
+  background:rgba(255,255,255,.78)!important;background-image:none!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+  color:#171717!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-form-card{
+  grid-area:form;margin:0!important;padding:clamp(15px,2vw,21px)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-section-title{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  margin:0 0 15px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-eyebrow{
+  color:#555!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.1px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-section-title h3{
+  margin:4px 0 0!important;color:#171717!important;font-size:16px!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-live-pill{
+  padding:5px 9px!important;border:1px solid rgba(60,120,80,.22)!important;border-radius:20px!important;
+  background:rgba(200,247,212,.62)!important;color:#205b35!important;font-size:9px!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field{
+  display:flex!important;align-items:stretch!important;min-height:50px!important;margin:0 0 12px!important;
+  overflow:hidden!important;border:1px solid rgba(70,65,95,.2)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.9)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-currency-label{
+  min-width:62px!important;display:grid!important;place-items:center!important;
+  background:rgba(201,198,255,.72)!important;color:#171717!important;font-size:12px!important;font-weight:900!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field input{
+  width:100%!important;min-width:0!important;padding:12px 14px!important;border:0!important;outline:0!important;
+  background:transparent!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+  font-size:15px!important;font-weight:750!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-input-row{
+  display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:11px!important;
+}
+html body #featureWorkspace.withdraw-mode .feature-field{
+  display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;
+  color:#333!important;font-size:10px!important;font-weight:800!important;
+}
+html body #featureWorkspace.withdraw-mode .feature-field input,
+html body #featureWorkspace.withdraw-mode .feature-field select{
+  width:100%!important;min-width:0!important;min-height:43px!important;padding:10px 11px!important;
+  border:1px solid rgba(70,65,95,.2)!important;border-radius:10px!important;
+  background:rgba(255,255,255,.92)!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+  font-size:12px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field:focus-within,
+html body #featureWorkspace.withdraw-mode .feature-field input:focus,
+html body #featureWorkspace.withdraw-mode .feature-field select:focus{
+  outline:0!important;border-color:#7770b7!important;box-shadow:0 0 0 3px rgba(119,112,183,.13)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote{
+  margin:14px 0 0!important;padding:12px 14px!important;border:1px solid rgba(80,75,110,.14)!important;
+  border-radius:12px!important;background:rgba(255,255,255,.62)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote>div{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  padding:8px 0!important;border-bottom:1px solid rgba(80,75,110,.11)!important;
+  color:#555!important;font-size:11px!important;line-height:1.4!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote strong{
+  color:#171717!important;font-size:11px!important;font-weight:850!important;text-align:right!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-fee-row strong,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-fee-row span,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row strong,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row span{color:#9b3d45!important}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row{
+  margin-top:2px!important;border-bottom:0!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-net{
+  margin-top:3px!important;padding-top:10px!important;border-top:1px solid rgba(60,130,80,.2)!important;
+  border-bottom:0!important;color:#23643a!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-net strong{
+  color:#23643a!important;font-size:14px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-status-line{
+  margin:11px 0 7px!important;color:#454545!important;font-size:10px!important;line-height:1.5!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:5px 9px!important;
+  margin:8px 0 11px!important;padding:10px 11px!important;border:1px solid rgba(80,75,110,.12)!important;
+  border-radius:11px!important;background:rgba(255,255,255,.55)!important;color:#444!important;font-size:10px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification strong{color:#171717!important;font-size:12px!important}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification small{width:100%!important;color:#555!important;font-size:9px!important}
+html body #featureWorkspace.withdraw-mode #withdrawRequestButton{
+  display:block!important;width:100%!important;min-height:47px!important;margin:4px 0 0!important;
+  border:1px solid #242424!important;border-radius:11px!important;background:#202020!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:12px!important;font-weight:850!important;
+  box-shadow:0 6px 15px rgba(20,20,20,.13)!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawRequestButton:disabled{opacity:.48!important;cursor:not-allowed!important}
+html body #featureWorkspace.withdraw-mode .withdraw-small-note{
+  margin:9px 0 0!important;color:#555!important;font-size:9px!important;line-height:1.55!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card{
+  grid-area:balance;display:flex!important;flex-direction:column!important;gap:7px!important;
+  margin:0!important;padding:16px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card span{
+  color:#555!important;font-size:9px!important;font-weight:850!important;letter-spacing:.8px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card strong{
+  color:#171717!important;font-size:clamp(21px,3vw,27px)!important;font-weight:900!important;line-height:1.15!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid{
+  grid-area:rules;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid>.withdraw-info-card{
+  grid-area:auto!important;min-height:94px!important;justify-content:center!important;padding:13px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid .withdraw-info-card strong{font-size:16px!important}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card{
+  grid-area:safety;display:flex!important;align-items:flex-start!important;gap:11px!important;
+  margin:0!important;padding:14px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(80,75,110,.12)!important;border-radius:11px!important;
+  background:rgba(201,198,255,.48)!important;color:#171717!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card h3{
+  margin:0 0 5px!important;color:#171717!important;font-size:12px!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card p{
+  margin:0!important;color:#444!important;font-size:10px!important;line-height:1.6!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card strong{color:#171717!important;overflow-wrap:anywhere!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card{
+  grid-area:success;margin:0!important;padding:18px!important;background:rgba(255,255,255,.86)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card,
+html body #featureWorkspace.withdraw-mode .withdraw-success-card *{color:#171717!important;-webkit-text-fill-color:#171717!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-heading h3{font-size:17px!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-check{border-color:#267044!important;color:#267044!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card button{
+  background:#202020!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#202020!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-history-item{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  margin:8px 0!important;padding:12px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-history-item strong,
+html body #featureWorkspace.withdraw-mode .withdraw-history-item small{color:#171717!important}
+html body #featureWorkspace.withdraw-mode .withdraw-state{
+  width:max-content!important;padding:5px 9px!important;border:1px solid rgba(80,75,110,.16)!important;
+  border-radius:20px!important;background:rgba(255,255,255,.65)!important;color:#333!important;
+}
+html body #featureWorkspace.withdraw-mode :where(p,span,strong,small,label,h2,h3){text-shadow:none!important}
+html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
+@media(max-width:760px){
+ html body #featureWorkspace.withdraw-mode{padding:10px!important}
+ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"heading" "warning" "balance" "form" "rules" "safety" "success";
+  gap:11px!important;
+ }
+ html body #featureWorkspace.withdraw-mode .withdraw-form-card{padding:14px!important}
+}
+@media(max-width:420px){
+ html body #featureWorkspace.withdraw-mode .withdraw-input-row{grid-template-columns:minmax(0,1fr)!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-info-grid{gap:8px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-info-grid .withdraw-info-card{padding:11px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-info-grid .withdraw-info-card strong{font-size:14px!important}
+}
+</style>
+
+<style id="genzbag-withdrawal-dashboard-card-match-v2">
+/* Match the member dashboard's frosted white cards exactly; give withdrawal content room to breathe. */
+html body #featureWorkspace.withdraw-mode{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:clamp(12px,2vw,24px)!important;
+  background:transparent!important;background-image:none!important;
+  color:#171717!important;overflow:visible!important;
+}
+html body #featureWorkspace.withdraw-mode>.feature-detail-panel{
+  width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
+  display:grid!important;width:100%!important;max-width:1180px!important;min-width:0!important;
+  margin:0 auto!important;padding:0!important;gap:18px!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"heading" "warning" "balance" "rules" "form" "safety" "success";
+  align-items:stretch!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel[hidden]{display:none!important}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel>.withdraw-page-heading{
+  grid-area:heading!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:18px!important;margin:0!important;padding:4px 2px 6px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-kicker{
+  display:block!important;margin:0 0 8px!important;color:#333!important;font-size:11px!important;
+  font-weight:850!important;letter-spacing:1.5px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-heading h2{
+  margin:0!important;color:#000!important;-webkit-text-fill-color:#000!important;
+  font-size:clamp(26px,3vw,34px)!important;line-height:1.18!important;font-weight:850!important;letter-spacing:-.6px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-page-heading p{
+  max-width:620px!important;margin:9px 0 0!important;color:#333!important;-webkit-text-fill-color:#333!important;
+  font-size:14px!important;line-height:1.65!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-heading-icon{
+  width:52px!important;height:52px!important;flex:0 0 52px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.92)!important;border-radius:17px!important;
+  background:rgba(255,255,255,.78)!important;color:#171717!important;font-size:24px!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+}
+/* The same card treatment used across the dashboard: translucent white, fine white edge, soft shadow. */
+html body #featureWorkspace.withdraw-mode .withdraw-form-card,
+html body #featureWorkspace.withdraw-mode .withdraw-info-card,
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card,
+html body #featureWorkspace.withdraw-mode .withdraw-success-card,
+html body #featureWorkspace.withdraw-mode .withdraw-history-item{
+  box-sizing:border-box!important;min-width:0!important;margin:0!important;
+  border:1px solid rgba(255,255,255,.92)!important;border-radius:22px!important;
+  background:rgba(255,255,255,.78)!important;background-image:none!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+  color:#171717!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning{
+  grid-area:warning!important;display:flex!important;align-items:flex-start!important;gap:14px!important;
+  min-width:0!important;margin:0!important;padding:17px 19px!important;
+  border:1px solid rgba(255,255,255,.92)!important;border-radius:22px!important;
+  background:rgba(255,255,255,.78)!important;color:#171717!important;
+  box-shadow:0 8px 22px rgba(30,35,55,.09)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning p{
+  min-width:0!important;margin:1px 0 0!important;color:#333!important;font-size:13px!important;line-height:1.7!important;
+  overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-warning strong{color:#171717!important}
+html body #featureWorkspace.withdraw-mode .withdraw-warning-icon{
+  width:30px!important;height:30px!important;flex:0 0 30px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(70,65,95,.2)!important;border-radius:50%!important;color:#171717!important;font-size:14px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card{
+  grid-area:balance!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+  gap:9px!important;padding:20px 22px!important;min-height:112px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card span{
+  color:#444!important;font-size:11px!important;font-weight:850!important;letter-spacing:1px!important;line-height:1.5!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-card strong{
+  color:#171717!important;font-size:clamp(22px,2.5vw,29px)!important;font-weight:900!important;line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid{
+  grid-area:rules!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;min-width:0!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid>.withdraw-info-card{
+  grid-area:auto!important;min-height:105px!important;padding:18px 20px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-info-grid .withdraw-info-card strong{
+  font-size:clamp(18px,2vw,22px)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-form-card{
+  grid-area:form!important;width:100%!important;padding:clamp(20px,2.6vw,30px)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-section-title{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+  margin:0 0 22px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-eyebrow{
+  color:#555!important;font-size:11px!important;font-weight:850!important;letter-spacing:1.2px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-section-title h3{
+  margin:7px 0 0!important;color:#171717!important;font-size:19px!important;line-height:1.4!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-live-pill{
+  flex:0 0 auto!important;padding:7px 12px!important;border:1px solid rgba(60,120,80,.22)!important;
+  border-radius:22px!important;background:rgba(200,247,212,.62)!important;color:#205b35!important;
+  font-size:10px!important;font-weight:850!important;letter-spacing:.5px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field{
+  display:flex!important;align-items:stretch!important;min-height:58px!important;margin:0 0 20px!important;
+  overflow:hidden!important;border:1px solid rgba(70,65,95,.2)!important;border-radius:14px!important;
+  background:rgba(255,255,255,.9)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-currency-label{
+  min-width:76px!important;display:grid!important;place-items:center!important;
+  background:rgba(201,198,255,.72)!important;color:#171717!important;font-size:14px!important;font-weight:900!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field input{
+  width:100%!important;min-width:0!important;padding:15px 18px!important;border:0!important;outline:0!important;
+  background:transparent!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+  font-size:17px!important;font-weight:750!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-input-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;
+  align-items:start!important;margin:0!important;
+}
+html body #featureWorkspace.withdraw-mode .feature-field{
+  display:flex!important;flex-direction:column!important;gap:9px!important;margin:0!important;
+  min-width:0!important;color:#292929!important;font-size:13px!important;font-weight:800!important;line-height:1.5!important;
+}
+html body #featureWorkspace.withdraw-mode .feature-field input,
+html body #featureWorkspace.withdraw-mode .feature-field select{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:52px!important;
+  padding:13px 14px!important;border:1px solid rgba(70,65,95,.2)!important;border-radius:13px!important;
+  background:rgba(255,255,255,.92)!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+  font-size:14px!important;line-height:1.4!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-amount-field:focus-within,
+html body #featureWorkspace.withdraw-mode .feature-field input:focus,
+html body #featureWorkspace.withdraw-mode .feature-field select:focus{
+  outline:0!important;border-color:#7770b7!important;box-shadow:0 0 0 3px rgba(119,112,183,.13)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote{
+  margin:22px 0 0!important;padding:18px 20px!important;border:1px solid rgba(255,255,255,.92)!important;
+  border-radius:17px!important;background:rgba(255,255,255,.56)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote>div{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(140px,.65fr)!important;
+  align-items:center!important;gap:16px!important;padding:13px 2px!important;
+  border-bottom:1px solid rgba(80,75,110,.12)!important;color:#444!important;
+  font-size:13px!important;line-height:1.55!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote>div span{
+  min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote strong{
+  min-width:0!important;color:#171717!important;font-size:13px!important;font-weight:850!important;
+  text-align:right!important;line-height:1.5!important;overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-fee-row strong,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-fee-row span,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row strong,
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row span{color:#9b3d45!important}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-total-row{
+  margin-top:3px!important;border-bottom:0!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-net{
+  margin-top:4px!important;padding-top:14px!important;border-top:1px solid rgba(60,130,80,.2)!important;
+  border-bottom:0!important;color:#23643a!important;font-weight:850!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-quote .withdraw-net strong{
+  color:#23643a!important;font-size:16px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-status-line{
+  margin:17px 0 10px!important;color:#444!important;font-size:12px!important;line-height:1.7!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 12px!important;
+  margin:12px 0 17px!important;padding:15px 16px!important;border:1px solid rgba(80,75,110,.12)!important;
+  border-radius:14px!important;background:rgba(255,255,255,.58)!important;color:#444!important;font-size:12px!important;
+  line-height:1.55!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification strong{color:#171717!important;font-size:14px!important}
+html body #featureWorkspace.withdraw-mode .withdraw-qualification small{
+  width:100%!important;color:#555!important;font-size:11px!important;line-height:1.6!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawRequestButton{
+  display:block!important;width:100%!important;min-height:54px!important;margin:5px 0 0!important;
+  border:1px solid #242424!important;border-radius:14px!important;background:#202020!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px!important;font-weight:850!important;
+  box-shadow:0 6px 15px rgba(20,20,20,.13)!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawRequestButton:disabled{opacity:.48!important;cursor:not-allowed!important}
+html body #featureWorkspace.withdraw-mode .withdraw-small-note{
+  margin:14px 0 0!important;color:#4b4b4b!important;font-size:11px!important;line-height:1.75!important;
+  overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card{
+  grid-area:safety!important;display:flex!important;align-items:flex-start!important;gap:16px!important;
+  padding:20px 22px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-icon{
+  width:42px!important;height:42px!important;flex:0 0 42px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(80,75,110,.12)!important;border-radius:13px!important;
+  background:rgba(201,198,255,.48)!important;color:#171717!important;font-size:18px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card>div{min-width:0!important;flex:1 1 auto!important}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card h3{
+  margin:0 0 8px!important;color:#171717!important;font-size:15px!important;font-weight:850!important;line-height:1.4!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card p{
+  margin:0!important;color:#444!important;font-size:13px!important;line-height:1.75!important;overflow-wrap:anywhere!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-safety-card strong{color:#171717!important;overflow-wrap:anywhere!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card{
+  grid-area:success!important;padding:22px!important;background:rgba(255,255,255,.78)!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card,
+html body #featureWorkspace.withdraw-mode .withdraw-success-card *{color:#171717!important;-webkit-text-fill-color:#171717!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-heading h3{font-size:19px!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-check{border-color:#267044!important;color:#267044!important}
+html body #featureWorkspace.withdraw-mode .withdraw-success-card button{
+  background:#202020!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#202020!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-history-item{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+  margin:10px 0!important;padding:17px 19px!important;
+}
+html body #featureWorkspace.withdraw-mode .withdraw-history-item strong,
+html body #featureWorkspace.withdraw-mode .withdraw-history-item small{color:#171717!important;line-height:1.55!important}
+html body #featureWorkspace.withdraw-mode .withdraw-state{
+  width:max-content!important;padding:7px 11px!important;border:1px solid rgba(80,75,110,.16)!important;
+  border-radius:22px!important;background:rgba(255,255,255,.65)!important;color:#333!important;
+}
+html body #featureWorkspace.withdraw-mode :where(p,span,strong,small,label,h2,h3){text-shadow:none!important}
+html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
+@media(max-width:680px){
+ html body #featureWorkspace.withdraw-mode{padding:10px!important}
+ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){gap:13px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-form-card{padding:17px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-input-row{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-info-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-info-card{padding:17px!important;min-height:unset!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-quote{padding:13px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-quote>div{
+  grid-template-columns:minmax(0,1fr) minmax(100px,.75fr)!important;gap:10px!important;padding:12px 0!important;
+ }
+ html body #featureWorkspace.withdraw-mode .withdraw-page-heading p{font-size:13px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-warning{padding:14px!important}
+}
+@media(max-width:380px){
+ html body #featureWorkspace.withdraw-mode .withdraw-quote>div{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+ html body #featureWorkspace.withdraw-mode .withdraw-quote strong{text-align:left!important}
+}
+</style>
+
+<style id="genzbag-withdrawal-contrast-final">
+/* Match withdrawal cards to the dashboard's Available Balance frosted-glass card. */
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel{
+  color:var(--gb-platform-ink,#171717)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card,.withdraw-success-card,
+    .withdraw-history-item,.withdraw-quote,.withdraw-qualification,.withdraw-warning){
+  background:var(--gb-glass-surface,rgba(255,255,255,.72))!important;
+  background-color:rgba(255,255,255,.72)!important;
+  background-image:none!important;
+  color:var(--gb-platform-ink,#171717)!important;
+  border:1px solid var(--gb-glass-border,rgba(255,255,255,.84))!important;
+  border-radius:19px!important;
+  box-shadow:var(--gb-glass-shadow,0 14px 34px rgba(28,66,46,.09),inset 0 1px 0 rgba(255,255,255,.78))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(130%)!important;
+  backdrop-filter:blur(14px) saturate(130%)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(h2,h3,h4,p,span,strong,small,label,b,li,.withdraw-page-kicker,.withdraw-eyebrow){
+  color:var(--gb-platform-ink,#171717)!important;
+  -webkit-text-fill-color:var(--gb-platform-ink,#171717)!important;
+  text-shadow:none!important;opacity:1!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(.withdraw-page-heading p,.withdraw-warning p,.withdraw-safety-card p,
+    .withdraw-small-note,.withdraw-status-line,.withdraw-info-card span,
+    .withdraw-eyebrow,.withdraw-page-kicker,.withdraw-quote span,
+    .withdraw-qualification small,.withdraw-history-item small){
+  color:var(--gb-platform-muted,#62677b)!important;
+  -webkit-text-fill-color:var(--gb-platform-muted,#62677b)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(input,select,textarea,.withdraw-amount-field){
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+  background:rgba(255,255,255,.94)!important;
+  border:1px solid rgba(91,83,130,.20)!important;
+  border-radius:13px!important;min-height:48px!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(input,select,textarea)::placeholder{
+  color:#73788c!important;-webkit-text-fill-color:#73788c!important;opacity:1!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(.withdraw-quote,.withdraw-qualification,.withdraw-info-card) strong{
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-quote .withdraw-net{
+  border-top:1px solid rgba(91,83,130,.16)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel
+:is(.withdraw-live-pill,.withdraw-state){
+  color:#285b43!important;background:rgba(226,240,229,.84)!important;
+  border:1px solid rgba(40,112,82,.18)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel #withdrawRequestButton{
+  background:linear-gradient(135deg,#287052,#174b39)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;border:1px solid rgba(40,112,82,.25)!important;
+  min-height:50px!important;border-radius:14px!important;font-weight:900!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel #withdrawRequestButton:disabled{opacity:.55!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-warning{
+  border-color:rgba(177,137,55,.35)!important;
+}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-warning-icon{color:#8b6a24!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-success-check{color:#287052!important;border-color:#287052!important}
+#featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-history-item{overflow-wrap:anywhere!important;min-width:0!important}
+@media(max-width:680px){
+ #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel .withdraw-input-row{grid-template-columns:minmax(0,1fr)!important}
+ #featureWorkspace:has(#withdrawalRulesPanel:not([hidden])) #withdrawalRulesPanel :is(.withdraw-form-card,.withdraw-info-card,.withdraw-safety-card){padding:16px!important}
+}
+</style>
+
+<style id="genzbag-category-13-glass-cards">
+/* Category 13: consistent three-tone pink, gold and green glass cards. */
+.balance-grid .balance-card{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  background:linear-gradient(120deg,#A91E5B 0%,#94612B 52%,#087443 100%)!important;
+  box-shadow:0 12px 28px rgba(70,28,54,.20),inset 0 1px 0 rgba(255,255,255,.35)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+  backdrop-filter:blur(16px) saturate(145%)!important;
+}
+.balance-grid .balance-card::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  border-radius:inherit!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 42%,rgba(0,0,0,.12) 100%)!important;
+  pointer-events:none!important;
+}
+.balance-grid .balance-card::after{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  height:1px!important;
+  background:rgba(255,255,255,.72)!important;
+  pointer-events:none!important;
+}
+.balance-grid .balance-card :is(small,strong,.balance-icon){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:0 1px 2px rgba(35,12,27,.22)!important;
+}
+.balance-grid .balance-card small,
+.balance-grid .balance-card strong{position:relative!important;z-index:1!important}
+.balance-grid .balance-card .balance-icon{position:absolute!important;z-index:2!important}
+.balance-grid .balance-card .wave{position:absolute!important;z-index:1!important;opacity:.22!important}
+@media(prefers-reduced-transparency:reduce){
+  .balance-grid .balance-card{ -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+  .balance-grid .balance-card::before{background:rgba(255,255,255,.10)!important}
+}
+</style>
 </body>
 </html>
