@@ -14,7 +14,7 @@ function renderListings(){
  const rows=allListings.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(!q||[x.title,x.description,x.store_name,x.listing_type].join(' ').toLowerCase().includes(q)));
  $('marketListingCount').textContent=rows.length+' listings';
  if(!rows.length){host.innerHTML='<div class="market-empty market-panel" style="grid-column:1/-1">No approved listings match your search yet. Sellers can apply to open a shop and submit products for review.</div>';return;}
- host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="'+esc(x.id)+'">Buy now</button></article>').join('');
+ host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="'+esc(x.id)+'" data-market-type="'+esc(x.listing_type)+'">Buy now</button></article>').join('');
 }
 async function loadMine(){
  const host=$('marketMyListings');if(!host)return;
@@ -57,8 +57,9 @@ async function loadMine(){
   if(x.fulfilment_status==='not_started')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="processing">Start processing</button>';
   else if(x.fulfilment_status==='processing')action=x.listing_type==='physical'?'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="dispatched">Mark dispatched</button>':'<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="submitted">Submit to customer</button>';
   else if(x.fulfilment_status==='dispatched')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="delivered">Mark delivered</button>';
+  const shippingAction=x.listing_type==='physical'?'<button type="button" class="market-button" data-market-shipping="'+esc(x.id)+'">View delivery details</button>':'';
   const disputeAction=!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—';
-  return '<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+action+' '+disputeAction+'</td></tr>';
+  return '<tr><td>'+esc(x.title_snapshot)+'</td><td>'+esc(x.order_id.slice(0,8).toUpperCase())+'</td><td>'+x.quantity+'</td><td>'+money(x.seller_net,'UGX')+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+action+' '+shippingAction+' '+disputeAction+'</td></tr>';
  });
  const disputeRows=disputes.map(x=>{
   const responseAction=x.seller_id===user.id&&['open','under_review'].includes(x.status)?'<button type="button" class="market-button" data-market-dispute-response="'+esc(x.id)+'">Respond</button>':'—';
@@ -117,11 +118,13 @@ $('marketListings')?.addEventListener('click',e=>{
  const card=button.closest('.market-card');
  const existing=card.querySelector('[data-market-checkout-form]');
  if(existing){existing.remove();button.textContent='Buy now';return;}
+ const isPhysical=button.dataset.marketType==='physical';
  const form=document.createElement('form');
  form.className='market-panel market-checkout-inline';
  form.setAttribute('data-market-checkout-form',button.dataset.marketBuy);
  form.style.cssText='display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid #dce5de;border-radius:14px;background:rgba(255,255,255,.94)';
- form.innerHTML='<strong>Secure checkout</strong><label style="display:grid;gap:5px;font-size:12px">Mobile-money number<input name="payer_phone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><button class="market-button" type="submit">Continue</button><p class="market-muted" data-market-checkout-status role="status">Payment is confirmed only after provider verification. Checkout may be paused during validation.</p>';
+ const shippingFields=isPhysical?'<fieldset style="display:grid;gap:9px;border:1px solid #dce5de;border-radius:10px;padding:10px"><legend style="font-size:12px;font-weight:800">Delivery details</legend><label style="display:grid;gap:5px;font-size:12px">Recipient name<input name="recipient_name" required maxlength="100" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Full delivery address<textarea name="address" required minlength="10" maxlength="500" rows="2" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></textarea></label><label style="display:grid;gap:5px;font-size:12px">District / city<input name="district" required minlength="2" maxlength="100" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Delivery contact number<input name="contact_phone" type="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label></fieldset>':'';
+ form.innerHTML='<strong>Secure checkout</strong><label style="display:grid;gap:5px;font-size:12px">Mobile-money number<input name="payer_phone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label>'+shippingFields+'<button class="market-button" type="submit">Continue</button><p class="market-muted" data-market-checkout-status role="status">Payment is confirmed only after provider verification. Checkout may be paused during validation.</p>';
  card.appendChild(form);button.textContent='Close checkout';
 });
 $('marketListings')?.addEventListener('submit',async e=>{
@@ -129,12 +132,22 @@ $('marketListings')?.addEventListener('submit',async e=>{
  e.preventDefault();
  const button=form.querySelector('button[type="submit"]'),status=form.querySelector('[data-market-checkout-status]');
  const phone=form.elements.payer_phone.value.trim(),quantity=Number(form.elements.quantity.value);
- if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone)){status.textContent='Enter a valid mobile-money number.';return;}
+ if(!/^(?:\+?256|0)?[0-9]{9,12}$/.test(phone)){status.textContent='Enter a valid mobile-money number.';return;}
  if(!Number.isInteger(quantity)||quantity<1||quantity>20){status.textContent='Quantity must be between 1 and 20.';return;}
+ const shipping={};
+ if(form.elements.recipient_name){
+  shipping.recipient_name=form.elements.recipient_name.value.trim();
+  shipping.address=form.elements.address.value.trim();
+  shipping.district=form.elements.district.value.trim();
+  shipping.contact_phone=form.elements.contact_phone.value.trim();
+  if(shipping.recipient_name.length<2||shipping.address.length<10||shipping.district.length<2||!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(shipping.contact_phone)){
+   status.textContent='Complete the recipient, full address, district/city and valid delivery phone.';return;
+  }
+ }
  button.disabled=true;button.textContent='Starting secure checkout…';status.textContent='Creating your order securely…';
  try{
   const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{
-   listing_id:form.dataset.marketCheckoutForm,quantity,payer_phone:phone,idempotency_key:crypto.randomUUID()
+   listing_id:form.dataset.marketCheckoutForm,quantity,payer_phone:phone,shipping_details:shipping,idempotency_key:crypto.randomUUID()
   }});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Checkout could not be started.');
@@ -147,11 +160,16 @@ $('marketListings')?.addEventListener('submit',async e=>{
 });
 
 $('marketMyListings')?.addEventListener('click',async e=>{
- const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]'),disputeOpen=e.target.closest('[data-market-dispute-open]'),disputeResponse=e.target.closest('[data-market-dispute-response]'),downloadButton=e.target.closest('[data-market-download]');
- if(!fulfil&&!confirmButton&&!disputeOpen&&!disputeResponse&&!downloadButton)return;
- const button=fulfil||confirmButton||disputeOpen||disputeResponse||downloadButton;button.disabled=true;
+ const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]'),disputeOpen=e.target.closest('[data-market-dispute-open]'),disputeResponse=e.target.closest('[data-market-dispute-response]'),downloadButton=e.target.closest('[data-market-download]'),shippingButton=e.target.closest('[data-market-shipping]');
+ if(!fulfil&&!confirmButton&&!disputeOpen&&!disputeResponse&&!downloadButton&&!shippingButton)return;
+ const button=fulfil||confirmButton||disputeOpen||disputeResponse||downloadButton||shippingButton;button.disabled=true;
  try{
-  if(downloadButton){
+  if(shippingButton){
+   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'get_shipping_details',order_item_id:shippingButton.dataset.marketShipping}});
+   if(error)throw error;if(!data?.ok)throw Error(data?.error||'Delivery details could not be loaded.');
+   const d=data.shipping_details||{};
+   alert('Delivery details\\nRecipient: '+(d.recipient_name||'—')+'\\nAddress: '+(d.address||'—')+'\\nDistrict / city: '+(d.district||'—')+'\\nContact: '+(d.contact_phone||'—'));
+  }else if(downloadButton){
    const {data,error}=await sb.functions.invoke('marketplace-download',{body:{order_item_id:downloadButton.dataset.marketDownload}});
    if(error)throw error;if(!data?.ok||!data?.url)throw Error(data?.error||'Secure download could not be created.');
    window.location.assign(data.url);
