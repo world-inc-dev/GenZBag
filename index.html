@@ -9527,7 +9527,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    <label class="market-field market-span-2">Product or service title<input id="marketListingTitle" required minlength="3" maxlength="140" placeholder="What are you selling?"></label>
    <label class="market-field">Category<select id="marketListingCategory" required></select></label>
    <label class="market-field">Price<input id="marketListingPrice" type="number" min="1" step="1" required placeholder="Enter whole amount"></label>
-   <label class="market-field">Currency<select id="marketListingCurrency"><option value="UGX">UGX</option><option value="USD">USD</option></select></label>
+   <label class="market-field">Currency<select id="marketListingCurrency"><option value="UGX">UGX</option></select><small>Marketplace checkout currently supports UGX only.</small></label>
    <label class="market-field" id="marketStockField">Available stock<input id="marketListingStock" type="number" min="0" step="1" value="1"></label>
    <label class="market-field market-span-2">Description<textarea id="marketListingDescription" required minlength="10" maxlength="5000" placeholder="Describe the item, what is included and any important conditions"></textarea></label>
    <label class="market-field market-span-2">Cover image URL (optional)<input id="marketListingImage" type="url" placeholder="https://…"></label>
@@ -14557,7 +14557,7 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 #publicLanding .landing-header .landing-nav a{color:#26352c!important}
 #publicLanding .landing-header .landing-signin{color:#26352c!important;background:#ffffff!important;border-color:#d5e0d8!important}
 </style>
-<script src="./marketplace.js?v=7"></script>
+<script src="./marketplace.js?v=8"></script>
 </body>
 </html>
 
