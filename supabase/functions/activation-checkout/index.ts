@@ -362,6 +362,9 @@ Deno.serve(async (req: Request) => {
           package_code: item.package_code,
           fee_amount: Number(item.fee_amount),
           fee_currency: item.fee_currency,
+          commission_l1_ugx: Number(item.commission_l1_ugx),
+          commission_l2_ugx: Number(item.commission_l2_ugx),
+          commission_l3_ugx: Number(item.commission_l3_ugx),
         })),
         channels: channels || [],
       });

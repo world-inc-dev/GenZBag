@@ -276,9 +276,13 @@ Deno.serve(async (req: Request) => {
         if (error) return json({ error: "Email update failed: " + error.message }, 400);
       }
       const { error: profileError } = await admin.from("profiles").update({
-        username, contact_email: email, phone: phone || null, referred_by: uplineId, updated_at: now,
+        username, contact_email: email, phone: phone || null, updated_at: now,
       }).eq("id", userId);
       if (profileError) return json({ error: "Profile update failed: " + profileError.message }, 400);
+      const { error: uplineError } = await admin.rpc("admin_set_member_upline", {
+        p_user_id: userId, p_upline_id: uplineId,
+      });
+      if (uplineError) return json({ error: "Member details were saved, but the referral assignment was not changed: " + uplineError.message }, 503);
       await admin.from("admin_audit_logs").insert({
         admin_id: caller.id, action: "member_profile_updated", target_type: "user", target_id: userId,
         details: { before, after: { username, email, phone, upline_id: uplineId } },
@@ -350,6 +354,190 @@ Deno.serve(async (req: Request) => {
         : status === "rejected" ? "Request rejected and reserved funds returned to the member."
         : "Withdrawal review decision saved.";
       return json({ ok: true, message });
+    }
+
+    if (action === "resolve_marketplace_dispute") {
+      const id = String(body.id || "");
+      const resolution = String(body.resolution || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !["seller_complete", "customer_refund", "close_no_action"].includes(resolution) || note.length < 5) {
+        return json({ error: "Enter a valid dispute resolution and an audit note of at least five characters." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_resolve_marketplace_dispute", {
+        p_dispute_id: id, p_resolution: resolution, p_note: note, p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace dispute could not be resolved." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_dispute_" + resolution,
+        target_type: "marketplace_dispute", target_id: id,
+        details: { dispute_id: id, resolution, note, refund_required: data.refund_required === true },
+      });
+      if (auditError) return json({ error: "Dispute was updated, but the audit record could not be saved: " + auditError.message }, 503);
+      return json({
+        ok: true, result: data,
+        message: data.refund_required
+          ? "Dispute resolved in the customer's favour. A separate verified refund is still required; no refund has been recorded."
+          : "Marketplace dispute resolution saved.",
+      });
+    }
+
+    if (action === "review_marketplace_seller") {
+      const sellerId = String(body.seller_id || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(sellerId) || !["approved", "rejected", "suspended"].includes(decision)) {
+        return json({ error: "Enter a valid seller and review decision." }, 400);
+      }
+      const { data: seller, error: sellerError } = await admin.from("marketplace_sellers")
+        .select("user_id,store_name,status").eq("user_id", sellerId).maybeSingle();
+      if (sellerError || !seller) return json({ error: "Marketplace seller was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_sellers").update({
+        status: decision, reviewed_by: caller.id, reviewed_at: now, review_note: note || null,
+      }).eq("user_id", sellerId);
+      if (updateError) return json({ error: "Seller review could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_seller_" + decision,
+        target_type: "marketplace_seller", target_id: sellerId,
+        details: { seller_id: sellerId, store_name: seller.store_name, previous_status: seller.status, decision, note },
+      });
+      if (auditError) return json({ error: "Seller review saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Seller status updated and audited." });
+    }
+
+    if (action === "moderate_marketplace_listing") {
+      const listingId = String(body.listing_id || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(listingId) || !["approved", "rejected", "suspended"].includes(decision)) {
+        return json({ error: "Enter a valid listing and moderation decision." }, 400);
+      }
+      const { data: listing, error: listingError } = await admin.from("marketplace_listings")
+        .select("id,title,seller_id,status").eq("id", listingId).maybeSingle();
+      if (listingError || !listing) return json({ error: "Marketplace listing was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_listings").update({
+        status: decision, rejection_note: note || null,
+        approved_by: decision === "approved" ? caller.id : null,
+        approved_at: decision === "approved" ? now : null,
+        updated_at: now,
+      }).eq("id", listingId);
+      if (updateError) return json({ error: "Listing moderation could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_listing_" + decision,
+        target_type: "marketplace_listing", target_id: listingId,
+        details: { listing_id: listingId, title: listing.title, seller_id: listing.seller_id, previous_status: listing.status, decision, note },
+      });
+      if (auditError) return json({ error: "Listing update saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Listing moderation saved and audited." });
+    }
+
+    if (action === "update_marketplace_commission") {
+      const categoryId = String(body.category_id || "");
+      const rate = Number(body.commission_rate);
+      if (!/^[0-9a-f-]{36}$/i.test(categoryId) || !Number.isFinite(rate) || rate < 0 || rate > 30) {
+        return json({ error: "Enter a valid category and commission rate from 0 to 30 percent." }, 400);
+      }
+      const { data: category, error: categoryError } = await admin.from("marketplace_categories")
+        .select("id,name,commission_rate").eq("id", categoryId).maybeSingle();
+      if (categoryError || !category) return json({ error: "Marketplace category was not found." }, 404);
+      const { error: updateError } = await admin.from("marketplace_categories")
+        .update({ commission_rate: rate, updated_at: now }).eq("id", categoryId);
+      if (updateError) return json({ error: "Commission rate could not be saved: " + updateError.message }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id, action: "marketplace_commission_updated",
+        target_type: "marketplace_category", target_id: categoryId,
+        details: { category_id: categoryId, category_name: category.name, previous_rate: category.commission_rate, commission_rate: rate },
+      });
+      if (auditError) return json({ error: "Commission rate saved, but its audit log failed: " + auditError.message }, 503);
+      return json({ ok: true, message: "Category commission updated and audited." });
+    }
+
+    if (action === "get_marketplace_financial_summary") {
+      const { data, error } = await admin.rpc("admin_get_marketplace_financial_summary", {
+        p_admin_id: caller.id,
+      });
+      if (error) {
+        console.error("Marketplace financial summary failed:", error.message);
+        return json({ error: "Marketplace financial summary is temporarily unavailable." }, 503);
+      }
+      return json({ ok: true, summary: data });
+    }
+
+    if (action === "record_marketplace_refund") {
+      const orderItemId = String(body.order_item_id || "");
+      const refundMethod = String(body.refund_method || "");
+      const externalReference = String(body.external_reference || "").trim().slice(0, 120);
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(orderItemId) ||
+          !["mobile_money", "bank"].includes(refundMethod) ||
+          externalReference.length < 5 || note.length < 10) {
+        return json({ error: "Enter a valid order item, refund method, actual transfer reference, and audit note." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_record_marketplace_refund", {
+        p_order_item_id: orderItemId,
+        p_refund_method: refundMethod,
+        p_external_reference: externalReference,
+        p_admin_note: note,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace refund could not be recorded." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id,
+        action: "marketplace_manual_refund_recorded",
+        target_type: "marketplace_refund",
+        target_id: data.refund_id,
+        details: {
+          order_item_id: orderItemId,
+          refund_id: data.refund_id,
+          amount: data.amount,
+          currency: data.currency,
+          refund_method: refundMethod,
+          external_reference: externalReference,
+          note,
+          duplicate: data.duplicate === true,
+          seller_ledger_reversed: data.seller_ledger_reversed === true,
+        },
+      });
+      if (auditError) return json({ error: "Refund was recorded, but its audit log failed: " + auditError.message }, 503);
+      return json({
+        ok: true,
+        result: data,
+        message: data.duplicate
+          ? "This same manual refund reference was already recorded."
+          : "Manual refund record saved. GenZBag did not send or provider-verify this transfer; reconcile the reference against the external payment record.",
+      });
+    }
+
+    if (action === "review_marketplace_withdrawal") {
+      const id = String(body.id || "");
+      const status = String(body.status || "");
+      const note = String(body.note || "").trim().slice(0, 500);
+      const providerReference = String(body.provider_reference || "").trim().slice(0, 120);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !["under_review", "approved", "processing", "paid", "rejected"].includes(status)) {
+        return json({ error: "Invalid Marketplace payout request or decision." }, 400);
+      }
+      if (status === "paid" && providerReference.length < 5) {
+        return json({ error: "Enter the actual payment transaction reference. Record paid only after the transfer has completed." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_review_marketplace_withdrawal", {
+        p_request_id: id,
+        p_status: status,
+        p_note: note,
+        p_provider_reference: providerReference,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace payout could not be updated." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id,
+        action: "marketplace_withdrawal_" + status,
+        target_type: "marketplace_withdrawal",
+        target_id: id,
+        details: { request_id: id, status, note, provider_reference: status === "paid" ? providerReference : null },
+      });
+      if (auditError) return json({ error: "Payout was updated, but the audit record could not be saved: " + auditError.message }, 503);
+      const message = status === "paid" ? "Marketplace payout recorded with its payment reference."
+        : status === "rejected" ? "Marketplace payout rejected and reserved funds released."
+        : "Marketplace payout status updated to " + status.replace(/_/g, " ") + ".";
+      return json({ ok: true, message, duplicate: data.duplicate === true });
     }
 
     if (action === "review_activation") {

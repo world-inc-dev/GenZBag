@@ -1,0 +1,10 @@
+create index if not exists marketplace_listing_media_listing_id_idx on public.marketplace_listing_media(listing_id);
+create index if not exists marketplace_listing_media_seller_id_idx on public.marketplace_listing_media(seller_id);
+create index if not exists marketplace_listings_category_id_idx on public.marketplace_listings(category_id);
+create index if not exists marketplace_listings_approved_by_idx on public.marketplace_listings(approved_by);
+create index if not exists marketplace_order_items_listing_id_idx on public.marketplace_order_items(listing_id);
+create index if not exists marketplace_order_items_order_id_idx on public.marketplace_order_items(order_id);
+create index if not exists marketplace_payments_customer_id_idx on public.marketplace_payments(customer_id);
+create index if not exists marketplace_seller_ledger_order_item_id_idx on public.marketplace_seller_ledger(order_item_id);
+create index if not exists marketplace_sellers_reviewed_by_idx on public.marketplace_sellers(reviewed_by);
+create index if not exists marketplace_withdrawals_reviewed_by_idx on public.marketplace_withdrawals(reviewed_by);

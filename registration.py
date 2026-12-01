@@ -171,6 +171,29 @@ small {{
     color: #64748b;
 }}
 </style>
+
+<style id="genzbag-global-pastel-theme">
+html,body{{min-height:100%;background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-attachment:fixed!important;color:#202333}}
+body{{background-image:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;background-repeat:no-repeat;background-size:cover;background-attachment:fixed!important}}
+.card{{background:rgba(255,255,255,.86)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 36px rgba(55,50,90,.10)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#202333}}
+.logo{{color:#5146a8!important}}.tagline,.subtitle,small{{color:#596078!important}}h2,label{{color:#202333!important}}
+input,select{{background:rgba(255,255,255,.9)!important;color:#202333!important;border-color:rgba(100,90,150,.2)!important}}
+button{{background:#5146a8!important;color:#fff!important}}
+.inviter{{background:rgba(255,255,255,.75)!important;color:#443b83!important}}
+.signin a{{color:#5146a8!important}}
+</style>
+
+
+<style id="genzbag-registration-exact-platform-design-v4">
+:root{--gb-exact-gradient:linear-gradient(90deg, #C9C6FF 0%, #FFC9E8 35%, #FFF3B0 70%, #C8F7D4 100%);--gb-exact-ink:#171717;--gb-exact-muted:#55545d}
+html,body{min-height:100%!important;background:var(--gb-exact-gradient)!important;background-image:var(--gb-exact-gradient)!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-size:cover!important;background-color:transparent!important;color:var(--gb-exact-ink)!important}
+body{color:var(--gb-exact-ink)!important}
+.card{background:rgba(255,255,255,.70)!important;color:var(--gb-exact-ink)!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 8px 22px rgba(30,35,55,.09)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.logo,h2,label{color:var(--gb-exact-ink)!important}.tagline,.subtitle,small{color:var(--gb-exact-muted)!important}
+input,select{background:rgba(255,255,255,.97)!important;color:var(--gb-exact-ink)!important;border-color:rgba(80,75,110,.20)!important}
+button{background:#5146a8!important;color:#fff!important}.inviter{background:rgba(255,255,255,.78)!important;color:var(--gb-exact-ink)!important}.signin a{color:#5146a8!important}
+footer{background:var(--gb-exact-gradient)!important;color:var(--gb-exact-ink)!important}
+</style>
 </head>
 
 <body>

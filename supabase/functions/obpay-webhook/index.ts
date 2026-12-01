@@ -12,6 +12,30 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+async function dispatchActivationReferralEmails(admin: any, activationId: string) {
+ const {data:queued,error}=await admin.from("email_outbox").select("id,recipient_email,subject,html_body,text_body,attempts,idempotency_key").eq("activation_submission_id",activationId).eq("status","pending").order("created_at",{ascending:true});
+ if(error){console.error("Could not load activation referral email queue:",error.message);return {sent:0,queued:0};}
+ if(!queued?.length)return {sent:0,queued:0};
+ const apiKey=Deno.env.get("RESEND_API_KEY"),sender=Deno.env.get("GENZBAG_FROM_EMAIL");
+ if(!apiKey||!sender)return {sent:0,queued:queued.length};
+ let sent=0;
+ for(const item of queued){
+  try{
+   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json","Idempotency-Key":String(item.idempotency_key||item.id)},body:JSON.stringify({from:sender,to:[item.recipient_email],subject:item.subject,html:item.html_body,text:item.text_body})});
+   const responseBody=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(responseBody?.message||responseBody?.name||("Resend returned "+response.status));
+   const {error:updateError}=await admin.from("email_outbox").update({status:"sent",attempts:Number(item.attempts||0)+1,sent_at:new Date().toISOString(),last_error:null}).eq("id",item.id).eq("status","pending");
+   if(updateError)throw updateError;
+   sent++;
+  }catch(err){
+   const message=err instanceof Error?err.message:"Referral email delivery failed.";
+   await admin.from("email_outbox").update({attempts:Number(item.attempts||0)+1,last_error:message.slice(0,1000)}).eq("id",item.id).eq("status","pending");
+   console.error("Referral email remains queued:",message);
+  }
+ }
+ return {sent,queued:queued.length-sent};
+}
+
 async function readBoundedBody(req: Request, maxBytes: number): Promise<string> {
   const reader = req.body?.getReader();
   if (!reader) return "";
@@ -85,6 +109,7 @@ Deno.serve(async (req: Request) => {
   const isWalletTopup = data.reference.toUpperCase().startsWith("GB-TU-");
   const isMarketplaceOrder = data.reference.toUpperCase().startsWith("GB-MP-");
   const isAutomaticPayout = data.reference.toUpperCase().startsWith("GB-WD-");
+  const isMarketplaceCollection = data.reference.toUpperCase().startsWith("GB-MP-");
   if (isPayout && !isAutomaticPayout) return json({ received: true, ignored: true });
   let lookupData: Record<string, unknown> | null = null;
   const requiresLookup = payload.event === "collection.success" || isPayout;
@@ -174,6 +199,18 @@ Deno.serve(async (req: Request) => {
     });
     result = processed.data;
     error = processed.error;
+  } else if (isMarketplaceCollection) {
+    const processed = await admin.rpc("process_obpay_marketplace_webhook", {
+      p_reference: data.reference,
+      p_event: payload.event,
+      p_status: expectedStatus,
+      p_amount: lookupData ? Number(lookupData.amount) : data.amount,
+      p_currency: lookupData ? String(lookupData.currency || "") : data.currency,
+      p_provider_transaction_id: String(lookupData?.id || lookupData?.transaction_id || data.reference),
+      p_payload_sha256: payloadHash,
+    });
+    result = processed.data;
+    error = processed.error;
   } else {
     const processed = await admin.rpc("process_obpay_activation_webhook", {
       p_reference: data.reference,
@@ -191,5 +228,10 @@ Deno.serve(async (req: Request) => {
     console.error("ObPay webhook processing failed:", error.message);
     return json({ error: "Payment notification could not be processed." }, 503);
   }
-  return json({ received: true, result });
+  let referralEmailDispatch: { sent: number; queued: number } | null = null;
+  if (!isWalletTopup && !isAutomaticPayout && !isMarketplaceCollection && isRecord(result)) {
+    const activationId = String(result.activation_submission_id || "");
+    if (/^[0-9a-f-]{36}$/i.test(activationId)) referralEmailDispatch = await dispatchActivationReferralEmails(admin, activationId);
+  }
+  return json({ received: true, result, referral_email_dispatch: referralEmailDispatch });
 });
