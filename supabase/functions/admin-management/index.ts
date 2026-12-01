@@ -381,6 +381,51 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "record_marketplace_refund") {
+      const orderItemId = String(body.order_item_id || "");
+      const refundMethod = String(body.refund_method || "");
+      const externalReference = String(body.external_reference || "").trim().slice(0, 120);
+      const note = String(body.note || "").trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(orderItemId) ||
+          !["mobile_money", "bank"].includes(refundMethod) ||
+          externalReference.length < 5 || note.length < 10) {
+        return json({ error: "Enter a valid order item, refund method, actual transfer reference, and audit note." }, 400);
+      }
+      const { data, error } = await admin.rpc("admin_record_marketplace_refund", {
+        p_order_item_id: orderItemId,
+        p_refund_method: refundMethod,
+        p_external_reference: externalReference,
+        p_admin_note: note,
+        p_admin_id: caller.id,
+      });
+      if (error || !data?.success) return json({ error: error?.message || "Marketplace refund could not be recorded." }, 400);
+      const { error: auditError } = await admin.from("admin_audit_logs").insert({
+        admin_id: caller.id,
+        action: "marketplace_manual_refund_recorded",
+        target_type: "marketplace_refund",
+        target_id: data.refund_id,
+        details: {
+          order_item_id: orderItemId,
+          refund_id: data.refund_id,
+          amount: data.amount,
+          currency: data.currency,
+          refund_method: refundMethod,
+          external_reference: externalReference,
+          note,
+          duplicate: data.duplicate === true,
+          seller_ledger_reversed: data.seller_ledger_reversed === true,
+        },
+      });
+      if (auditError) return json({ error: "Refund was recorded, but its audit log failed: " + auditError.message }, 503);
+      return json({
+        ok: true,
+        result: data,
+        message: data.duplicate
+          ? "This same manual refund reference was already recorded."
+          : "Manual refund record saved. GenZBag did not send or provider-verify this transfer; reconcile the reference against the external payment record.",
+      });
+    }
+
     if (action === "review_marketplace_withdrawal") {
       const id = String(body.id || "");
       const status = String(body.status || "");
