@@ -28,5 +28,8 @@ jobs:
           deno check supabase/functions/wallet-topup/index.ts
           deno check supabase/functions/withdrawal-payout/index.ts
           deno check supabase/functions/obpay-webhook/index.ts
+          deno check supabase/functions/marketplace-checkout/index.ts
+          deno check supabase/functions/marketplace-fulfilment/index.ts
+          deno check supabase/functions/marketplace-download/index.ts
       - name: Test ObPay webhook signature verification
         run: deno test supabase/functions/obpay-webhook/verification_test.ts
