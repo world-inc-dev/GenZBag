@@ -1,0 +1,1 @@
+grant update on public.marketplace_sellers, public.marketplace_categories, public.marketplace_listings to authenticated;
