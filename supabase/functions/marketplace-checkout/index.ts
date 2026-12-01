@@ -54,6 +54,20 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Enter a valid listing, quantity, and mobile-money phone number." }, 400);
     }
 
+    const { data: listingMeta, error: listingMetaError } = await admin.from("marketplace_listings")
+      .select("listing_type").eq("id", listingId).maybeSingle();
+    if (listingMetaError || !listingMeta) return json({ error: "Marketplace listing was not found." }, 404);
+    if (listingMeta.listing_type === "physical") {
+      const recipient = String(shipping.recipient_name || "").trim();
+      const address = String(shipping.address || "").trim();
+      const district = String(shipping.district || "").trim();
+      const deliveryPhone = String(shipping.contact_phone || "").trim();
+      if (recipient.length < 2 || recipient.length > 100 || address.length < 10 || address.length > 500 ||
+          district.length < 2 || district.length > 100 || !/^(?:\\+?256|0)?[0-9]{9,12}$/.test(deliveryPhone)) {
+        return json({ error: "Physical orders require the recipient name, full delivery address, district/city and a valid delivery phone number." }, 400);
+      }
+    }
+
     const reference = "GB-MP-" + crypto.randomUUID().toUpperCase();
     const { data: created, error: createError } = await admin.rpc("marketplace_create_checkout", {
       p_customer_id: caller.id, p_listing_id: listingId, p_quantity: quantity,
