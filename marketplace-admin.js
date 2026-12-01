@@ -6,16 +6,18 @@ function table(headers,rows){return rows.length?'<div class="table-wrap"><table>
 async function requireAdmin(){const {data,error}=await sb.auth.getUser();if(error||data.user?.app_metadata?.role!=='admin')throw Error('Administrator authorization is required.');return data.user;}
 async function loadMarketplaceAdmin(){
  const user=await requireAdmin();
- const [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ,disputesQ]=await Promise.all([
+ const [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ,disputesQ,refundsQ]=await Promise.all([
   sb.from('marketplace_sellers').select('user_id,store_name,store_description,country_code,status,created_at,review_note').order('created_at',{ascending:false}).limit(100),
   sb.from('marketplace_listings').select('id,seller_id,title,listing_type,price_amount,currency,status,created_at,rejection_note').order('created_at',{ascending:false}).limit(150),
   sb.from('marketplace_categories').select('id,name,slug,commission_rate,is_active,listing_type').order('sort_order'),
   sb.from('marketplace_orders').select('id',{count:'exact',head:true}),
   sb.from('marketplace_withdrawals').select('id,seller_id,amount,currency,payout_method,payout_details,status,provider_reference,created_at').order('created_at',{ascending:false}).limit(100),
-  sb.from('marketplace_disputes').select('id,order_id,order_item_id,opened_by,seller_id,reason,description,status,seller_response,resolution_note,created_at').order('created_at',{ascending:false}).limit(100)
+  sb.from('marketplace_disputes').select('id,order_id,order_item_id,opened_by,seller_id,reason,description,status,seller_response,resolution_note,created_at').order('created_at',{ascending:false}).limit(100),
+  sb.from('marketplace_refunds').select('id,order_item_id,amount,currency,refund_method,external_reference,status,created_at').order('created_at',{ascending:false}).limit(100)
  ]);
- for(const q of [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ,disputesQ])if(q.error)throw q.error;
- const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[],payouts=payoutsQ.data||[],disputes=disputesQ.data||[];
+ for(const q of [sellersQ,listingsQ,catsQ,ordersQ,payoutsQ,disputesQ,refundsQ])if(q.error)throw q.error;
+ const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[],payouts=payoutsQ.data||[],disputes=disputesQ.data||[],refunds=refundsQ.data||[];
+ const refundByItem=Object.fromEntries(refunds.map(x=>[x.order_item_id,x]));
  $('marketAdminSellerCount').textContent=sellers.filter(x=>x.status==='pending_review').length;
  $('marketAdminPendingCount').textContent=listings.filter(x=>x.status==='pending_review').length;
  $('marketAdminApprovedCount').textContent=listings.filter(x=>x.status==='approved').length;
@@ -34,15 +36,18 @@ async function loadMarketplaceAdmin(){
   else if(x.status==='processing')actions='<button class="btn" data-market-payout="'+esc(x.id)+'" data-decision="paid">Record paid</button>';
   return '<tr><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(destination)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><div class="actions">'+(actions||'—')+'</div></td></tr>';
  }));
- $('marketAdminDisputes').innerHTML=table(['Order item','Opened by','Seller','Reason','Details','Seller response','Status','Actions'],disputes.map(x=>{
+ $('marketAdminDisputes').innerHTML=table(['Order item','Opened by','Seller','Reason','Details','Seller response','Status','Refund / actions'],disputes.map(x=>{
+  const refund=refundByItem[x.order_item_id];
   let actions='';
   if(x.status==='open'||x.status==='under_review')actions='<div class="actions"><button class="btn" data-market-dispute="'+esc(x.id)+'" data-resolution="seller_complete">Seller to fulfil</button><button class="btn secondary" data-market-dispute="'+esc(x.id)+'" data-resolution="customer_refund">Customer refund required</button><button class="btn danger" data-market-dispute="'+esc(x.id)+'" data-resolution="close_no_action">Close</button></div>';
+  else if(x.status==='resolved_customer'&&!refund)actions='<button class="btn" data-market-refund="'+esc(x.order_item_id)+'">Record manual refund</button>';
+  else if(refund)actions='<span>Manual record: '+money(refund.amount,refund.currency)+' · '+esc(refund.external_reference)+'</span>';
   return '<tr><td>'+esc(x.order_item_id.slice(0,8).toUpperCase())+'</td><td>'+esc(x.opened_by.slice(0,8))+'</td><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+esc(x.reason.replace(/_/g,' '))+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.seller_response||'—')+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+actions+'</td></tr>';
  }));
 
 }
 document.addEventListener('click',async e=>{
- const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]'),payoutBtn=e.target.closest('[data-market-payout]'),disputeBtn=e.target.closest('[data-market-dispute]');
+ const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]'),payoutBtn=e.target.closest('[data-market-payout]'),disputeBtn=e.target.closest('[data-market-dispute]'),refundBtn=e.target.closest('[data-market-refund]');
  try{
   if(sellerBtn){
    const user=await requireAdmin(),id=sellerBtn.dataset.marketSeller,decision=sellerBtn.dataset.decision;
@@ -69,6 +74,20 @@ document.addEventListener('click',async e=>{
    const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'resolve_marketplace_dispute',id,resolution,note}});
    if(error)throw error;if(data?.error)throw Error(data.error);
    alert(data?.message||'Dispute resolution saved.');await loadMarketplaceAdmin();
+  }else if(refundBtn){
+   await requireAdmin();
+   const orderItemId=refundBtn.dataset.marketRefund;
+   if(!confirm('Confirm the customer refund has already been sent outside GenZBag. This form only records the completed transfer; it does not send or verify money.'))return;
+   const method=(prompt('Refund method: enter mobile_money or bank')||'').trim().toLowerCase();
+   if(!['mobile_money','bank'].includes(method))throw Error('Choose mobile_money or bank.');
+   const reference=(prompt('Enter the actual completed refund transaction reference:')||'').trim();
+   if(reference.length<5)throw Error('A completed transfer reference is required.');
+   const note=(prompt('Enter an audit note describing the transfer and reconciliation (at least 10 characters):')||'').trim();
+   if(note.length<10)throw Error('An audit note of at least 10 characters is required.');
+   refundBtn.disabled=true;
+   const {data,error}=await sb.functions.invoke('admin-management',{body:{action:'record_marketplace_refund',order_item_id:orderItemId,refund_method:method,external_reference:reference,note}});
+   if(error)throw error;if(data?.error)throw Error(data.error);
+   alert(data?.message||'Manual refund record saved.');await loadMarketplaceAdmin();
   }else if(payoutBtn){
    await requireAdmin();
    const id=payoutBtn.dataset.marketPayout,status=payoutBtn.dataset.decision;
