@@ -14,7 +14,7 @@ function renderListings(){
  const rows=allListings.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(!q||[x.title,x.description,x.store_name,x.listing_type].join(' ').toLowerCase().includes(q)));
  $('marketListingCount').textContent=rows.length+' listings';
  if(!rows.length){host.innerHTML='<div class="market-empty market-panel" style="grid-column:1/-1">No approved listings match your search yet. Sellers can apply to open a shop and submit products for review.</div>';return;}
- host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" disabled title="Secure checkout is being prepared">Checkout not yet available</button></article>').join('');
+ host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="${esc(x.id)}">Buy now</button></article>').join('');
 }
 async function loadMine(){
  const host=$('marketMyListings');if(!host)return;
@@ -59,6 +59,33 @@ async function loadMarketplacePage(){
  categoryMarkup();populateListingCategories();renderListings();await refreshSeller();await loadMine();
 }
 $('marketCategories')?.addEventListener('click',e=>{const b=e.target.closest('[data-market-cat]');if(!b)return;activeCategory=b.dataset.marketCat;categoryMarkup();renderListings();});
+
+$('marketListings')?.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-market-buy]');if(!button)return;
+ if(!user){alert('Please sign in to place an order.');return;}
+ const phone=prompt('Enter the mobile-money number to receive the payment prompt (for example 07XXXXXXXX or +2567XXXXXXXX):');
+ if(phone===null)return;
+ if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone.trim())){alert('Enter a valid mobile-money number.');return;}
+ button.disabled=true;const oldText=button.textContent;button.textContent='Starting secure checkout…';
+ try{
+  const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{
+   listing_id:button.dataset.marketBuy,quantity:1,payer_phone:phone.trim(),
+   idempotency_key:crypto.randomUUID()
+  }});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'Checkout could not be started.');
+  alert((data.message||'Check your phone for the payment prompt.')+
+   '\\nOrder: '+(data.order_number||'pending')+
+   '\\nAmount: '+money(data.amount,data.currency)+
+   '\\nReference: '+data.reference+
+   '\\n\\nYour order is confirmed only after payment verification.');
+  button.textContent=data.status==='verified'?'Paid':'Payment pending';
+ }catch(error){
+  alert('Checkout could not be completed: '+(error.message||'Please try again.'));
+  button.disabled=false;button.textContent=oldText;
+ }
+});
+
 $('marketSearch')?.addEventListener('input',renderListings);
 $('marketSellerForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=$('marketSellerSubmit');button.disabled=true;
