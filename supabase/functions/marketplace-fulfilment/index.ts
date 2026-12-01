@@ -88,6 +88,33 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, result: Array.isArray(data) ? data[0] : data, message: "Payout request submitted and funds reserved for admin review." });
     }
 
+    if (action === "open_dispute") {
+      const reason = String(body?.reason || "");
+      const description = String(body?.description || "").trim();
+      if (!["not_received", "not_as_described", "damaged", "wrong_item", "digital_access", "service_issue", "other"].includes(reason) ||
+          description.length < 10 || description.length > 2000) {
+        return json({ error: "Choose a reason and describe the issue in 10 to 2000 characters." }, 400);
+      }
+      const { data, error } = await admin.rpc("marketplace_open_dispute", {
+        p_actor_id: caller.id, p_order_item_id: itemId, p_reason: reason, p_description: description,
+      });
+      if (error) return json({ error: error.message || "Marketplace dispute could not be opened." }, 400);
+      return json({ ok: true, result: data, message: "Dispute opened for admin review. The order is now on hold." });
+    }
+
+    if (action === "seller_respond_dispute") {
+      const disputeId = String(body?.dispute_id || "");
+      const response = String(body?.response || "").trim();
+      if (!UUID.test(disputeId) || response.length < 10 || response.length > 2000) {
+        return json({ error: "Enter a valid dispute and a response between 10 and 2000 characters." }, 400);
+      }
+      const { data, error } = await admin.rpc("marketplace_seller_respond_dispute", {
+        p_actor_id: caller.id, p_dispute_id: disputeId, p_response: response,
+      });
+      if (error) return json({ error: error.message || "Dispute response could not be saved." }, 400);
+      return json({ ok: true, result: data, message: "Seller response submitted for admin review." });
+    }
+
     return json({ error: "Unsupported Marketplace fulfilment action." }, 400);
   } catch (error) {
     console.error("Marketplace fulfilment error:", error instanceof Error ? error.message : error);
