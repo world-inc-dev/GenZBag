@@ -95,7 +95,7 @@ $('marketListings')?.addEventListener('click',async e=>{
  if(!user){alert('Please sign in to place an order.');return;}
  const phone=prompt('Enter the mobile-money number to receive the payment prompt (for example 07XXXXXXXX or +2567XXXXXXXX):');
  if(phone===null)return;
- if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone.trim())){alert('Enter a valid mobile-money number.');return;}
+ if(!/^(?:\+?256|0)?[0-9]{9,12}$/.test(phone.trim())){alert('Enter a valid mobile-money number.');return;}
  button.disabled=true;const oldText=button.textContent;button.textContent='Starting secure checkout…';
  try{
   const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{
@@ -143,7 +143,7 @@ $('marketMyListings')?.addEventListener('submit',async e=>{
  try{
   const amount=Number($('marketPayoutAmount').value),currency=$('marketPayoutCurrency').value,phone=$('marketPayoutPhone').value.trim();
   if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a valid whole-number amount.');
-  if(!/^(?:\\+?256|0)?[0-9]{9,12}$/.test(phone))throw Error('Enter a valid mobile-money number.');
+  if(!/^(?:\+?256|0)?[0-9]{9,12}$/.test(phone))throw Error('Enter a valid mobile-money number.');
   const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'request_withdrawal',amount,currency,payout_method:'mobile_money',payout_details:{phone_number:phone}}});
   if(error)throw error;if(data?.error)throw Error(data.error);
   const request=data?.result||{};
