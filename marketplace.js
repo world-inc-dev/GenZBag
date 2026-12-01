@@ -31,7 +31,7 @@ async function loadMine(){
  const refundsQ=orders.length?await sb.from('marketplace_refunds').select('id,order_id,order_item_id,amount,currency,refund_method,external_reference,status,created_at').in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}):{data:[],error:null};
  if(refundsQ.error){host.textContent='Refund history could not be loaded: '+refundsQ.error.message;return;}
  const customerRefunds=refundsQ.data||[];
- const orderItemsQ=orders.length?await sb.from('marketplace_order_items').select('id,order_id,title_snapshot,listing_type,quantity,fulfilment_status,seller_id').in('order_id',orders.map(x=>x.id)):{data:[],error:null};
+ const orderItemsQ=orders.length?await sb.from('marketplace_order_items').select('id,order_id,listing_id,title_snapshot,listing_type,quantity,fulfilment_status,seller_id').in('order_id',orders.map(x=>x.id)):{data:[],error:null};
  if(orderItemsQ.error){host.textContent='Order items could not be loaded: '+orderItemsQ.error.message;return;}
  const customerItems=orderItemsQ.data||[];
  const [customerDisputesQ,sellerDisputesQ]=await Promise.all([
@@ -51,7 +51,7 @@ async function loadMine(){
   const refundLabel=refundTotal?money(refundTotal,x.currency)+' recorded':'—';
   return '<tr><td>'+esc(x.order_number)+'</td><td>'+money(x.total_amount,x.currency)+'</td><td>'+esc(x.payment_status.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(refundLabel)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>';
  });
- const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td><td>'+(!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—')+'</td></tr>');
+ const customerItemRows=customerItems.map(x=>'<tr><td>'+esc(x.title_snapshot)+'</td><td>'+x.quantity+'</td><td>'+esc(x.fulfilment_status.replace(/_/g,' '))+'</td><td>'+(['delivered','submitted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-confirm="'+esc(x.id)+'">Confirm received</button>':'—')+'</td><td>'+(['digital','learning'].includes(x.listing_type)&&['submitted','accepted'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-download="'+esc(x.id)+'">Secure download</button>':'—')+'</td><td>'+(!['accepted','disputed','cancelled','refunded'].includes(x.fulfilment_status)?'<button type="button" class="market-button" data-market-dispute-open="'+esc(x.id)+'">Report an issue</button>':'—')+'</td></tr>');
  const saleRows=sales.map(x=>{
   let action='—';
   if(x.fulfilment_status==='not_started')action='<button type="button" class="market-button" data-market-fulfil="'+esc(x.id)+'" data-next-status="processing">Start processing</button>';
@@ -69,7 +69,7 @@ async function loadMine(){
  const payoutRows=payouts.map(x=>'<tr><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.payout_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.provider_reference||'—')+'</td></tr>');
  const balances=Object.entries(netByCurrency).map(([c,v])=>'<strong>'+money(v,c)+'</strong>').join(' · ')||'0 UGX';
  const refundRows=customerRefunds.map(x=>'<tr><td>'+esc(x.order_item_id.slice(0,8).toUpperCase())+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+esc(x.refund_method.replace(/_/g,' '))+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+esc(x.external_reference)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>');
- host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Refunds','Date'],orderRows))+section('Refund tracking',table(['Order item','Amount','Method','Record status','Transfer reference','Date'],refundRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Confirm','Issue'],customerItemRows))+section('Dispute history',table(['Item','Reason','Description','Seller response','Status','Action'],disputeRows))+
+ host.innerHTML=section('My Orders',table(['Order','Total','Payment','Order status','Refunds','Date'],orderRows))+section('Refund tracking',table(['Order item','Amount','Method','Record status','Transfer reference','Date'],refundRows))+section('Confirm received items',table(['Item','Qty','Fulfilment','Confirm','Digital file','Issue'],customerItemRows))+section('Dispute history',table(['Item','Reason','Description','Seller response','Status','Action'],disputeRows))+
  section('My Sales & Fulfilment',table(['Item','Order','Qty','Seller net','Fulfilment','Action'],saleRows))+
  section('Seller Earnings', '<p style="font-size:22px;font-weight:850;margin-bottom:8px">'+balances+'</p><p style="font-size:12px;color:#64748b;margin-bottom:12px">Only completed and released Marketplace earnings can be requested. Payouts are reviewed and sent manually by the admin.</p>'+table(['Entry','Direction','Amount','Date'],ledgerRows)+(seller?.status==='approved'?'<form id="marketPayoutRequestForm" style="display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px"><h4>Request a manual payout</h4><label>Amount<input id="marketPayoutAmount" type="number" min="1" step="1" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label>Currency<select id="marketPayoutCurrency" style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px">'+[...new Set(['UGX',...ledger.map(x=>x.currency)])].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></label><label>Mobile-money number<input id="marketPayoutPhone" type="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required style="display:block;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><button class="market-button" type="submit">Submit payout request</button><p style="font-size:11px;color:#64748b">Submitting reserves the amount. It does not send money automatically.</p></form>':'<p style="font-size:12px;color:#64748b;margin-top:10px">Seller approval is required before requesting payouts.</p>'))+
  section('Payout History',table(['Amount','Method','Status','Payment reference'],payoutRows))+
@@ -138,11 +138,15 @@ $('marketListings')?.addEventListener('click',async e=>{
 });
 
 $('marketMyListings')?.addEventListener('click',async e=>{
- const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]'),disputeOpen=e.target.closest('[data-market-dispute-open]'),disputeResponse=e.target.closest('[data-market-dispute-response]');
- if(!fulfil&&!confirmButton&&!disputeOpen&&!disputeResponse)return;
- const button=fulfil||confirmButton||disputeOpen||disputeResponse;button.disabled=true;
+ const fulfil=e.target.closest('[data-market-fulfil]'),confirmButton=e.target.closest('[data-market-confirm]'),disputeOpen=e.target.closest('[data-market-dispute-open]'),disputeResponse=e.target.closest('[data-market-dispute-response]'),downloadButton=e.target.closest('[data-market-download]');
+ if(!fulfil&&!confirmButton&&!disputeOpen&&!disputeResponse&&!downloadButton)return;
+ const button=fulfil||confirmButton||disputeOpen||disputeResponse||downloadButton;button.disabled=true;
  try{
-  if(disputeOpen){
+  if(downloadButton){
+   const {data,error}=await sb.functions.invoke('marketplace-download',{body:{order_item_id:downloadButton.dataset.marketDownload}});
+   if(error)throw error;if(!data?.ok||!data?.url)throw Error(data?.error||'Secure download could not be created.');
+   window.open(data.url,'_blank','noopener');
+  }else if(disputeOpen){
    const reason=(prompt('Reason: not_received, not_as_described, damaged, wrong_item, digital_access, service_issue, or other','other')||'other').trim();
    const description=(prompt('Describe the issue (10–2000 characters):')||'').trim();
    const {data,error}=await sb.functions.invoke('marketplace-fulfilment',{body:{action:'open_dispute',order_item_id:disputeOpen.dataset.marketDisputeOpen,reason,description}});
@@ -199,6 +203,7 @@ $('marketSellerForm')?.addEventListener('submit',async e=>{
 $('marketListingCategory')?.addEventListener('change',()=>{
  const option=$('marketListingCategory').selectedOptions[0],type=option?.dataset.type||'physical';
  $('marketStockField').hidden=type!=='physical';
+ if($('marketDigitalFileField'))$('marketDigitalFileField').hidden=!['digital','learning'].includes(type);
 });
 $('marketListingForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const button=$('marketListingSubmit');button.disabled=true;
@@ -206,14 +211,30 @@ $('marketListingForm')?.addEventListener('submit',async e=>{
   const {data:auth}=await sb.auth.getUser();if(!auth.user)throw Error('Please sign in first.');
   const category=categories.find(x=>x.id===$('marketListingCategory').value);if(!category)throw Error('Choose a valid category.');
   const image=$('marketListingImage').value.trim();if(image&&new URL(image).protocol!=='https:')throw Error('Cover image must use HTTPS.');
-  const type=category.listing_type;
-  const delivery=type==='physical'?'shipping':(['digital','learning'].includes(type)?'download':'service_delivery');
+  const type=category.listing_type,isDigital=['digital','learning'].includes(type);
+  const file=$('marketDigitalFile')?.files?.[0]||null;
+  if(isDigital&&!file)throw Error('Upload the digital file customers will receive after purchase.');
+  if(file){
+   const allowed=['application/pdf','application/epub+zip','application/zip','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','image/png','image/jpeg'];
+   if(file.size>25*1024*1024)throw Error('Digital files must be 25 MB or smaller.');
+   if(!allowed.includes(file.type))throw Error('This file type is not supported. Use PDF, EPUB, ZIP, Office documents or an image.');
+  }
+  const delivery=type==='physical'?'shipping':(isDigital?'download':'service_delivery');
   const stock=type==='physical'?Number($('marketListingStock').value||0):null;
   if(type==='physical'&&(!Number.isInteger(stock)||stock<0))throw Error('Enter a valid stock quantity.');
-  const {error}=await sb.from('marketplace_listings').insert({seller_id:auth.user.id,category_id:category.id,listing_type:type,title:$('marketListingTitle').value.trim(),description:$('marketListingDescription').value.trim(),price_amount:Number($('marketListingPrice').value),currency:$('marketListingCurrency').value,stock_quantity:stock,delivery_type:delivery,cover_image_url:image||null,status:'pending_review'});
-  if(error)throw error;
-  msg('marketListingFeedback','Listing submitted for admin review. It will appear publicly only after approval.');
-  $('marketListingForm').reset();$('marketListingStock').value='1';await loadMine();
+  const listingPayload={seller_id:auth.user.id,category_id:category.id,listing_type:type,title:$('marketListingTitle').value.trim(),description:$('marketListingDescription').value.trim(),price_amount:Number($('marketListingPrice').value),currency:$('marketListingCurrency').value,stock_quantity:stock,delivery_type:delivery,cover_image_url:image||null,status:isDigital?'draft':'pending_review'};
+  const {data:created,error:createError}=await sb.from('marketplace_listings').insert(listingPayload).select('id').single();
+  if(createError)throw createError;
+  if(isDigital){
+   const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-120)||'digital-file';
+   const path=auth.user.id+'/'+created.id+'/'+safeName;
+   const {error:uploadError}=await sb.storage.from('marketplace-digital-files').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {error:updateError}=await sb.from('marketplace_listings').update({digital_file_path:path,status:'pending_review',updated_at:new Date().toISOString()}).eq('id',created.id).eq('status','draft');
+   if(updateError){await sb.storage.from('marketplace-digital-files').remove([path]);throw updateError;}
+  }
+  msg('marketListingFeedback','Listing and required digital file submitted for admin review. The file is private and can only be downloaded after verified purchase and seller submission.');
+  $('marketListingForm').reset();$('marketListingStock').value='1';if($('marketDigitalFileField'))$('marketDigitalFileField').hidden=true;await loadMine();
  }catch(error){msg('marketListingFeedback',error.message||'Could not submit listing.',true);}
  finally{button.disabled=false;}
 });
