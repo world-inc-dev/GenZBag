@@ -145,7 +145,7 @@ $('marketMyListings')?.addEventListener('click',async e=>{
   if(downloadButton){
    const {data,error}=await sb.functions.invoke('marketplace-download',{body:{order_item_id:downloadButton.dataset.marketDownload}});
    if(error)throw error;if(!data?.ok||!data?.url)throw Error(data?.error||'Secure download could not be created.');
-   window.open(data.url,'_blank','noopener');
+   window.location.assign(data.url);
   }else if(disputeOpen){
    const reason=(prompt('Reason: not_received, not_as_described, damaged, wrong_item, digital_access, service_issue, or other','other')||'other').trim();
    const description=(prompt('Describe the issue (10–2000 characters):')||'').trim();
