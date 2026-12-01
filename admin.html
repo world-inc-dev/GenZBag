@@ -981,7 +981,7 @@ try{
   supabaseInitError=initError?.message||'The sign-in service could not initialise.';
   console.error('GenZBag admin Supabase initialisation failed:',initError);
 }
-let adminUser=null,memberRows=[],activationRows=[],withdrawalRows=[],adminActivityRows=[],latestActivationByUser=new Map(),memberAccessById=new Map();
+let adminUser=null,memberRows=[],activationRows=[],withdrawalRows=[],adminActivityRows=[],latestActivationByUser=new Map(),memberAccessById=new Map(),memberUplineById=new Map();
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(v,c='UGX')=>esc(Number(v||0).toLocaleString('en-UG',{maximumFractionDigits:0})+' '+c);
