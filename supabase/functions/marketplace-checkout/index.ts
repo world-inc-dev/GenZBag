@@ -22,6 +22,8 @@ Deno.serve(async (req: Request) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const obpaySecret = Deno.env.get("OBPAY_SECRET_KEY");
+    const checkoutEnabled = Deno.env.get("MARKETPLACE_CHECKOUT_ENABLED") === "true";
+    if (!checkoutEnabled) return json({ error: "Marketplace checkout is temporarily closed while payment and fulfilment checks are completed." }, 503);
     if (!url || !anonKey || !serviceKey || !obpaySecret) return json({ error: "Marketplace checkout is not configured yet." }, 503);
 
     const callerClient = createClient(url, anonKey, {
