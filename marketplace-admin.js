@@ -1,0 +1,54 @@
+(()=>{'use strict';
+const sb=window.supabase?.createClient('https://pihesnxftmrzmsoikvfz.supabase.co','sb_publishable_r14npkqDg7b8nthhvljX3A_HugjXL1S',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'genzbag-admin-auth-v1'}});
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(v,c)=>new Intl.NumberFormat('en-UG',{maximumFractionDigits:0}).format(Number(v||0))+' '+(c||'UGX');
+function table(headers,rows){return rows.length?'<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<div class="empty">No records found.</div>';}
+async function requireAdmin(){const {data,error}=await sb.auth.getUser();if(error||data.user?.app_metadata?.role!=='admin')throw Error('Administrator authorization is required.');return data.user;}
+async function loadMarketplaceAdmin(){
+ const user=await requireAdmin();
+ const [sellersQ,listingsQ,catsQ,ordersQ]=await Promise.all([
+  sb.from('marketplace_sellers').select('user_id,store_name,store_description,country_code,status,created_at,review_note').order('created_at',{ascending:false}).limit(100),
+  sb.from('marketplace_listings').select('id,seller_id,title,listing_type,price_amount,currency,status,created_at,rejection_note').order('created_at',{ascending:false}).limit(150),
+  sb.from('marketplace_categories').select('id,name,slug,commission_rate,is_active,listing_type').order('sort_order'),
+  sb.from('marketplace_orders').select('id',{count:'exact',head:true})
+ ]);
+ for(const q of [sellersQ,listingsQ,catsQ,ordersQ])if(q.error)throw q.error;
+ const sellers=sellersQ.data||[],listings=listingsQ.data||[],cats=catsQ.data||[];
+ $('marketAdminSellerCount').textContent=sellers.filter(x=>x.status==='pending_review').length;
+ $('marketAdminPendingCount').textContent=listings.filter(x=>x.status==='pending_review').length;
+ $('marketAdminApprovedCount').textContent=listings.filter(x=>x.status==='approved').length;
+ $('marketAdminOrderCount').textContent=ordersQ.count||0;
+ $('marketAdminSellers').innerHTML=table(['Shop','Country','Status','Submitted','Actions'],sellers.map(x=>'<tr><td><strong>'+esc(x.store_name)+'</strong><small>'+esc(x.user_id)+'</small></td><td>'+esc(x.country_code)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+(x.status==='pending_review'?'<div class="actions"><button class="btn" data-market-seller="'+esc(x.user_id)+'" data-decision="approved">Approve</button><button class="btn danger" data-market-seller="'+esc(x.user_id)+'" data-decision="rejected">Reject</button></div>':(x.status==='approved'?'<button class="btn danger" data-market-seller="'+esc(x.user_id)+'" data-decision="suspended">Suspend</button>':'<button class="btn secondary" data-market-seller="'+esc(x.user_id)+'" data-decision="approved">Approve</button>'))+'</td></tr>'));
+ const sellerNames=Object.fromEntries(sellers.map(x=>[x.user_id,x.store_name]));
+ $('marketAdminListings').innerHTML=table(['Listing','Seller','Type','Price','Status','Actions'],listings.map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><small>'+esc(x.id)+'</small></td><td>'+esc(sellerNames[x.seller_id]||x.seller_id)+'</td><td>'+esc(x.listing_type)+'</td><td>'+money(x.price_amount,x.currency)+'</td><td>'+esc(x.status.replace(/_/g,' '))+'</td><td>'+(x.status==='pending_review'?'<div class="actions"><button class="btn" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="rejected">Reject</button></div>':(x.status==='approved'?'<button class="btn danger" data-market-listing="'+esc(x.id)+'" data-decision="suspended">Suspend</button>':'<button class="btn secondary" data-market-listing="'+esc(x.id)+'" data-decision="approved">Approve</button>'))+'</td></tr>'));
+ $('marketAdminCategories').innerHTML=table(['Category','Listing type','Commission %','Status','Action'],cats.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong></td><td>'+esc(x.listing_type)+'</td><td><input aria-label="Commission for '+esc(x.name)+'" type="number" min="0" max="30" step="0.5" value="'+Number(x.commission_rate)+'" id="market-rate-'+esc(x.id)+'" style="width:82px;padding:7px;border:1px solid #dce5de;border-radius:8px"></td><td>'+ (x.is_active?'Active':'Inactive')+'</td><td><button class="btn secondary" data-market-category="'+esc(x.id)+'">Save rate</button></td></tr>'));
+}
+document.addEventListener('click',async e=>{
+ const sellerBtn=e.target.closest('[data-market-seller]'),listingBtn=e.target.closest('[data-market-listing]'),catBtn=e.target.closest('[data-market-category]');
+ try{
+  if(sellerBtn){
+   const user=await requireAdmin(),id=sellerBtn.dataset.marketSeller,decision=sellerBtn.dataset.decision;
+   if(!confirm('Set this seller to '+decision+'?'))return;
+   const note=decision==='rejected'||decision==='suspended'?(prompt('Optional admin note:')??''):'';
+   sellerBtn.disabled=true;
+   const {error}=await sb.from('marketplace_sellers').update({status:decision,reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note}).eq('user_id',id);
+   if(error)throw error;await loadMarketplaceAdmin();
+  }else if(listingBtn){
+   const user=await requireAdmin(),id=listingBtn.dataset.marketListing,decision=listingBtn.dataset.decision;
+   if(!confirm('Set this listing to '+decision+'?'))return;
+   const note=decision==='rejected'||decision==='suspended'?(prompt('Reason or moderation note:')??''):'';
+   listingBtn.disabled=true;
+   const patch={status:decision,rejection_note:note,approved_by:decision==='approved'?user.id:null,approved_at:decision==='approved'?new Date().toISOString():null};
+   const {error}=await sb.from('marketplace_listings').update(patch).eq('id',id);
+   if(error)throw error;await loadMarketplaceAdmin();
+  }else if(catBtn){
+   await requireAdmin();const id=catBtn.dataset.marketCategory,rate=Number($('market-rate-'+id).value);
+   if(!Number.isFinite(rate)||rate<0||rate>30)throw Error('Commission must be between 0 and 30 percent.');
+   catBtn.disabled=true;const {error}=await sb.from('marketplace_categories').update({commission_rate:rate,updated_at:new Date().toISOString()}).eq('id',id);
+   if(error)throw error;await loadMarketplaceAdmin();
+  }
+ }catch(error){alert('Marketplace action failed: '+(error.message||'Please try again.'));}
+});
+$('refreshMarketplaceAdmin')?.addEventListener('click',()=>loadMarketplaceAdmin().catch(e=>alert(e.message)));
+window.__genzbagLoadMarketplaceAdmin=loadMarketplaceAdmin;
+})();
