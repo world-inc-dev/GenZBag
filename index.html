@@ -8720,7 +8720,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 </head>
 
 <body>
-<div id="genzbagVideoIntro" role="dialog" aria-modal="true" aria-labelledby="gbIntroTitle">
+<div id="genzbagVideoIntro" hidden role="dialog" aria-modal="true" aria-labelledby="gbIntroTitle">
  <div class="gb-welcome-orbit" aria-hidden="true"></div>
  <div class="gb-intro-content">
   <span class="gb-intro-mark"><img src="./app-icon.svg?v=11" alt="GenZBag glass shopping bag logo" width="100%" height="100%" decoding="async"></span>
@@ -8735,10 +8735,8 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 (function(){
  const intro=document.getElementById('genzbagVideoIntro');
  const enter=document.getElementById('gbIntroEnter');
- if(!intro||!enter)return;
+ if(!intro||!enter||intro.hidden)return;
  const close=()=>{intro.hidden=true;document.body.style.overflow='';};
- const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- if(isStandalone){close();return;}
  document.body.style.overflow='hidden';
  enter.addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)close();});
