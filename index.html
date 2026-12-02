@@ -10752,7 +10752,29 @@ function updateActivationProgress(activeStep){
 }
 activationForm?.addEventListener('submit',async e=>{
  e.preventDefault();
- if(!currentMember||currentMember.app_metadata?.role==='admin')return;
+ if(!currentMember){
+  if(!supabaseClient){
+   activationStatusEl.textContent='The sign-in service is unavailable. Refresh the page and try again.';
+   activationStatusEl.className='genz-activation-status rejected';
+   return;
+  }
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)console.error('Activation session recovery failed:',sessionError.message);
+  if(!sessionError&&sessionData?.session){
+   currentMember=sessionData.session.user;
+   markSessionAlive(sessionData.session);
+  }
+  if(!currentMember){
+   activationStatusEl.textContent='Your sign-in session has expired. Sign in again before starting a payment.';
+   activationStatusEl.className='genz-activation-status rejected';
+   return;
+  }
+ }
+ if(currentMember.app_metadata?.role==='admin'){
+  activationStatusEl.textContent='Administrator accounts cannot submit member activation payments. Sign in with a member account.';
+  activationStatusEl.className='genz-activation-status rejected';
+  return;
+ }
  if(!activationQuote){activationStatusEl.textContent='Choose a payment method to request a current secure quote first.';return;}
  const bankTransfer=activationQuote.payment_method==='bank_transfer';
  const quote=activationQuote;
