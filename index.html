@@ -8643,13 +8643,15 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    </div>
    <div class="landing-visual landing-market-visual" aria-label="Preview of the GenZBag marketplace">
     <div class="landing-market-showcase">
-     <div class="landing-market-showcase-head"><span class="landing-market-logo">G</span><span><b>GenZBag Marketplace</b><small>Discover something useful today</small></span><i>PREVIEW</i></div>
-     <div class="landing-market-search"><span>⌕</span> Search products, services and more</div>
+     <div class="landing-market-showcase-head"><span class="landing-market-logo"><img src="./app-icon.svg?v=12" alt="" width="100%" height="100%" decoding="async"></span><span><b>GenZBag Marketplace</b><small>Shop · Sell · Discover · Connect</small></span><i>MARKETPLACE</i></div>
+     <div class="landing-market-search"><span>⌕</span> Search products, services and more <b>☷</b></div>
+     <div class="landing-market-tabs"><b class="active">All listings</b><b>Products</b><b>Pre-loved</b><b>Services</b></div>
      <div class="landing-market-categories">
-      <div><span>📱</span><b>Phones</b></div><div><span>👟</span><b>Fashion</b></div><div><span>🏠</span><b>Home</b></div><div><span>🚗</span><b>Vehicles</b></div>
+      <div><span>📱</span><b>Phones</b></div><div><span>👗</span><b>Fashion</b></div><div><span>🏠</span><b>Home</b></div><div><span>🚗</span><b>Vehicles</b></div>
      </div>
-     <div class="landing-market-promo"><span>YOUR NEXT GREAT FIND</span><b>Shop new. Discover pre-loved. Find local services.</b><small>One marketplace, more possibilities.</small></div>
-     <div class="landing-market-bottom"><span>🛍️ Shop &amp; browse</span><span>🏷️ Sell on GenZBag</span></div>
+     <div class="landing-market-section-label"><b>Explore marketplace</b><small>Discover what you need</small></div>
+     <div class="landing-market-product-grid"><div class="landing-market-product"><span class="landing-market-product-art">📦</span><b>Electronics &amp; gadgets</b><small>Shop products</small></div><div class="landing-market-product"><span class="landing-market-product-art">♻️</span><b>Pre-owned finds</b><small>Discover more</small></div><div class="landing-market-product"><span class="landing-market-product-art">🧰</span><b>Local services</b><small>Find a service</small></div></div>
+     <div class="landing-market-bottom"><span>🛍️ Browse listings</span><span>＋ Sell on GenZBag</span></div>
     </div>
     <div class="landing-float-note"><span>✦</span><div><b>One place to explore</b><small>Shop, discover and connect</small></div></div>
    </div>
@@ -14777,6 +14779,106 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 #publicLanding .landing-header .landing-signin{color:#26352c!important;background:#ffffff!important;border-color:#d5e0d8!important}
 </style>
 <script src="./marketplace.js?v=8"></script>
+
+<style id="genzbag-platform-palette-landing-marketplace-v1">
+/* Carry the live platform palette and glass-card language into the landing hero. */
+#publicLanding .landing-hero{
+  position:relative!important;isolation:isolate!important;
+  margin:22px 0 0!important;
+  padding:clamp(28px,4vw,52px) clamp(18px,3vw,38px)!important;
+  border:1px solid rgba(255,255,255,.76)!important;
+  border-radius:30px!important;
+  background:linear-gradient(110deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;
+  box-shadow:0 18px 48px rgba(79,65,116,.10),inset 0 1px 0 rgba(255,255,255,.86)!important;
+}
+#publicLanding .landing-hero:before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;
+  border-radius:inherit!important;pointer-events:none!important;
+  background:radial-gradient(circle at 12% 10%,rgba(255,255,255,.48),transparent 35%),
+             radial-gradient(circle at 88% 85%,rgba(255,255,255,.34),transparent 34%)!important;
+}
+#publicLanding .landing-hero h1{color:#171717!important}
+#publicLanding .landing-hero h1 span{color:#3d315f!important}
+#publicLanding .landing-eyebrow{color:#3f3a58!important}
+#publicLanding .landing-lead,#publicLanding .landing-disclaimer,
+#publicLanding .landing-proof-points span{color:#343044!important}
+#publicLanding .landing-proof-points b{background:rgba(255,255,255,.7)!important;color:#315b43!important}
+#publicLanding .landing-hero .landing-cta{
+  background:linear-gradient(110deg,#29233f,#51416e)!important;
+  border-color:rgba(41,35,63,.25)!important;color:#fff!important;
+  box-shadow:0 9px 22px rgba(54,42,85,.20)!important;
+}
+#publicLanding .landing-hero .landing-secondary{
+  background:rgba(255,255,255,.48)!important;border-color:rgba(255,255,255,.82)!important;
+  color:#242036!important;backdrop-filter:blur(12px)!important;
+}
+#publicLanding .landing-visual:before{background:radial-gradient(circle,rgba(255,255,255,.62),rgba(255,255,255,.18) 58%,transparent 74%)!important}
+#publicLanding .landing-orbit{border-color:rgba(75,62,111,.17)!important}
+#publicLanding .landing-preview-card,
+#publicLanding .landing-market-showcase{
+  border:1px solid rgba(255,255,255,.82)!important;
+  background:rgba(255,255,255,.48)!important;
+  box-shadow:0 22px 54px rgba(63,49,94,.14),inset 0 1px 0 rgba(255,255,255,.86)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+#publicLanding .landing-market-showcase{transform:rotate(0)!important}
+#publicLanding .landing-market-showcase-head{border-bottom-color:rgba(72,62,100,.12)!important}
+#publicLanding .landing-market-logo{
+  display:grid!important;place-items:center!important;width:39px!important;height:39px!important;
+  overflow:hidden!important;border-radius:12px!important;background:#111!important;
+}
+#publicLanding .landing-market-logo img{display:block;width:100%;height:100%;object-fit:cover}
+#publicLanding .landing-market-showcase-head b{color:#211d30!important}
+#publicLanding .landing-market-showcase-head small{color:#69647a!important}
+#publicLanding .landing-market-showcase-head i{background:rgba(255,255,255,.72)!important;color:#51416e!important}
+#publicLanding .landing-market-search{
+  border-color:rgba(86,74,122,.15)!important;background:rgba(255,255,255,.56)!important;
+  color:#777187!important;backdrop-filter:blur(10px)!important;
+}
+#publicLanding .landing-market-tabs{display:flex;gap:6px;overflow:hidden;margin:-3px 0 12px}
+#publicLanding .landing-market-tabs b{padding:7px 9px;border:1px solid rgba(88,76,121,.12);border-radius:999px;background:rgba(255,255,255,.42);color:#625d72;font-size:8px;white-space:nowrap}
+#publicLanding .landing-market-tabs b.active{background:#3e345b;color:#fff;border-color:#3e345b}
+#publicLanding .landing-market-categories>div,
+#publicLanding .landing-market-product{
+  border:1px solid rgba(255,255,255,.82)!important;
+  background:rgba(255,255,255,.48)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)!important;
+  backdrop-filter:blur(10px)!important;
+}
+#publicLanding .landing-market-categories>div span{background:rgba(201,198,255,.48)!important}
+#publicLanding .landing-market-categories>div:nth-child(2) span{background:rgba(255,201,232,.62)!important}
+#publicLanding .landing-market-categories>div:nth-child(3) span{background:rgba(255,243,176,.68)!important}
+#publicLanding .landing-market-categories>div:nth-child(4) span{background:rgba(200,247,212,.72)!important}
+#publicLanding .landing-market-categories b{color:#332e43!important}
+#publicLanding .landing-market-section-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 1px 8px}
+#publicLanding .landing-market-section-label b{color:#28233a;font-size:10px}
+#publicLanding .landing-market-section-label small{color:#716b80;font-size:8px}
+#publicLanding .landing-market-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#publicLanding .landing-market-product{display:grid;gap:6px;min-width:0;padding:9px;border-radius:12px}
+#publicLanding .landing-market-product-art{display:grid;place-items:center;min-height:49px;border-radius:9px;background:linear-gradient(120deg,rgba(201,198,255,.62),rgba(255,201,232,.48),rgba(255,243,176,.55),rgba(200,247,212,.6));font-size:21px}
+#publicLanding .landing-market-product b{color:#29243b;font-size:8px;line-height:1.35}
+#publicLanding .landing-market-product small{color:#716b80;font-size:7px}
+#publicLanding .landing-market-promo{background:linear-gradient(110deg,rgba(201,198,255,.8),rgba(255,201,232,.75),rgba(255,243,176,.82),rgba(200,247,212,.82))!important;color:#201c30!important}
+#publicLanding .landing-market-promo span{color:#4e416c!important}
+#publicLanding .landing-market-promo b{color:#211d30!important}
+#publicLanding .landing-market-promo small{color:#5f586d!important}
+#publicLanding .landing-market-bottom{color:#484257!important}
+#publicLanding .landing-float-note{
+  border-color:rgba(255,255,255,.88)!important;background:rgba(255,255,255,.58)!important;
+  box-shadow:0 12px 28px rgba(63,49,94,.12)!important;backdrop-filter:blur(16px)!important;
+}
+#publicLanding .landing-float-note>span{background:rgba(255,243,176,.8)!important;color:#4c4169!important}
+#publicLanding .landing-float-note b{color:#28233a!important}
+#publicLanding .landing-float-note small{color:#6d667a!important}
+@media(max-width:700px){
+ #publicLanding .landing-hero{margin-top:12px!important;padding:26px 14px 24px!important;border-radius:22px!important}
+ #publicLanding .landing-market-product-grid{gap:6px}
+ #publicLanding .landing-market-product{padding:7px}
+ #publicLanding .landing-market-product b{font-size:7px}
+}
+</style>
+
 </body>
 </html>
 
