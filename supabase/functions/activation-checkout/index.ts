@@ -196,11 +196,25 @@ Deno.serve(async (req: Request) => {
         return json({ ok: true, status: "not_in_progress" });
       }
 
-      const lookup = await fetch(
-        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(attempt.transaction_reference),
-        { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
-      );
-      const lookupBody = await lookup.json().catch(() => ({}));
+      const lookupController = new AbortController();
+      const lookupTimeout = setTimeout(() => lookupController.abort(), 8000);
+      let lookup: Response;
+      let lookupBody: any;
+      try {
+        lookup = await fetch(
+          "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(attempt.transaction_reference),
+          {
+            headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" },
+            signal: lookupController.signal,
+          },
+        );
+        lookupBody = await lookup.json().catch(() => ({}));
+      } catch (error) {
+        console.warn("ObPay activation status lookup is delayed:", error instanceof Error ? error.message : "Unknown network error");
+        return json({ ok: true, status: String(attempt.status), pending: true, ...attemptDetails });
+      } finally {
+        clearTimeout(lookupTimeout);
+      }
       if (!lookup.ok && lookup.status !== 404) {
         return json({ ok: true, status: String(attempt.status), pending: true, ...attemptDetails });
       }
@@ -255,6 +269,15 @@ Deno.serve(async (req: Request) => {
       if (attemptError || !attempt?.success) {
         return json({ error: attemptError?.message || "Payment request could not be created." }, 400);
       }
+      async function markCollectionProcessing(reason: string) {
+        const { error } = await admin.rpc("record_obpay_collection_response", {
+          p_reference: attempt.reference,
+          p_status: "processing",
+          p_provider_reference: null,
+          p_failure_reason: reason,
+        });
+        if (error) console.error("Uncertain ObPay activation response could not be recorded:", error.message);
+      }
 
       const { data: profile } = await admin.from("profiles")
         .select("username,contact_email")
@@ -262,35 +285,63 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       const customerName = String(profile?.username || caller.user_metadata?.username || "GenZBag Member").trim();
       const customerEmail = String(profile?.contact_email || caller.email || "").trim();
-      const response = await fetch("https://obpay.online/api/public/v1/collect", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + obpaySecret,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          reference: attempt.reference,
-          currency: attempt.currency,
-          amount: Number(attempt.amount),
-          phone_number: payerPhone,
-          customer_name: customerName,
-          customer_email: customerEmail,
-          callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
-          redirect_url: "https://world-inc-dev.github.io/GenZBag/",
-          description: String(attempt.package_code).toUpperCase() + " GenZBag activation",
-          metadata: { activation_attempt_id: attempt.attempt_id, user_id: caller.id },
-        }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (response.status === 202 || response.status === 409) {
-        await admin.rpc("record_obpay_collection_response", {
-          p_reference: attempt.reference,
-          p_status: "processing",
-          p_provider_reference: null,
-          p_failure_reason: String(result.error || "The collection outcome is uncertain."),
+      const collectionController = new AbortController();
+      const collectionTimeout = setTimeout(() => collectionController.abort(), 20_000);
+      let response: Response;
+      let result: any;
+      try {
+        response = await fetch("https://obpay.online/api/public/v1/collect", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + obpaySecret,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            reference: attempt.reference,
+            currency: attempt.currency,
+            amount: Number(attempt.amount),
+            phone_number: payerPhone,
+            customer_name: customerName,
+            customer_email: customerEmail,
+            callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
+            redirect_url: "https://world-inc-dev.github.io/GenZBag/",
+            description: String(attempt.package_code).toUpperCase() + " GenZBag activation",
+            metadata: { activation_attempt_id: attempt.attempt_id, user_id: caller.id },
+          }),
+          signal: collectionController.signal,
         });
-        return json({ ok: true, status: "processing", reference: attempt.reference });
+        try {
+          result = await response.json();
+        } catch {
+          await markCollectionProcessing("ObPay returned an unreadable response; payment outcome is uncertain.");
+          return json({
+            ok: true,
+            status: "processing",
+            reference: attempt.reference,
+            message: "We couldn't confirm ObPay's response. We're checking this payment; do not submit another request.",
+          });
+        }
+      } catch (error) {
+        console.warn("ObPay activation collection response is uncertain:", error instanceof Error ? error.message : "Unknown network error");
+        await markCollectionProcessing("ObPay collection response timed out or the connection failed; payment outcome is uncertain.");
+        return json({
+          ok: true,
+          status: "processing",
+          reference: attempt.reference,
+          message: "We didn't receive confirmation from ObPay. We're checking this payment; do not submit another request.",
+        });
+      } finally {
+        clearTimeout(collectionTimeout);
+      }
+      if (response.status === 202 || response.status === 409 || response.status >= 500) {
+        await markCollectionProcessing(String(result.error || "ObPay returned an uncertain collection response."));
+        return json({
+          ok: true,
+          status: "processing",
+          reference: attempt.reference,
+          message: "ObPay is still checking this request. Do not submit another payment while its status is pending.",
+        });
       }
       if (!response.ok || result.success !== true) {
         await admin.rpc("record_obpay_collection_response", {
@@ -302,12 +353,13 @@ Deno.serve(async (req: Request) => {
         return json({ error: "The payment request could not be started. Check the number and try again.", status: "failed" }, 400);
       }
 
-      await admin.rpc("record_obpay_collection_response", {
+      const { error: recordError } = await admin.rpc("record_obpay_collection_response", {
         p_reference: attempt.reference,
         p_status: "pending",
         p_provider_reference: String(result.data?.reference || attempt.reference),
         p_failure_reason: null,
       });
+      if (recordError) console.error("ObPay activation pending response could not be recorded:", recordError.message);
       return json({
         ok: true,
         status: "pending",

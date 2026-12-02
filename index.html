@@ -10760,6 +10760,7 @@ activationForm?.addEventListener('submit',async e=>{
  const paymentReference=document.getElementById('genzActivationPaymentReference').value.trim();
  if(bankTransfer&&paymentReference.length<5){activationStatusEl.textContent='Enter the bank transaction reference shown on your transfer.';return;}
  activationSubmit.disabled=true;activationSubmit.textContent='Submitting…';
+ let activationWaitTimer=null;
  try{
   if(bankTransfer){
    const {data,error}=await supabaseClient.rpc('submit_activation_quote',{
@@ -10775,7 +10776,11 @@ activationForm?.addEventListener('submit',async e=>{
    return;
   }
   activationStatusEl.textContent='Sending a secure Mobile Money prompt…';
+  activationWaitTimer=window.setTimeout(()=>{
+   if(activationSubmit.disabled)activationStatusEl.textContent='This is taking longer than usual. Leave this page open; we are checking the request. Do not submit again.';
+  },10000);
   const result=await callActivationCheckout({action:'collect',quote_id:quote.quote_id,payer_phone:payerPhone});
+  window.clearTimeout(activationWaitTimer);activationWaitTimer=null;
   if(result.status==='pending'||result.status==='processing'){
    activationPendingAttempt={
     userId:currentMember.id,
@@ -10802,9 +10807,13 @@ activationForm?.addEventListener('submit',async e=>{
   }else activationStatusEl.textContent=result.message||'ObPay did not confirm a phone prompt. We are checking the payment; do not retry.';
   clearActivationQuote();
   if(checkoutUrl){window.location.assign(checkoutUrl);return;}
-  await refreshActivationGate();
+  void refreshActivationGate().catch(error=>console.warn('Activation status refresh:',error));
  }catch(err){activationStatusEl.textContent=err.message||'We could not start your payment. Please try again.';}
- finally{activationSubmit.disabled=false;activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Activate Package';}
+ finally{
+  if(activationWaitTimer)window.clearTimeout(activationWaitTimer);
+  activationSubmit.disabled=false;
+  activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Activate Package';
+ }
 });
 document.getElementById('genzActivationRefresh')?.addEventListener('click',()=>{activationAttemptCheckUserId='';void refreshActivationGate();});
 document.getElementById('genzActivationInstall')?.addEventListener('click',()=>document.getElementById('installAppBtn')?.click());
