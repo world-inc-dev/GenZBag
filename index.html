@@ -8495,9 +8495,51 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 @media(prefers-reduced-motion:reduce){#marketplacePage .christmas-promo-track{animation:none;white-space:normal;justify-content:center;flex-wrap:wrap;padding:0 12px}}
 @media(max-width:600px){#marketplacePage .genzbag-christmas-promo{margin:0 -8px;padding:10px 0}#marketplacePage .christmas-promo-track{font-size:10px;gap:20px;animation-duration:22s}}
 </style>
+
+<style id="genzbag-cinematic-intro-v1">
+#genzbagVideoIntro{position:fixed;inset:0;z-index:2000000;display:grid;place-items:center;overflow:hidden;background:#07111d;color:#fff;font-family:Inter,Arial,sans-serif}
+#genzbagVideoIntro[hidden]{display:none!important}
+#genzbagVideoIntro .gb-intro-video{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#genzbagVideoIntro .gb-intro-video iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:100vh;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:0;opacity:.78}
+#genzbagVideoIntro:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,10,20,.82),rgba(3,10,20,.25) 70%),linear-gradient(0deg,rgba(3,10,20,.55),transparent 65%);pointer-events:none}
+#genzbagVideoIntro .gb-intro-content{position:relative;z-index:2;width:min(900px,90vw);padding:28px;text-align:left}
+#genzbagVideoIntro .gb-intro-mark{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);font-size:28px;font-weight:950;box-shadow:0 8px 30px #0005}
+#genzbagVideoIntro h1{margin:24px 0 8px;font-size:clamp(48px,10vw,92px);line-height:.98;letter-spacing:-4px;font-weight:950}
+#genzbagVideoIntro h1 span{color:#ffb347}
+#genzbagVideoIntro p{max-width:560px;font-size:clamp(17px,3vw,25px);line-height:1.45;color:#f0f3f8}
+#genzbagVideoIntro .gb-intro-enter{margin-top:30px;min-height:52px;padding:0 25px;border:0;border-radius:999px;background:linear-gradient(100deg,#ff8a00,#ffc04d);color:#171717;font-weight:900;letter-spacing:.5px;box-shadow:0 12px 35px #0005}
+#genzbagVideoIntro .gb-intro-enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#genzbagVideoIntro .gb-intro-note{display:block;margin-top:14px;font-size:11px;color:#d5deea}
+@media(max-width:600px){#genzbagVideoIntro .gb-intro-content{padding:24px}#genzbagVideoIntro h1{letter-spacing:-2.5px}#genzbagVideoIntro .gb-intro-video iframe{width:177.78vh;height:100vh}}
+@media(prefers-reduced-motion:reduce){#genzbagVideoIntro .gb-intro-video iframe{opacity:.5}}
+</style>
 </head>
 
 <body>
+<div id="genzbagVideoIntro" role="dialog" aria-modal="true" aria-labelledby="gbIntroTitle">
+ <div class="gb-intro-video" aria-hidden="true">
+  <iframe src="https://www.youtube-nocookie.com/embed/MFp9rm4_kFA?autoplay=1&mute=1&controls=0&loop=1&playlist=MFp9rm4_kFA&playsinline=1&rel=0" title="Cinematic urban stock footage" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ </div>
+ <div class="gb-intro-content">
+  <span class="gb-intro-mark" aria-hidden="true">G</span>
+  <h1 id="gbIntroTitle">GenZ<span>Bag</span></h1>
+  <p>Your Journey to Financial Freedom.</p>
+  <button class="gb-intro-enter" id="gbIntroEnter" type="button">ENTER GENZBAG&nbsp; →</button>
+  <small class="gb-intro-note">Explore opportunities. Learn. Connect. Take your next step.</small>
+ </div>
+</div>
+<script>
+(function(){
+ const intro=document.getElementById('genzbagVideoIntro');
+ const enter=document.getElementById('gbIntroEnter');
+ if(!intro||!enter)return;
+ const close=()=>{intro.hidden=true;document.body.style.overflow='';};
+ document.body.style.overflow='hidden';
+ enter.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)close();});
+})();
+</script>
+
 <div id="genzOfflineScreen" role="alert" aria-live="assertive">
  <div class="genz-offline-card">
   <div class="genz-offline-icon" aria-hidden="true">📡</div>
