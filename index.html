@@ -8643,14 +8643,12 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
      <span><b aria-hidden="true">✓</b> Marketplace also available</span>
     </div>
    </div>
-   <div class="landing-visual landing-activities-visual" aria-label="Preview of GenZBag digital activities">
-    <div class="landing-activity-showcase">
-     <div class="landing-activity-showcase-head"><span class="landing-market-logo"><img src="./app-icon.svg?v=13" alt="" width="100%" height="100%" decoding="async"></span><span><b>GenZBag Activities</b><small>Discover tasks you can take part in</small></span><i>ACTIVITIES</i></div>
-     <div class="landing-activity-welcome"><small>YOUR ACTIVITY SPACE</small><b>Find something to do today.</b><span>Explore tasks, read the requirements and submit your work for review.</span></div>
-     <div class="landing-activity-list"><div><span class="landing-activity-icon">♡</span><span><b>Social campaigns</b><small>Likes, comments &amp; creator tasks</small></span><i>Explore</i></div><div><span class="landing-activity-icon">▶</span><span><b>Watch &amp; respond</b><small>Video and content activities</small></span><i>Explore</i></div><div><span class="landing-activity-icon">▤</span><span><b>Daily tasks</b><small>Available tasks and submissions</small></span><i>Explore</i></div></div>
-     <div class="landing-activity-foot"><span>✓ Clear instructions</span><span>✓ Review process</span></div>
-    </div>
-    <div class="landing-float-note"><span>✦</span><div><b>Make your time count</b><small>Explore activities on GenZBag</small></div></div>
+   <div class="landing-visual landing-demo-visual" aria-label="GenZBag platform demo">
+    <figure class="landing-demo-frame">
+     <span class="landing-demo-label">DEMO</span>
+     <img src="./genzbag-demo.png" alt="GenZBag demo showing weekly earnings, daily activities, community chat and colour challenges" width="768" height="1122" fetchpriority="high">
+     <figcaption>See how the GenZBag experience brings activities, rewards and community features together.</figcaption>
+    </figure>
    </div>
   </section>
 
@@ -14918,6 +14916,72 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 #publicLanding .landing-marketplace-section .landing-section-heading{max-width:760px}
 #publicLanding .landing-marketplace-section .landing-market-benefit{background:rgba(255,255,255,.58);backdrop-filter:blur(12px)}
 @media(max-width:700px){#publicLanding .landing-activities-visual{min-height:350px}#publicLanding .landing-activity-showcase{padding:14px;border-radius:20px}#publicLanding .landing-activity-welcome{padding:15px}#publicLanding .landing-marketplace-section{padding:42px 13px 46px;border-radius:21px}}
+</style>
+
+<style id="genzbag-uploaded-demo-v1">
+#publicLanding .landing-demo-visual{
+  min-height:440px;
+  padding:18px 0 8px;
+}
+#publicLanding .landing-demo-frame{
+  position:relative;
+  width:min(100%,440px);
+  margin:0;
+  padding:10px;
+  border:1px solid rgba(255,255,255,.88);
+  border-radius:24px;
+  background:rgba(255,255,255,.58);
+  box-shadow:0 24px 70px rgba(63,49,94,.16),inset 0 1px 0 rgba(255,255,255,.92);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+#publicLanding .landing-demo-frame img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:620px;
+  object-fit:contain;
+  border-radius:16px;
+  background:#f8fafc;
+  box-shadow:0 10px 28px rgba(32,43,74,.12);
+}
+#publicLanding .landing-demo-label{
+  position:absolute;
+  z-index:2;
+  top:19px;
+  left:19px;
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:0 9px;
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:999px;
+  background:rgba(10,42,107,.92);
+  color:#fff;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:1.2px;
+  box-shadow:0 6px 16px rgba(10,42,107,.18);
+}
+#publicLanding .landing-demo-frame figcaption{
+  margin:9px 7px 2px;
+  color:#666178;
+  font-size:9px;
+  line-height:1.55;
+  text-align:center;
+}
+@media(max-width:900px){
+  #publicLanding .landing-demo-visual{min-height:0;padding-top:0}
+  #publicLanding .landing-demo-frame{width:min(100%,520px)}
+  #publicLanding .landing-demo-frame img{max-height:none}
+}
+@media(max-width:620px){
+  #publicLanding .landing-demo-visual{padding:4px 0 0}
+  #publicLanding .landing-demo-frame{width:min(100%,410px);padding:8px;border-radius:20px}
+  #publicLanding .landing-demo-frame img{border-radius:13px}
+  #publicLanding .landing-demo-label{top:16px;left:16px;min-height:22px;font-size:7px}
+  #publicLanding .landing-demo-frame figcaption{margin:8px 4px 1px;font-size:8px}
+}
 </style>
 
 </body>
