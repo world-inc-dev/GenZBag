@@ -10787,9 +10787,21 @@ activationForm?.addEventListener('submit',async e=>{
    };
    activationLastProviderCheckAt=0;
   }
-  if(result.prompt_sent)activationStatusEl.textContent='A Mobile Money approval prompt was sent. Approve it on your phone using your PIN.';
-  else activationStatusEl.textContent='Your payment request was received. We are checking its status; do not submit another payment while it is pending.';
+  let checkoutUrl=null;
+  if(result.duplicate)activationStatusEl.textContent='This payment request already exists. We are checking its status; do not submit another payment.';
+  else if(result.prompt_sent)activationStatusEl.textContent='A Mobile Money approval prompt was sent. Approve it on your phone using your PIN.';
+  else if(result.checkout_url){
+   try{
+    const parsedCheckoutUrl=new URL(result.checkout_url);
+    if(parsedCheckoutUrl.protocol==='https:'){
+     checkoutUrl=parsedCheckoutUrl.href;
+     activationStatusEl.textContent='No phone prompt was sent. Opening ObPay secure checkout…';
+    }
+   }catch(_){}
+   if(!checkoutUrl)activationStatusEl.textContent='ObPay did not send a phone prompt or provide a secure checkout link. We are checking the payment; do not retry.';
+  }else activationStatusEl.textContent=result.message||'ObPay did not confirm a phone prompt. We are checking the payment; do not retry.';
   clearActivationQuote();
+  if(checkoutUrl){window.location.assign(checkoutUrl);return;}
   await refreshActivationGate();
  }catch(err){activationStatusEl.textContent=err.message||'We could not start your payment. Please try again.';}
  finally{activationSubmit.disabled=false;activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Activate Package';}

@@ -24,6 +24,18 @@ type ActivationPackage = {
   commission_l3_ugx: number;
 };
 
+function getSecureCheckoutUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const checkoutUrl = new URL(value);
+    if (checkoutUrl.protocol !== "https:" || !checkoutUrl.hostname ||
+        checkoutUrl.username || checkoutUrl.password) return null;
+    return checkoutUrl.href;
+  } catch {
+    return null;
+  }
+}
+
 async function exchangeRateToUgx(): Promise<{ rate: number; asOf: string }> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
@@ -265,6 +277,7 @@ Deno.serve(async (req: Request) => {
           customer_name: customerName,
           customer_email: customerEmail,
           callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
+          redirect_url: "https://world-inc-dev.github.io/GenZBag/",
           description: String(attempt.package_code).toUpperCase() + " GenZBag activation",
           metadata: { activation_attempt_id: attempt.attempt_id, user_id: caller.id },
         }),
@@ -300,8 +313,12 @@ Deno.serve(async (req: Request) => {
         status: "pending",
         reference: attempt.reference,
         prompt_sent: result.data?.prompt_sent === true,
-        checkout_url: result.data?.checkout_url || null,
-        message: String(result.data?.message || "Approve the payment on your phone."),
+        duplicate: result.data?.duplicate === true,
+        checkout_url: result.data?.duplicate === true ? null : getSecureCheckoutUrl(result.data?.checkout_url),
+        message: String(result.data?.message ||
+          (result.data?.prompt_sent === true
+            ? "Approve the payment on your phone."
+            : "ObPay did not confirm a phone prompt. Your payment is being checked; do not retry.")),
       });
     }
 
