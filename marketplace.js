@@ -5,13 +5,17 @@ const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistS
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(v,c)=>new Intl.NumberFormat('en-UG',{maximumFractionDigits:0}).format(Number(v||0))+' '+(c||'UGX');
-let user=null,categories=[],allListings=[],seller=null,activeCategory='all';
+let user=null,categories=[],allListings=[],seller=null,activeCategory='all',activeListingType='all';
 function msg(id,value,error=false){const el=$(id);if(el){el.textContent=value||'';el.style.color=error?'#a12e36':'#315b45';}}
 function categoryMarkup(){const host=$('marketCategories');if(!host)return;host.innerHTML='<button type="button" class="market-chip '+(activeCategory==='all'?'active':'')+'" data-market-cat="all">All</button>'+categories.map(c=>'<button type="button" class="market-chip '+(activeCategory===c.id?'active':'')+'" data-market-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('');$('marketCategoryCount').textContent=categories.length+' categories';}
 function renderListings(){
  const host=$('marketListings');if(!host)return;
  const q=($('marketSearch')?.value||'').trim().toLowerCase();
- const rows=allListings.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(!q||[x.title,x.description,x.store_name,x.listing_type].join(' ').toLowerCase().includes(q)));
+ let rows=allListings.filter(x=>(activeCategory==='all'||x.category_id===activeCategory)&&(activeListingType==='all'||(activeListingType==='physical'&&x.listing_type==='physical')||(activeListingType==='digital'&&['digital','learning'].includes(x.listing_type))||(activeListingType==='service'&&x.listing_type==='service'))&&(!q||[x.title,x.description,x.store_name,x.listing_type].join(' ').toLowerCase().includes(q)));
+ const sort=$('marketSort')?.value||'newest';
+ if(sort==='price-low')rows.sort((a,b)=>Number(a.price_amount)-Number(b.price_amount));
+ else if(sort==='price-high')rows.sort((a,b)=>Number(b.price_amount)-Number(a.price_amount));
+ else rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  $('marketListingCount').textContent=rows.length+' listings';
  if(!rows.length){host.innerHTML='<div class="market-empty market-panel" style="grid-column:1/-1">No approved listings match your search yet. Sellers can apply to open a shop and submit products for review.</div>';return;}
  host.innerHTML=rows.map(x=>'<article class="market-card">'+(x.cover_image_url?'<img loading="lazy" src="'+esc(x.cover_image_url)+'" alt="'+esc(x.title)+'">':'<div style="height:150px;border-radius:12px;background:linear-gradient(135deg,#e7e6ff,#ffe2ef,#fff4c9,#d9f7e2);display:grid;place-items:center;font-size:35px">🛍️</div>')+'<span class="market-tag">'+esc(x.listing_type)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description.slice(0,115))+(x.description.length>115?'…':'')+'</p><strong class="market-price">'+money(x.price_amount,x.currency)+'</strong><p>Seller: '+esc(x.store_name||'GenZBag seller')+'</p><button class="market-button" type="button" data-market-buy="'+esc(x.id)+'" data-market-type="'+esc(x.listing_type)+'">Buy now</button></article>').join('');
@@ -111,6 +115,8 @@ async function loadMarketplacePage(){
  categoryMarkup();populateListingCategories();renderListings();await refreshSeller();await loadMine();
 }
 $('marketCategories')?.addEventListener('click',e=>{const b=e.target.closest('[data-market-cat]');if(!b)return;activeCategory=b.dataset.marketCat;categoryMarkup();renderListings();});
+document.querySelectorAll('[data-market-mode]').forEach(b=>b.addEventListener('click',()=>{activeListingType=b.dataset.marketMode;document.querySelectorAll('[data-market-mode]').forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});renderListings();}));
+$('marketSort')?.addEventListener('change',renderListings);
 
 $('marketListings')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-market-buy]');if(!button)return;
