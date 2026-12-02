@@ -1,4 +1,4 @@
-const CACHE_NAME = 'genzbag-shell-v43';
+const CACHE_NAME = 'genzbag-shell-v44';
 const BASE_URL = new URL('./', self.location.href);
 const SHELL_URLS = [
   BASE_URL.href,
