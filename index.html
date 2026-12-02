@@ -8644,11 +8644,19 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
    </div>
    <div class="landing-visual landing-demo-visual" aria-label="GenZBag platform demo">
-    <figure class="landing-demo-frame">
+    <button class="landing-demo-frame" type="button" data-landing-demo aria-label="Open the interactive GenZBag chat demo">
      <span class="landing-demo-label">DEMO</span>
-     <img src="./genzbag-demo.png" alt="GenZBag demo showing weekly earnings, daily activities, community chat and colour challenges" width="768" height="1122" fetchpriority="high">
-     <figcaption>See how the GenZBag experience brings activities, rewards and community features together.</figcaption>
-    </figure>
+     <span class="demo-preview-screen">
+      <span class="demo-preview-head"><span><i></i><b>Community</b></span><small>12 online</small></span>
+      <span class="demo-preview-people">
+       <span><i class="demo-avatar avatar-green">A</i><b>Asha J.</b><small><em></em> Online</small></span>
+       <span><i class="demo-avatar avatar-gold">D</i><b>David K.</b><small><em></em> Online</small></span>
+       <span><i class="demo-avatar avatar-blue">L</i><b>Lesley M.</b><small><em></em> Away</small></span>
+      </span>
+      <span class="demo-preview-chat"><b>Tap to try community chat</b><small><i></i> Automatic replies included</small></span>
+     </span>
+     <span class="landing-demo-caption">Explore the live chat demo <b>Open demo ↗</b></span>
+    </button>
    </div>
   </section>
 
@@ -8816,6 +8824,55 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   </footer>
  </main>
 </div>
+ <div class="landing-demo-modal" id="landingDemoModal" hidden role="dialog" aria-modal="true" aria-labelledby="landingDemoTitle">
+  <div class="landing-demo-modal-backdrop" data-close-demo></div>
+  <div class="landing-demo-modal-panel">
+   <header class="landing-demo-modal-head">
+    <div><span class="landing-demo-modal-icon">G</span><div><small>INTERACTIVE DEMO</small><h2 id="landingDemoTitle">GenZBag Community</h2></div></div>
+    <button type="button" class="landing-demo-close" data-close-demo aria-label="Close demo">×</button>
+   </header>
+   <div class="landing-demo-workspace">
+    <aside class="landing-demo-people" aria-label="People online">
+     <div class="landing-demo-people-head"><div><b>Messages</b><small><i></i> 12 people online</small></div><button type="button" aria-label="Search demo contacts">⌕</button></div>
+     <button type="button" class="landing-demo-person active" data-person="Asha J." data-avatar="AJ" data-status="Online">
+      <span class="landing-demo-avatar green">AJ<i></i></span><span><b>Asha J.</b><small>Tap for the latest update</small></span><em>Now</em>
+     </button>
+     <button type="button" class="landing-demo-person" data-person="David K." data-avatar="DK" data-status="Online">
+      <span class="landing-demo-avatar gold">DK<i></i></span><span><b>David K.</b><small>Hi! How are you today?</small></span><em>2m</em>
+     </button>
+     <button type="button" class="landing-demo-person" data-person="Lesley M." data-avatar="LM" data-status="Away">
+      <span class="landing-demo-avatar blue">LM<i></i></span><span><b>Lesley M.</b><small>Be back in a few minutes</small></span><em>8m</em>
+     </button>
+     <button type="button" class="landing-demo-person" data-person="Chloe N." data-avatar="CN" data-status="Online">
+      <span class="landing-demo-avatar purple">CN<i></i></span><span><b>Chloe N.</b><small>Perfect, thank you!</small></span><em>12m</em>
+     </button>
+     <button type="button" class="landing-demo-person" data-person="Diego R." data-avatar="DR" data-status="Online">
+      <span class="landing-demo-avatar red">DR<i></i></span><span><b>Diego R.</b><small>Did you try the challenge?</small></span><em>18m</em>
+     </button>
+    </aside>
+    <section class="landing-demo-chat" aria-label="Chat with a demo member">
+     <header class="landing-demo-chat-head">
+      <button type="button" class="landing-demo-back" aria-label="Back to people">←</button>
+      <span class="landing-demo-avatar green" id="landingDemoChatAvatar">AJ<i></i></span>
+      <div><b id="landingDemoChatName">Asha J.</b><small id="landingDemoChatStatus"><i></i> Online</small></div>
+      <button type="button" aria-label="Chat options">•••</button>
+     </header>
+     <div class="landing-demo-chat-body" id="landingDemoChatBody" aria-live="polite">
+      <span class="landing-demo-date">Today</span>
+      <div class="demo-message incoming"><p>Hi! Welcome to the GenZBag community demo.</p><small>10:24</small></div>
+      <div class="demo-message incoming"><p>Ask me about activities, rewards or getting started.</p><small>10:24</small></div>
+      <div class="demo-message outgoing"><p>Hello! How do I get started?</p><small>10:25</small></div>
+      <div class="demo-message incoming"><p>Create your account, review activation details, then choose an activity that is available to you.</p><small>10:25</small></div>
+     </div>
+     <form class="landing-demo-chat-form" id="landingDemoChatForm">
+      <button type="button" aria-label="Add attachment">＋</button>
+      <input id="landingDemoChatInput" type="text" maxlength="180" autocomplete="off" placeholder="Write a message..." aria-label="Demo message">
+      <button type="submit" aria-label="Send message">➤</button>
+     </form>
+    </section>
+   </div>
+  </div>
+ </div>
 <div class="auth-gate hidden" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-panel auth-panel-live">
   <div class="auth-brand"><span class="auth-brand-mark auth-g-live"><img src="./app-icon.svg?v=11" alt="GenZBag shopping bag logo" width="43" height="43" decoding="async"></span><span>GenZBag</span><span class="auth-live-pill"><i></i> LIVE</span></div>
@@ -11457,6 +11514,92 @@ landingNavLinks?.querySelectorAll('a').forEach(link=>link.addEventListener('clic
  landingMenuToggle?.setAttribute('aria-expanded','false');
  if(landingMenuToggle){landingMenuToggle.setAttribute('aria-label','Open navigation');landingMenuToggle.textContent='☰';}
 }));
+const landingDemoModal=document.getElementById('landingDemoModal');
+const landingDemoChatBody=document.getElementById('landingDemoChatBody');
+const landingDemoChatName=document.getElementById('landingDemoChatName');
+const landingDemoChatStatus=document.getElementById('landingDemoChatStatus');
+const landingDemoChatAvatar=document.getElementById('landingDemoChatAvatar');
+let demoReplyTimer=null;
+
+function openLandingDemo(){
+ if(!landingDemoModal)return;
+ landingDemoModal.hidden=false;
+ requestAnimationFrame(()=>landingDemoModal.classList.add('open'));
+ document.body.style.overflow='hidden';
+}
+function closeLandingDemo(){
+ if(!landingDemoModal)return;
+ landingDemoModal.classList.remove('open');
+ document.body.style.overflow='';
+ window.setTimeout(()=>{landingDemoModal.hidden=true;},220);
+}
+function demoTime(){
+ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+function scrollDemoChat(){
+ if(landingDemoChatBody)landingDemoChatBody.scrollTop=landingDemoChatBody.scrollHeight;
+}
+function addDemoMessage(text,direction){
+ if(!landingDemoChatBody)return;
+ const row=document.createElement('div');
+ row.className='demo-message '+direction;
+ const bubble=document.createElement('p');
+ bubble.textContent=text;
+ const time=document.createElement('small');
+ time.textContent=demoTime();
+ row.append(bubble,time);
+ landingDemoChatBody.append(row);
+ scrollDemoChat();
+}
+function getAutomaticReply(text){
+ const value=text.toLowerCase();
+ if(value.includes('reward')||value.includes('earn')||value.includes('money')||value.includes('pay'))return 'Rewards vary by activity and are added after the published requirement and review process are complete.';
+ if(value.includes('start')||value.includes('begin')||value.includes('account')||value.includes('register'))return 'Start by creating your account, reviewing the activation details, and choosing an available activity.';
+ if(value.includes('chat')||value.includes('hello')||value.includes('hi'))return 'Hi! This chat is interactive. You can ask me about tasks, community chats or getting started.';
+ if(value.includes('activity')||value.includes('task')||value.includes('challenge'))return 'You can explore sponsored tasks, watch and listen activities, quizzes and colour challenges. Each activity shows its own requirements.';
+ if(value.includes('market')||value.includes('buy')||value.includes('sell'))return 'The marketplace lets members explore products and services. Select a listing to view its details.';
+ return 'Thanks for your message. In the full account experience, a member would receive a real response from the team or community.';
+}
+document.querySelectorAll('[data-landing-demo]').forEach(button=>button.addEventListener('click',openLandingDemo));
+document.querySelectorAll('[data-close-demo]').forEach(button=>button.addEventListener('click',closeLandingDemo));
+document.querySelectorAll('.landing-demo-person').forEach(person=>person.addEventListener('click',()=>{
+ document.querySelectorAll('.landing-demo-person').forEach(item=>item.classList.remove('active'));
+ person.classList.add('active');
+ const name=person.dataset.person||'Member';
+ const avatar=person.dataset.avatar||name.slice(0,2).toUpperCase();
+ const status=person.dataset.status||'Online';
+ if(landingDemoChatName)landingDemoChatName.textContent=name;
+ if(landingDemoChatAvatar){
+  landingDemoChatAvatar.innerHTML=avatar+'<i></i>';
+  const sourceColor=person.querySelector('.landing-demo-avatar');
+  const color=['green','gold','blue','purple','red'].find(name=>sourceColor?.classList.contains(name))||'green';
+  landingDemoChatAvatar.className='landing-demo-avatar '+color;
+ }
+ if(landingDemoChatStatus)landingDemoChatStatus.innerHTML='<i></i> '+status;
+ landingDemoModal?.classList.add('chat-open');
+ if(landingDemoChatBody)landingDemoChatBody.scrollTop=landingDemoChatBody.scrollHeight;
+}));
+document.querySelector('.landing-demo-back')?.addEventListener('click',()=>landingDemoModal?.classList.remove('chat-open'));
+document.getElementById('landingDemoChatForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('landingDemoChatInput');
+ const text=input?.value.trim();
+ if(!text)return;
+ addDemoMessage(text,'outgoing');
+ input.value='';
+ if(demoReplyTimer)window.clearTimeout(demoReplyTimer);
+ const typing=document.createElement('div');
+ typing.className='demo-typing';
+ typing.innerHTML='<i></i><i></i><i></i><small>typing...</small>';
+ landingDemoChatBody?.append(typing);
+ scrollDemoChat();
+ demoReplyTimer=window.setTimeout(()=>{
+ typing.remove();
+ addDemoMessage(getAutomaticReply(text),'incoming');
+ },850);
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!landingDemoModal?.hidden)closeLandingDemo();});
+
 document.querySelectorAll('[data-landing-filter]').forEach(button=>button.addEventListener('click',()=>{
  const category=button.dataset.landingFilter;
  document.querySelectorAll('[data-landing-filter]').forEach(filter=>{
@@ -14981,6 +15124,157 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
   #publicLanding .landing-demo-frame img{border-radius:13px}
   #publicLanding .landing-demo-label{top:16px;left:16px;min-height:22px;font-size:7px}
   #publicLanding .landing-demo-frame figcaption{margin:8px 4px 1px;font-size:8px}
+}
+</style>
+
+<style id="genzbag-interactive-demo-v1">
+#publicLanding .landing-demo-frame{
+  display:block;
+  cursor:pointer;
+  text-align:left;
+  padding:10px;
+  border:1px solid rgba(255,255,255,.88);
+  border-radius:24px;
+  background:rgba(255,255,255,.58);
+  box-shadow:0 24px 70px rgba(63,49,94,.16),inset 0 1px 0 rgba(255,255,255,.92);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  font-family:inherit;
+  color:inherit;
+  overflow:hidden;
+}
+#publicLanding .demo-preview-screen{
+  display:block;
+  min-height:390px;
+  padding:16px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#f8fafc,#eef3ff);
+  box-shadow:inset 0 0 0 1px rgba(27,50,82,.06);
+}
+#publicLanding .demo-preview-head{
+  display:flex;align-items:center;justify-content:space-between;padding:4px 2px 13px;
+  border-bottom:1px solid #e5eaf2;
+}
+#publicLanding .demo-preview-head>span{display:flex;align-items:center;gap:8px}
+#publicLanding .demo-preview-head i{width:30px;height:30px;border-radius:10px;background:#0a2a6b}
+#publicLanding .demo-preview-head b{color:#1d2b47;font-size:12px}
+#publicLanding .demo-preview-head small{color:#16a34a;font-size:8px;font-weight:900}
+#publicLanding .demo-preview-people{display:grid;gap:7px;margin-top:11px}
+#publicLanding .demo-preview-people>span{
+  display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:9px;
+  align-items:center;padding:9px;border:1px solid #edf0f5;border-radius:12px;background:#fff;
+}
+#publicLanding .demo-preview-people .demo-avatar{grid-row:1/3;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:#fff;font-size:11px;font-style:normal;font-weight:900}
+#publicLanding .avatar-green{background:linear-gradient(135deg,#24c76a,#087b3b)}
+#publicLanding .avatar-gold{background:linear-gradient(135deg,#ffc95c,#b47718)}
+#publicLanding .avatar-blue{background:linear-gradient(135deg,#58a3e8,#315cbd)}
+#publicLanding .demo-preview-people b{color:#263650;font-size:9px}
+#publicLanding .demo-preview-people small{color:#8992a3;font-size:7px}
+#publicLanding .demo-preview-people em{display:inline-block;width:5px;height:5px;margin-right:3px;border-radius:50%;background:#22c55e}
+#publicLanding .demo-preview-chat{
+  display:grid;gap:5px;margin-top:9px;padding:12px;border-radius:12px;
+  background:linear-gradient(120deg,#0a2a6b,#1769e0);color:#fff;text-align:left;
+}
+#publicLanding .demo-preview-chat b{font-size:10px}
+#publicLanding .demo-preview-chat small{font-size:7px;color:#dbe7ff}
+#publicLanding .demo-preview-chat i{display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;background:#5ee09e}
+#publicLanding .landing-demo-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 7px 2px;color:#666178;font-size:8px;
+}
+#publicLanding .landing-demo-caption b{color:#1769e0;font-size:9px}
+
+.landing-demo-modal[hidden]{display:none!important}
+.landing-demo-modal{
+  position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;
+  opacity:0;transition:opacity .18s ease;
+}
+.landing-demo-modal.open{opacity:1}
+.landing-demo-modal-backdrop{position:absolute;inset:0;background:rgba(5,12,30,.72);backdrop-filter:blur(12px)}
+.landing-demo-modal-panel{
+  position:relative;width:min(980px,calc(100vw - 40px));height:min(720px,calc(100vh - 40px));
+  display:grid;grid-template-rows:70px minmax(0,1fr);overflow:hidden;border:1px solid rgba(255,255,255,.68);
+  border-radius:24px;background:#f7f9fd;box-shadow:0 30px 100px rgba(0,0,0,.36);
+  transform:translateY(12px) scale(.985);transition:transform .22s ease;
+}
+.landing-demo-modal.open .landing-demo-modal-panel{transform:none}
+.landing-demo-modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e7ebf3;background:#fff}
+.landing-demo-modal-head>div{display:flex;align-items:center;gap:10px}
+.landing-demo-modal-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#1769e0,#0a2a6b);color:#fff;font-weight:950}
+.landing-demo-modal-head small{display:block;color:#1769e0;font-size:8px;font-weight:900;letter-spacing:1.2px}
+.landing-demo-modal-head h2{margin:3px 0 0;color:#18243b;font-size:16px}
+.landing-demo-close{width:38px;height:38px;border:0;border-radius:12px;background:#eef2f8;color:#526079;font-size:23px}
+.landing-demo-workspace{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+.landing-demo-people{min-width:0;border-right:1px solid #e7ebf3;background:#fff;overflow-y:auto}
+.landing-demo-people-head{display:flex;align-items:center;justify-content:space-between;padding:16px}
+.landing-demo-people-head>div{display:grid;gap:4px}
+.landing-demo-people-head b{color:#202c43;font-size:14px}
+.landing-demo-people-head small{color:#7d8798;font-size:8px}
+.landing-demo-people-head small i,.landing-demo-chat-head small i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#22c55e}
+.landing-demo-people-head button,.landing-demo-chat-head>button:last-child{width:34px;height:34px;border:0;border-radius:10px;background:#f1f4f9;color:#69758a}
+.landing-demo-person{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 16px;border:0;border-top:1px solid #f1f3f7;background:#fff;text-align:left;font-family:inherit}
+.landing-demo-person:hover,.landing-demo-person.active{background:#edf4ff}
+.landing-demo-avatar{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;font-size:11px;font-weight:900}
+.landing-demo-avatar i{position:absolute;right:-1px;bottom:1px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#22c55e}
+.landing-demo-avatar.green{background:linear-gradient(135deg,#20c66a,#087b3b)}
+.landing-demo-avatar.gold{background:linear-gradient(135deg,#ffc75b,#b27618)}
+.landing-demo-avatar.blue{background:linear-gradient(135deg,#58a3e8,#315cbd)}
+.landing-demo-avatar.purple{background:linear-gradient(135deg,#b474dc,#6d46b7)}
+.landing-demo-avatar.red{background:linear-gradient(135deg,#ef7a84,#b32d4a)}
+.landing-demo-person>span:nth-child(2){min-width:0;display:grid;gap:4px}
+.landing-demo-person b{color:#263650;font-size:11px}
+.landing-demo-person small{overflow:hidden;color:#8b94a3;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.landing-demo-person em{align-self:start;color:#9aa3b1;font-size:8px;font-style:normal}
+.landing-demo-chat{display:grid;grid-template-rows:70px minmax(0,1fr) 66px;min-width:0;min-height:0;background:#f8fafc}
+.landing-demo-chat-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #e7ebf3;background:#fff}
+.landing-demo-chat-head .landing-demo-avatar{width:42px;height:42px}
+.landing-demo-chat-head>div{display:grid;gap:4px;flex:1}
+.landing-demo-chat-head b{color:#263650;font-size:12px}
+.landing-demo-chat-head small{color:#16a34a;font-size:8px}
+.landing-demo-chat-head>button:last-child{margin-left:auto}
+.landing-demo-back{display:none;width:34px;height:34px;border:0;border-radius:10px;background:#f1f4f9;color:#526079}
+.landing-demo-chat-body{overflow-y:auto;padding:20px 24px;scroll-behavior:smooth}
+.landing-demo-date{display:block;margin:0 auto 16px;width:max-content;padding:5px 9px;border-radius:20px;background:#edf1f7;color:#8790a0;font-size:8px}
+.demo-message{display:grid;width:max-content;max-width:min(78%,520px);margin:7px 0}
+.demo-message p{margin:0;padding:11px 13px;border-radius:14px;font-size:11px;line-height:1.55}
+.demo-message small{margin-top:4px;color:#a0a7b2;font-size:7px}
+.demo-message.incoming{justify-items:start}
+.demo-message.incoming p{border:1px solid #e5e9f1;background:#fff;color:#334157;border-bottom-left-radius:4px}
+.demo-message.outgoing{justify-items:end;margin-left:auto}
+.demo-message.outgoing p{background:#1769e0;color:#fff;border-bottom-right-radius:4px}
+.demo-typing{display:flex;align-items:center;gap:4px;width:max-content;margin:10px 0;padding:9px 10px;border:1px solid #e5e9f1;border-radius:12px;background:#fff}
+.demo-typing i{width:5px;height:5px;border-radius:50%;background:#98a2b3;animation:demoTyping 1s infinite alternate}
+.demo-typing i:nth-child(2){animation-delay:.15s}.demo-typing i:nth-child(3){animation-delay:.3s}
+.demo-typing small{margin-left:4px;color:#98a2b3;font-size:8px}
+@keyframes demoTyping{to{transform:translateY(-3px);background:#1769e0}}
+.landing-demo-chat-form{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid #e7ebf3;background:#fff}
+.landing-demo-chat-form button{width:38px;height:38px;border:0;border-radius:12px;background:#eef2f8;color:#526079;font-size:16px}
+.landing-demo-chat-form button[type="submit"]{background:#1769e0;color:#fff}
+.landing-demo-chat-form input{width:100%;height:42px;border:1px solid #dde5f0;border-radius:12px;padding:0 12px;outline:none;background:#f8fafc;color:#263650;font:12px inherit}
+.landing-demo-chat-form input:focus{border-color:#1769e0;box-shadow:0 0 0 3px rgba(23,105,224,.10)}
+
+@media(max-width:700px){
+  #publicLanding .landing-demo-visual{min-height:0}
+  #publicLanding .landing-demo-frame{width:min(100%,410px)}
+  #publicLanding .demo-preview-screen{min-height:340px}
+  .landing-demo-modal{padding:0}
+  .landing-demo-modal-panel{width:100%;height:100%;max-height:none;border:0;border-radius:0}
+  .landing-demo-modal-head{height:66px;grid-row:1;padding:9px 12px}
+  .landing-demo-modal-icon{width:40px;height:40px}
+  .landing-demo-workspace{grid-template-columns:1fr}
+  .landing-demo-people{border-right:0}
+  .landing-demo-chat{display:none;grid-template-rows:70px minmax(0,1fr) 66px}
+  .landing-demo-modal.chat-open .landing-demo-people{display:none}
+  .landing-demo-modal.chat-open .landing-demo-chat{display:grid}
+  .landing-demo-back{display:grid;place-items:center}
+  .landing-demo-chat-body{padding:16px 12px}
+  .demo-message{max-width:86%}
+  .landing-demo-chat-form{padding:9px 10px}
+}
+@media(max-width:370px){
+  #publicLanding .demo-preview-screen{min-height:320px;padding:12px}
+  #publicLanding .demo-preview-people>span{padding:7px}
+  #publicLanding .landing-demo-caption{font-size:7px}
 }
 </style>
 
