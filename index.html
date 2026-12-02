@@ -1480,7 +1480,11 @@ footer {
 .signup-confetti-layer{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .signup-confetti-piece{position:absolute;top:-55px;font-size:clamp(18px,4vw,29px);filter:drop-shadow(0 4px 5px #0003);animation:flyConfetti var(--duration) cubic-bezier(.2,.65,.3,1) var(--delay) both}
 @keyframes flyConfetti{0%{opacity:0;transform:translate3d(0,-30px,0) rotate(0) scale(.5)}10%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(var(--spin)) scale(1.2)}}
-.session-notice{position:fixed;z-index:1200;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,520px);padding:11px 15px;border:1px solid #f5c46a;border-radius:13px;background:#fff8e7;color:#81530b;box-shadow:0 10px 30px #06163830;font:700 11px/1.5 Inter,Arial,sans-serif;text-align:center}
+.session-notice{position:fixed;z-index:1200;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,620px);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 13px;border:1px solid #f5c46a;border-radius:13px;background:#fff8e7;color:#81530b;box-shadow:0 10px 30px #06163830;font:700 11px/1.5 Inter,Arial,sans-serif;text-align:left}
+.session-notice-message{flex:1}
+.session-notice-reconnect{flex:0 0 auto;border:0;border-radius:8px;padding:8px 11px;background:#0a2a6b;color:#fff;font:800 10px Inter,Arial,sans-serif;cursor:pointer}
+.session-notice-reconnect:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){.session-notice{align-items:stretch;flex-direction:column;gap:7px}.session-notice-reconnect{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){.auth-panel-live,.auth-gate:before,.auth-gate:after,.auth-welcome-art:before,.auth-art-g,.auth-art-spark,.signup-success-emoji,.signup-confetti-piece{animation:none!important}}
 @media(max-width:420px){.auth-panel-live{border-radius:23px;padding:20px 16px}.auth-welcome-art{height:76px;margin-bottom:7px}.auth-phone-row{grid-template-columns:98px minmax(0,1fr)}}
 
@@ -10774,7 +10778,20 @@ document.getElementById('genzActivationRefresh')?.addEventListener('click',()=>{
 document.getElementById('genzActivationInstall')?.addEventListener('click',()=>document.getElementById('installAppBtn')?.click());
 
 function removeSessionNotice(){document.getElementById('sessionNotice')?.remove();if(authGraceTimer)clearTimeout(authGraceTimer);if(authGraceInterval)clearInterval(authGraceInterval);authGraceTimer=null;authGraceInterval=null;}
-function showSessionNotice(message){let n=document.getElementById('sessionNotice');if(!n){n=document.createElement('div');n.id='sessionNotice';n.className='session-notice';n.setAttribute('role','status');document.body.appendChild(n);}n.textContent=message;}
+function showSessionNotice(message){
+ let n=document.getElementById('sessionNotice');
+ if(!n){
+  n=document.createElement('div');n.id='sessionNotice';n.className='session-notice';n.setAttribute('role','status');
+  const text=document.createElement('span');text.className='session-notice-message';text.dataset.sessionNoticeMessage='';
+  const reconnect=document.createElement('button');reconnect.type='button';reconnect.className='session-notice-reconnect';reconnect.dataset.sessionReconnect='';reconnect.textContent='Reconnect';
+  reconnect.addEventListener('click',retryMemberSession);
+  n.append(text,reconnect);document.body.appendChild(n);
+ }
+ const text=n.querySelector('[data-session-notice-message]');
+ const reconnect=n.querySelector('[data-session-reconnect]');
+ if(text)text.textContent=message;
+ if(reconnect)reconnect.hidden=!currentMember?.id&&!hasRecentAuthGrace();
+}
 function markSessionAlive(session){if(!session)return;lastAuthenticatedAt=Date.now();try{sessionStorage.setItem(LAST_AUTH_KEY,String(lastAuthenticatedAt));}catch(e){}removeSessionNotice();}
 function hasRecentAuthGrace(){return !!lastAuthenticatedAt&&(Date.now()-lastAuthenticatedAt)<AUTH_GRACE_MS;}
 let memberSessionCheck=null,networkSessionRetryTimer=null;
@@ -10844,6 +10861,33 @@ function beginAuthGrace(){
   finally{authRecoveryInProgress=false;}
  },15000);
  return true;
+}
+async function retryMemberSession(event){
+ const button=event?.currentTarget||document.querySelector('[data-session-reconnect]');
+ if(!navigator.onLine){showSessionNotice('You appear to be offline. Check your connection, then try reconnecting.');return;}
+ if(!supabaseClient||(!currentMember?.id&&!hasRecentAuthGrace())){showSessionNotice('Your session is unavailable. Please sign in again.');return;}
+ if(authRecoveryInProgress)return;
+ authRecoveryInProgress=true;
+ if(button){button.disabled=true;button.textContent='Reconnecting…';}
+ showSessionNotice('Reconnecting to GenZBag…');
+ try{
+  const {data,error}=await supabaseClient.auth.refreshSession();
+  if(error)throw error;
+  if(!data?.session)throw new Error('The secure session could not be restored. Please sign in again.');
+  currentMember=data.session.user;
+  markSessionAlive(data.session);
+  const dashboardReady=await showDashboard();
+  if(dashboardReady)void startDashboardDataLoads(data.session);
+ }catch(error){
+  console.warn('Manual session recovery:',error);
+  showSessionNotice('Reconnect failed. Check your connection and try again.');
+  const reconnect=document.querySelector('[data-session-reconnect]');
+  if(reconnect){reconnect.disabled=false;reconnect.textContent='Try again';}
+ }finally{
+  authRecoveryInProgress=false;
+  const reconnect=document.querySelector('[data-session-reconnect]');
+  if(reconnect&&document.getElementById('sessionNotice'))reconnect.disabled=false;
+ }
 }
 
 document.getElementById('networkSignInButton')?.addEventListener('click',()=>{setAuthMode('login');requireAuth();document.getElementById('authEmail')?.focus();});
