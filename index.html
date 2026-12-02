@@ -8572,6 +8572,26 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 #genzbagVideoIntro .gb-intro-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media(max-width:600px){#genzbagVideoIntro .gb-intro-mark{width:78px;height:78px;border-radius:21px}}
 </style>
+<style id="genzbag-hero-marketplace-preview-v1">
+#publicLanding .landing-activities-visual{display:flex!important;flex-direction:column;justify-content:center;gap:13px;padding:10px 0 30px}
+#publicLanding .landing-activity-showcase{position:relative;z-index:1}
+#publicLanding .landing-market-mini{position:relative;z-index:2;display:block;width:min(100%,440px);padding:13px 15px 11px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.64);box-shadow:0 16px 38px rgba(63,49,94,.12),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);text-decoration:none;color:#211d30;transition:transform .2s ease,box-shadow .2s ease}
+#publicLanding .landing-market-mini:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(63,49,94,.16)}
+#publicLanding .landing-market-mini-head{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid rgba(72,62,100,.1)}
+#publicLanding .landing-market-mini-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,rgba(255,201,232,.85),rgba(255,243,176,.9));font-size:16px}
+#publicLanding .landing-market-mini-head>span:nth-child(2){display:grid;gap:3px;flex:1}
+#publicLanding .landing-market-mini-head b{font-size:10px;color:#211d30}
+#publicLanding .landing-market-mini-head small{font-size:8px;color:#69647a}
+#publicLanding .landing-market-mini-head i{font-size:7px;font-style:normal;font-weight:900;letter-spacing:.5px;color:#51416e}
+#publicLanding .landing-market-mini-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:10px 0}
+#publicLanding .landing-market-mini-items>span{display:grid;gap:5px;min-width:0}
+#publicLanding .landing-market-mini-items img{display:block;width:100%;height:58px;object-fit:cover;border-radius:9px;background:rgba(255,255,255,.6)}
+#publicLanding .landing-market-mini-items b{font-size:8px;color:#383249}
+#publicLanding .landing-market-mini-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(72,62,100,.1);font-size:8px;color:#69647a}
+#publicLanding .landing-market-mini-foot b{color:#51416e;font-weight:900}
+@media(max-width:700px){#publicLanding .landing-activities-visual{min-height:0!important;padding:0 0 26px;gap:10px}#publicLanding .landing-market-mini{padding:11px 12px;border-radius:17px}#publicLanding .landing-market-mini-items img{height:48px}#publicLanding .landing-market-mini-foot{font-size:7px}}
+@media(max-width:380px){#publicLanding .landing-market-mini-head i{font-size:6px}#publicLanding .landing-market-mini-items{gap:6px}}
+</style>
 </head>
 
 <body>
@@ -8648,6 +8668,15 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
      <div class="landing-activity-list"><div><span class="landing-activity-icon">♡</span><span><b>Social campaigns</b><small>Likes, comments &amp; creator tasks</small></span><i>Explore</i></div><div><span class="landing-activity-icon">▶</span><span><b>Watch &amp; respond</b><small>Video and content activities</small></span><i>Explore</i></div><div><span class="landing-activity-icon">▤</span><span><b>Daily tasks</b><small>Available tasks and submissions</small></span><i>Explore</i></div></div>
      <div class="landing-activity-foot"><span>✓ Clear instructions</span><span>✓ Review process</span></div>
     </div>
+    <a class="landing-market-mini" href="#landingMarketplace" aria-label="Preview and explore the GenZBag Marketplace">
+     <div class="landing-market-mini-head"><span class="landing-market-mini-icon">🛍</span><span><b>GenZBag Marketplace</b><small>Products · Pre-owned finds · Services</small></span><i>MARKETPLACE ↗</i></div>
+     <div class="landing-market-mini-items">
+      <span><img src="https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=240" alt="Smartphone listing preview" loading="lazy"><b>Phones &amp; tech</b></span>
+      <span><img src="https://images.pexels.com/photos/994523/pexels-photo-994523.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=240" alt="Fashion listing preview" loading="lazy"><b>Fashion</b></span>
+      <span><img src="https://images.pexels.com/photos/修/家具" alt="Home and living listing preview" loading="lazy"><b>Home &amp; living</b></span>
+     </div>
+     <div class="landing-market-mini-foot"><span>Discover what's available</span><b>Explore marketplace →</b></div>
+    </a>
     <div class="landing-float-note"><span>✦</span><div><b>Make your time count</b><small>Explore activities on GenZBag</small></div></div>
    </div>
   </section>
