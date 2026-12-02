@@ -2448,6 +2448,7 @@ body{background:#f4f7f5;color:#172923}
 .demo-section-title h3{margin:0;color:#18243b;font-size:14px}
 .demo-section-title>small{color:#1769e0;font-size:8px}
 .demo-section-title>small b{color:#9aa3b1;font-weight:700}
+.demo-section-kicker{display:block;margin-bottom:5px;color:#1769e0;font-size:7px;font-weight:950;letter-spacing:1px}
 .demo-section-title>div{display:flex;align-items:center;gap:5px}
 .demo-section-title>div b{font-size:8px;color:#526079}
 .demo-section-title>div span{padding:5px 8px;border-radius:12px;background:#eef2f8;color:#1769e0;font-size:8px;font-weight:900}
@@ -2458,13 +2459,24 @@ body{background:#f4f7f5;color:#172923}
 .demo-bars{height:105px;display:flex;align-items:end;gap:8px;margin-top:auto}
 .demo-bars i{display:block;flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#91e6ff,#35a7f1)}
 .demo-bars i:nth-child(1){height:48px}.demo-bars i:nth-child(2){height:72px}.demo-bars i:nth-child(3){height:65px}.demo-bars i:nth-child(4){height:90px}.demo-bars i:nth-child(5){height:24px}
+.demo-balance-caption{display:block;margin-top:8px;color:#d9e6ff;font-size:7px;line-height:1.5}
 .demo-week-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .demo-week-tiles article{display:flex;align-items:center;gap:7px;min-height:53px;padding:7px;border:1px solid #edf0f5;border-radius:11px;background:#fff}
 .demo-week-tiles article>i{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#edf4ff;color:#1769e0;font-size:11px;font-style:normal}
 .demo-week-tiles article:nth-child(2n)>i{background:#fff0f4;color:#ef476f}
 .demo-week-tiles article span{min-width:0;display:grid}
 .demo-week-tiles article b{font-size:7px;color:#526079}.demo-week-tiles article strong{margin-top:2px;color:#18243b;font-size:10px}.demo-week-tiles article small{color:#9aa3b1;font-size:6px}
+.demo-activity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.demo-activity-grid article{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:8px;border:1px solid #edf0f5;border-radius:11px;background:#fff}
+.demo-activity-grid article>i{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#edf4ff;color:#1769e0;font-size:12px;font-style:normal}
+.demo-activity-grid article:nth-child(3n+2)>i{background:#fff0f4;color:#ef476f}
+.demo-activity-grid article span{min-width:0;display:grid;gap:2px}
+.demo-activity-grid article b{color:#526079;font-size:7px}
+.demo-activity-grid article strong{color:#18243b;font-size:9px}
+.demo-activity-grid article small{color:#8992a3;font-size:6px;line-height:1.35}
+.demo-reward-disclaimer{margin:8px 2px 0;color:#7e8795;font-size:7px;line-height:1.5}
 .demo-community{margin-top:15px}
+.demo-people-note{margin:-4px 0 8px;color:#8992a3;font-size:7px}
 .demo-persons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .demo-persons article{display:grid;justify-items:center;padding:10px 7px 8px;border:1px solid #edf0f5;border-radius:12px;background:#fff;text-align:center}
 .demo-face{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f1d9c8;color:#fff;font-size:10px;font-style:normal;font-weight:900}
@@ -2512,18 +2524,20 @@ body{background:#f4f7f5;color:#172923}
  .landing-demo-page{padding:12px 10px 18px}
  .demo-week-grid,.demo-bottom-grid{grid-template-columns:1fr}
  .demo-week-tiles{grid-template-columns:repeat(2,1fr)}
- .demo-persons{grid-template-columns:repeat(3,1fr)}
- .demo-persons article:nth-child(n+4){display:none}
+ .demo-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .demo-persons{display:flex;overflow-x:auto;padding-bottom:5px;scroll-snap-type:x mandatory}
+ .demo-persons article{flex:0 0 145px;scroll-snap-align:start}
  .demo-more>div{grid-template-columns:repeat(3,1fr)}
  .demo-week-chart{min-height:220px}
  .landing-demo-chat-panel{inset:64px 0 0;width:100%;height:auto;border:0;border-radius:0}
 }
 @media(max-width:420px){
  .landing-demo-head-actions>span{display:none}
- .demo-persons{grid-template-columns:repeat(2,1fr)}
- .demo-persons article:nth-child(3){display:none}
+ .demo-persons article{flex-basis:138px}
  .demo-more>div{grid-template-columns:repeat(2,1fr)}
  .demo-week-tiles article{min-height:58px}
+ .demo-activity-grid article{gap:6px;padding:7px}
+ .demo-activity-grid article>i{flex-basis:27px;width:27px;height:27px}
 }
 </style>
 <style id="genzbag-iphone-typography">
@@ -8774,15 +8788,15 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
    </div>
    <div class="landing-visual landing-demo-visual" aria-label="GenZBag platform demo">
-    <button class="landing-demo-frame" type="button" data-landing-demo aria-label="Open the interactive GenZBag chat demo">
+    <button class="landing-demo-frame" type="button" data-landing-demo aria-label="Open the interactive GenZBag dashboard demo">
       <span class="landing-demo-label">TRY DEMO</span>
      <span class="demo-preview-screen">
-       <span class="demo-preview-head"><span><i>G</i><b>GenZBag</b></span><small>UGX 0</small></span>
-       <span class="demo-preview-week"><b>What a week can look like</b><strong>UGX 333,500</strong><i><em></em><em></em><em></em><em></em><em></em></i></span>
-       <span class="demo-preview-tiles"><i>Chat</i><i>AI</i><i>Music</i><i>Colour</i></span>
+       <span class="demo-preview-head"><span><i>G</i><b>GenZBag</b></span><small>DEMO WALLET</small></span>
+       <span class="demo-preview-week"><b>Demo wallet balance</b><strong>UGX 0</strong><i><em></em><em></em><em></em><em></em><em></em></i></span>
+       <span class="demo-preview-tiles"><i>Chat</i><i>Social</i><i>Video</i><i>Trivia</i></span>
        <span class="demo-preview-chat"><b>Open the full GenZBag demo</b><small><i></i> Tap to explore</small></span>
      </span>
-     <span class="landing-demo-caption">Explore the live chat demo <b>Open demo ↗</b></span>
+     <span class="landing-demo-caption">Explore the interactive dashboard <b>Try demo ↗</b></span>
     </button>
    </div>
   </section>
@@ -8961,49 +8975,54 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   <main class="landing-demo-page">
    <section class="demo-welcome">
     <span>👋 <b>Welcome to the GenZBag demo.</b></span>
-    <p>Try the activities below — every completed demo action can show a reward.</p>
+    <p>Explore a sample dashboard, activities and chat. Demo actions do not change an account or credit rewards.</p>
     <small>01 · YOUR DASHBOARD</small>
    </section>
    <section class="demo-week">
-    <div class="demo-section-title"><h3>What a week can look like</h3><div><b>UGX</b><span>Demo</span></div></div>
+    <div class="demo-section-title"><h3>Your GenZBag dashboard</h3><div><b>UGX</b><span>DEMO</span></div></div>
     <div class="demo-week-grid">
-     <article class="demo-week-chart"><span>✦ <small>Example week · every trial done</small></span><b>UGX 333,500</b><p>From 12 earning totals in Uganda</p><div class="demo-bars"><i></i><i></i><i></i><i></i><i></i></div></article>
+     <article class="demo-week-chart"><span>◈ <small>DEMO WALLET BALANCE</small></span><b>UGX 0</b><p>Demo only · no real balance or rewards</p><div class="demo-bars"><i></i><i></i><i></i><i></i><i></i></div><small class="demo-balance-caption">Explore activities · check requirements · track your progress</small></article>
      <div class="demo-week-tiles">
-      <article><i>⌁</i><span><b>Chat with forefrens</b><strong>UGX 100,000</strong><small>5 chats</small></span></article>
-      <article><i>⌘</i><span><b>AI Training</b><strong>UGX 70,000</strong><small>10 trials</small></span></article>
-      <article><i>★</i><span><b>Rate &amp; Earn</b><strong>UGX 70,000</strong><small>10 reviews</small></span></article>
-      <article><i>♧</i><span><b>Trivia Challenge</b><strong>UGX 30,000</strong><small>6 challenges</small></span></article>
-      <article><i>∑</i><span><b>Math Challenge</b><strong>UGX 15,000</strong><small>10 questions</small></span></article>
-      <article><i>◉</i><span><b>Match Predictions</b><strong>UGX 12,500</strong><small>5 correct picks</small></span></article>
-      <article><i>◫</i><span><b>Click Ads</b><strong>UGX 10,000</strong><small>10 ads</small></span></article>
-      <article><i>♫</i><span><b>Music Rewards</b><strong>UGX 7,500</strong><small>1 session</small></span></article>
-      <article><i>▰</i><span><b>Colour Challenge</b><strong>UGX 7,500</strong><small>10 challenges</small></span></article>
-      <article><i>♪</i><span><b>TikTok Bonus</b><strong>UGX 5,000</strong><small>5 approved views</small></span></article>
-      <article><i>⌂</i><span><b>Fix &amp; Tip</b><strong>UGX 1,500</strong><small>10 tips</small></span></article>
-      <article><i>♬</i><span><b>Spin &amp; Win</b><strong>UGX 1,500</strong><small>3 spins</small></span></article>
+      <article><i>♡</i><span><b>Like &amp; earn</b><strong>UGX 500</strong><small>per approved like</small></span></article>
+      <article><i>✎</i><span><b>Comment &amp; earn</b><strong>UGX 1,000</strong><small>per approved comment</small></span></article>
+      <article><i>▶</i><span><b>Watch and answer</b><strong>Campaign reward</strong><small>shown per campaign</small></span></article>
+      <article><i>▤</i><span><b>Sponsored ads</b><strong>UGX 150</strong><small>per completed 60-sec view</small></span></article>
      </div>
     </div>
+    <div class="demo-activity-grid" aria-label="More GenZBag activities">
+     <article><i>▶</i><span><b>TikTok &amp; YouTube</b><strong>UGX 150</strong><small>per 60-sec view · daily limit applies</small></span></article>
+     <article><i>♫</i><span><b>Music listening</b><strong>Per task</strong><small>reward shown before you start</small></span></article>
+     <article><i>∑</i><span><b>Math challenge</b><strong>UGX 1,000</strong><small>perfect 10/10</small></span></article>
+     <article><i>◈</i><span><b>Colour challenge</b><strong>UGX 1,000</strong><small>perfect 10/10</small></span></article>
+     <article><i>?</i><span><b>Trivia challenge</b><strong>UGX 3,000</strong><small>perfect 10/10</small></span></article>
+     <article><i>☏</i><span><b>Community chat</b><strong>UGX 10,000</strong><small>after 5 qualifying chats/day</small></span></article>
+     <article><i>↗</i><span><b>Daily Tap</b><strong>UGX 500</strong><small>per tap · up to 2 daily</small></span></article>
+     <article><i>✦</i><span><b>Creator campaigns</b><strong>Per campaign</strong><small>reward shown in the brief</small></span></article>
+    </div>
+    <p class="demo-reward-disclaimer">Displayed rewards are platform credits, not guaranteed cash payments. Availability, eligibility, limits, review and campaign terms apply.</p>
    </section>
    <section class="demo-community">
-    <div class="demo-section-title"><h3>Chat with forefrens around the world</h3><small>UGX 100,000 <b>daily</b></small></div>
+    <small class="demo-section-kicker">02 · COMMUNITY</small>
+    <div class="demo-section-title"><h3>Community chat</h3><small>UGX 10,000 <b>after 5 qualifying chats in a day</b></small></div>
+    <p class="demo-people-note">Demo profiles · names and online indicators are sample content, not live member data</p>
     <div class="demo-persons">
-     <article data-demo-person="Asha J." data-demo-avatar="AJ"><i class="demo-face face-one">AJ</i><b>Asha J.</b><small><span>🇺🇬 Uganda</span> · <em></em> Online</small><button type="button" data-open-chat="Asha J.">◉ Start chatting</button></article>
-     <article data-demo-person="Noah B." data-demo-avatar="NB"><i class="demo-face face-two">NB</i><b>Noah B.</b><small><span>🇬🇧 United Kingdom</span> · <em></em> Online</small><button type="button" data-open-chat="Noah B.">◉ Start chatting</button></article>
-     <article data-demo-person="Chloe M." data-demo-avatar="CM"><i class="demo-face face-three">CM</i><b>Chloe M.</b><small><span>🇹🇿 Tanzania</span> · <em></em> Online</small><button type="button" data-open-chat="Chloe M.">◉ Start chatting</button></article>
-     <article data-demo-person="Diego R." data-demo-avatar="DR"><i class="demo-face face-four">DR</i><b>Diego R.</b><small><span>🇰🇪 Kenya</span> · <em></em> Online</small><button type="button" data-open-chat="Diego R.">◉ Start chatting</button></article>
-     <article data-demo-person="Leyla A." data-demo-avatar="LA"><i class="demo-face face-five">LA</i><b>Leyla A.</b><small><span>🇦🇪 UAE</span> · <em></em> Online</small><button type="button" data-open-chat="Leyla A.">◉ Start chatting</button></article>
+     <article data-demo-person="Maya N." data-demo-avatar="MN"><i class="demo-face face-one">MN</i><b>Maya N.</b><small><span>🇺🇬 Uganda</span> · <em></em> Online</small><button type="button" data-open-chat="Maya N.">◉ Start chatting</button></article>
+     <article data-demo-person="Ethan R." data-demo-avatar="ER"><i class="demo-face face-two">ER</i><b>Ethan R.</b><small><span>🇬🇧 United Kingdom</span> · <em></em> Online</small><button type="button" data-open-chat="Ethan R.">◉ Start chatting</button></article>
+     <article data-demo-person="Zuri K." data-demo-avatar="ZK"><i class="demo-face face-three">ZK</i><b>Zuri K.</b><small><span>🇹🇿 Tanzania</span> · <em></em> Online</small><button type="button" data-open-chat="Zuri K.">◉ Start chatting</button></article>
+     <article data-demo-person="Leo M." data-demo-avatar="LM"><i class="demo-face face-four">LM</i><b>Leo M.</b><small><span>🇰🇪 Kenya</span> · <em></em> Online</small><button type="button" data-open-chat="Leo M.">◉ Start chatting</button></article>
+     <article data-demo-person="Nadia S." data-demo-avatar="NS"><i class="demo-face face-five">NS</i><b>Nadia S.</b><small><span>🇷🇼 Rwanda</span> · <em></em> Online</small><button type="button" data-open-chat="Nadia S.">◉ Start chatting</button></article>
     </div>
    </section>
    <section class="demo-bottom-grid">
-    <article class="demo-music"><div class="demo-section-title"><h3>Listen &amp; earn</h3><small>UGX 7,500 <b>5 sessions</b></small></div><div class="demo-song"><i>♪</i><b>Top a song</b><small>30-second previews</small></div><div class="demo-track"><i>◎</i><b>Blinding Lights</b><span>▶</span><i>◉</i><b>As It Was</b><span>▶</span></div><div class="demo-track"><i>◎</i><b>Lightning</b><span>▶</span><i>◉</i><b>Heal Waves</b><span>▶</span></div></article>
-    <article class="demo-colour"><div class="demo-section-title"><h3>Beat your brain</h3><small>UGX 7,500 <b>6 wins</b></small></div><p>Tap the colour of the ink — not the word.</p><strong id="demoColourWord">READY?</strong><small>3 free rounds</small><div class="demo-colours"><button type="button" data-colour="#ef4444" aria-label="Red"></button><button type="button" data-colour="#14b8a6" aria-label="Teal"></button><button type="button" data-colour="#22c55e" aria-label="Green"></button><button type="button" data-colour="#f59e0b" aria-label="Orange"></button></div><button type="button" id="demoColourPlay">◉ Play</button></article>
+    <article class="demo-music"><small class="demo-section-kicker">03 · MUSIC</small><div class="demo-section-title"><h3>Music listening</h3><small>Reward <b>shown per task</b></small></div><div class="demo-song"><i>♫</i><b>Listen to a short preview</b><small>Check the task instructions first</small></div><div class="demo-track"><i>♪</i><b>Preview track 01</b><span>▶</span><i>♪</i><b>Preview track 02</b><span>▶</span></div><div class="demo-track"><i>♪</i><b>Preview track 03</b><span>▶</span><i>♪</i><b>Preview track 04</b><span>▶</span></div></article>
+    <article class="demo-colour"><small class="demo-section-kicker">04 · CHALLENGE</small><div class="demo-section-title"><h3>Colour challenge</h3><small>UGX 1,000 <b>perfect 10/10</b></small></div><p>Tap the ink colour, not the word. Demo play earns no rewards.</p><strong id="demoColourWord">READY?</strong><small id="demoColourFeedback">Press Try sample to begin</small><div class="demo-colours"><button type="button" data-colour="#ef4444" aria-label="Red"></button><button type="button" data-colour="#14b8a6" aria-label="Teal"></button><button type="button" data-colour="#22c55e" aria-label="Green"></button><button type="button" data-colour="#f59e0b" aria-label="Orange"></button></div><button type="button" id="demoColourPlay">◉ Try sample</button></article>
    </section>
-   <section class="demo-more"><small>05 · ONLY ON GENZBAG</small><h3>More ways to earn, learn and grow</h3><div><span>⌁ <b>AI Training</b></span><span>☆ <b>Rate &amp; Earn</b></span><span>◎ <b>Football predictions</b></span><span>▤ <b>Forex Academy</b></span><span>♧ <b>IT Courses</b></span><span>▥ <b>E-book library</b></span><span>▱ <b>Your own store</b></span><span>◉ <b>Mentorship groups</b></span><span>♟ <b>24/7 live support</b></span><span>♙ <b>Local money &amp; USD</b></span><span>⌁ <b>Fast withdrawals</b></span><span>◈ <b>Investments</b></span></div></section>
-   <section class="demo-final"><small>You've collected UGX 0 in demo money</small><h3>Make it real.</h3><p>Create an account, choose an activity and begin.</p><button type="button" data-landing-auth="signup">Create my account →</button></section>
+   <section class="demo-more"><small>05 · GENZBAG FEATURES</small><h3>More to explore in GenZBag</h3><div><span>▤ <b>Sponsored tasks</b></span><span>▶ <b>Video activities</b></span><span>♫ <b>Music previews</b></span><span>◈ <b>Challenges</b></span><span>☏ <b>Community chat</b></span><span>♡ <b>Social campaigns</b></span><span>↗ <b>Daily Tap</b></span><span>▣ <b>Marketplace</b></span><span>◉ <b>Wallet &amp; activity history</b></span><span>✓ <b>Task submissions</b></span><span>◎ <b>Member profile</b></span><span>⌂ <b>Help &amp; account support</b></span></div></section>
+   <section class="demo-final"><small>DEMO WALLET · UGX 0 · SIMULATED, NOT CASH</small><h3>Explore GenZBag.</h3><p>Rewards depend on available activities, eligibility, limits and review.</p><button type="button" data-landing-auth="signup">Create my account →</button></section>
   </main>
   <aside class="landing-demo-chat-panel" id="landingDemoChatPanel" aria-label="Demo chat">
    <header><button type="button" id="demoChatBack">←</button><i id="demoChatAvatar">AJ</i><div><b id="demoChatName">Asha J.</b><small>● Online</small></div><button type="button" data-close-chat>×</button></header>
-   <div class="landing-demo-chat-body" id="landingDemoChatBody"><span>Today</span><div class="demo-message incoming"><p>Hi! Welcome to the GenZBag community.</p><small>10:24</small></div><div class="demo-message outgoing"><p>Hello! How do I get started?</p><small>10:25</small></div><div class="demo-message incoming"><p>Create your account, review activation details, then choose an activity available to you.</p><small>10:25</small></div></div>
+   <div class="landing-demo-chat-body" id="landingDemoChatBody"><span>Today · DEMO CHAT</span><div class="demo-message incoming"><p>Hi! Welcome to the GenZBag community demo.</p><small>10:24</small></div><div class="demo-message outgoing"><p>Hello! How do I get started?</p><small>10:25</small></div><div class="demo-message incoming"><p>Create your account, review activation details, then choose an activity available to you.</p><small>10:25</small></div></div>
    <form id="landingDemoChatForm"><input id="landingDemoChatInput" maxlength="180" placeholder="Write a message..." autocomplete="off"><button type="submit">➤</button></form>
   </aside>
  </div>
@@ -11672,6 +11691,7 @@ document.getElementById('sendResetLink').addEventListener('click',async()=>{cons
 document.getElementById('saveNewPassword').addEventListener('click',async()=>{const password=document.getElementById('newPassword').value,confirm=document.getElementById('confirmNewPassword').value,button=document.getElementById('saveNewPassword');if(password.length<8){showAuthMessage('Your new password must be at least 8 characters.','error');return;}if(password!==confirm){showAuthMessage('Your passwords do not match.','error');return;}button.disabled=true;button.textContent='Updating…';try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;intentionalSignOut=true;lastAuthenticatedAt=0;await supabaseClient.auth.signOut();document.getElementById('newPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.remove('auth-hidden-field');document.getElementById('authSwitchLine').classList.remove('auth-hidden-field');setTimeout(()=>{setAuthMode('login');requireAuth();showAuthMessage('Password updated successfully. Please sign in with your new password.','success');},150);}catch(err){showAuthMessage(err.message||'Could not update your password. Please try again.','error');}finally{button.disabled=false;button.textContent='Update password';}});
 authForm.addEventListener('submit',submitAuth);document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
 document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
+ if(button.closest('#landingDemoModal'))closeLandingDemo();
  const mode=button.dataset.landingAuth==='signup'?'signup':'login';
  setAuthMode(mode);requireAuth();
  document.getElementById(mode==='signup'?'authUsername':'authLoginEmail')?.focus();
@@ -11728,6 +11748,14 @@ function addDemoMessage(text,direction){
 }
 function getAutomaticReply(text){
  const value=text.toLowerCase();
+ if(value.includes('chat')&&(value.includes('reward')||value.includes('earn')||value.includes('money')||value.includes('pay')))return 'GenZBag community chat shows UGX 10,000 after five qualifying chats in a day, subject to eligibility and a secure claim check. This demo does not credit rewards.';
+ if(value.includes('trivia'))return 'Trivia Challenge rewards UGX 3,000 for a perfect 10/10. Check the in-app rules before you play; this demo does not credit rewards.';
+ if(value.includes('math'))return 'Math Challenge rewards UGX 1,000 for a perfect 10/10. Check the in-app rules before you play; this demo does not credit rewards.';
+ if(value.includes('colour')||value.includes('color'))return 'Colour Challenge rewards UGX 1,000 for a perfect 10/10. Check the in-app rules before you play; this demo does not credit rewards.';
+ if(value.includes('tap'))return 'Daily Tap shows UGX 500 per tap, up to two successful taps each Uganda day. This demo does not credit rewards.';
+ if(value.includes('video')||value.includes('youtube')||value.includes('tiktok'))return 'Eligible TikTok and YouTube video activities show UGX 150 per completed 60-second view, up to five per Uganda day. Campaign rewards can differ.';
+ if(value.includes('like'))return 'Eligible sponsored like tasks show UGX 500 per approved like. Follow the campaign instructions and submit proof for review.';
+ if(value.includes('comment'))return 'Eligible sponsored comment tasks show UGX 1,000 per approved comment. Follow the campaign instructions and submit proof for review.';
  if(value.includes('reward')||value.includes('earn')||value.includes('money')||value.includes('pay'))return 'Rewards vary by activity and are added after the published requirement and review process are complete.';
  if(value.includes('start')||value.includes('begin')||value.includes('account')||value.includes('register'))return 'Start by creating your account, reviewing the activation details, and choosing an available activity.';
  if(value.includes('chat')||value.includes('hello')||value.includes('hi'))return 'Hi! This chat is interactive. You can ask me about tasks, community chats or getting started.';
@@ -11751,14 +11779,31 @@ document.querySelectorAll('[data-open-chat]').forEach(button=>button.addEventLis
 }));
 document.getElementById('demoChatBack')?.addEventListener('click',()=>{demoChatPanel?.classList.remove('open');landingDemoModal?.classList.remove('chat-open');});
 document.querySelector('[data-close-chat]')?.addEventListener('click',()=>{demoChatPanel?.classList.remove('open');landingDemoModal?.classList.remove('chat-open');});
-const demoColourWords=['READY?','BLUE','GREEN','RED','ORANGE'];
 const demoColourPlay=document.getElementById('demoColourPlay');
-let demoColourIndex=-1;
+const demoColourRounds=[
+ {word:'BLUE',ink:'#ef4444',answer:'#ef4444'},
+ {word:'GREEN',ink:'#f59e0b',answer:'#f59e0b'},
+ {word:'RED',ink:'#22c55e',answer:'#22c55e'},
+];
+let demoColourIndex=0,demoColourAnswer='';
 demoColourPlay?.addEventListener('click',()=>{
- demoColourIndex=(demoColourIndex+1)%demoColourWords.length;
  const word=document.getElementById('demoColourWord');
- if(word)word.textContent=demoColourWords[demoColourIndex];
+ const feedback=document.getElementById('demoColourFeedback');
+ if(demoColourIndex>=demoColourRounds.length)demoColourIndex=0;
+ const round=demoColourRounds[demoColourIndex];
+ demoColourAnswer=round.answer;
+ if(word){word.textContent=round.word;word.style.color=round.ink;}
+ if(feedback)feedback.textContent='Round '+(demoColourIndex+1)+' of '+demoColourRounds.length+' · tap the ink colour';
 });
+document.querySelectorAll('.demo-colours [data-colour]').forEach(button=>button.addEventListener('click',()=>{
+ const feedback=document.getElementById('demoColourFeedback');
+ if(!demoColourAnswer){if(feedback)feedback.textContent='Press Try sample to begin.';return;}
+ if(button.dataset.colour!==demoColourAnswer){if(feedback)feedback.textContent='Not quite — look at the ink colour and try again.';return;}
+ demoColourIndex++;
+ demoColourAnswer='';
+ if(feedback)feedback.textContent=demoColourIndex>=demoColourRounds.length?'Sample complete. No reward is added in the demo.':'Correct! Press Next round to continue.';
+ if(demoColourPlay)demoColourPlay.textContent=demoColourIndex>=demoColourRounds.length?'↻ Play again':'Next round →';
+}));
 document.getElementById('landingDemoChatForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const input=document.getElementById('landingDemoChatInput');
