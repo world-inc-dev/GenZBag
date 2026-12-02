@@ -15216,6 +15216,41 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 }
 </style>
 
+
+<style id="genzbag-marketplace-preview-full-width-v2">
+/* Let the Marketplace preview span the complete content width, not the old hero-card width. */
+#publicLanding .landing-marketplace-section .landing-market-showcase{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin:26px 0 22px!important;
+  justify-self:stretch!important;
+  align-self:stretch!important;
+}
+#publicLanding .landing-marketplace-section .landing-market-showcase .landing-market-product-grid{
+  display:grid!important;
+  width:100%!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:16px!important;
+}
+#publicLanding .landing-marketplace-section .landing-market-showcase .landing-market-product{
+  min-width:0!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+#publicLanding .landing-marketplace-section .landing-market-real-image{
+  width:100%!important;
+  height:clamp(130px,17vw,220px)!important;
+  object-fit:cover!important;
+}
+@media(max-width:700px){
+ #publicLanding .landing-marketplace-section .landing-market-showcase{margin:18px 0!important;padding:12px!important}
+ #publicLanding .landing-marketplace-section .landing-market-showcase .landing-market-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #publicLanding .landing-marketplace-section .landing-market-real-image{height:clamp(100px,30vw,155px)!important}
+}
+</style>
 <style id="genzbag-marketplace-section-preview-v1">
 #publicLanding .landing-market-showcase{margin:22px 0 18px;padding:17px;border:1px solid rgba(255,255,255,.84);border-radius:20px;background:rgba(255,255,255,.42);box-shadow:0 14px 34px rgba(63,49,94,.09),inset 0 1px 0 rgba(255,255,255,.82);backdrop-filter:blur(15px) saturate(140%);-webkit-backdrop-filter:blur(15px) saturate(140%)}
 #publicLanding .landing-market-showcase .landing-market-section-label{margin:0 1px 12px}
