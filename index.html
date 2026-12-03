@@ -11768,13 +11768,18 @@ document.getElementById('forgotPassword').addEventListener('click',()=>{document
 document.getElementById('backToSignIn').addEventListener('click',()=>{document.getElementById('forgotPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.remove('auth-hidden-field');document.getElementById('authSwitchLine').classList.remove('auth-hidden-field');document.getElementById('forgotPassword').classList.remove('auth-hidden-field');showAuthMessage('');});
 document.getElementById('sendResetLink').addEventListener('click',async()=>{const email=document.getElementById('resetEmail').value.trim().toLowerCase(),button=document.getElementById('sendResetLink');if(!/^\S+@\S+\.\S+$/.test(email)){showAuthMessage('Enter a valid email address.','error');return;}button.disabled=true;button.textContent='Sending…';try{const redirectTo=location.origin+location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;showAuthMessage('If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.','success');}catch(err){showAuthMessage(err.message||'Could not send the reset link. Please try again.','error');}finally{button.disabled=false;button.textContent='Send reset link';}});
 document.getElementById('saveNewPassword').addEventListener('click',async()=>{const password=document.getElementById('newPassword').value,confirm=document.getElementById('confirmNewPassword').value,button=document.getElementById('saveNewPassword');if(password.length<8){showAuthMessage('Your new password must be at least 8 characters.','error');return;}if(password!==confirm){showAuthMessage('Your passwords do not match.','error');return;}button.disabled=true;button.textContent='Updating…';try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;intentionalSignOut=true;lastAuthenticatedAt=0;await supabaseClient.auth.signOut();document.getElementById('newPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.remove('auth-hidden-field');document.getElementById('authSwitchLine').classList.remove('auth-hidden-field');setTimeout(()=>{setAuthMode('login');requireAuth();showAuthMessage('Password updated successfully. Please sign in with your new password.','success');},150);}catch(err){showAuthMessage(err.message||'Could not update your password. Please try again.','error');}finally{button.disabled=false;button.textContent='Update password';}});
-authForm.addEventListener('submit',submitAuth);document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
-document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
+/* The legacy page contains a repeated app script. Bind authentication events once so the two copies cannot submit/toggle in conflicting modes. */
+if(!window.__genzbagAuthHandlersBound){
+ window.__genzbagAuthHandlersBound=true;
+ authForm.addEventListener('submit',submitAuth);
+ document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+ document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
  if(button.closest('#landingDemoModal'))closeLandingDemo();
  const mode=button.dataset.landingAuth==='signup'?'signup':'login';
  setAuthMode(mode);requireAuth();
  document.getElementById(mode==='signup'?'authUsername':'authLoginEmail')?.focus();
-}));
+ }));
+}
 const landingMenuToggle=document.getElementById('landingMenuToggle');
 const landingNavLinks=document.querySelector('#publicLanding .landing-nav');
 landingMenuToggle?.addEventListener('click',()=>{
@@ -17084,13 +17089,18 @@ document.getElementById('forgotPassword').addEventListener('click',()=>{document
 document.getElementById('backToSignIn').addEventListener('click',()=>{document.getElementById('forgotPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.remove('auth-hidden-field');document.getElementById('authSwitchLine').classList.remove('auth-hidden-field');document.getElementById('forgotPassword').classList.remove('auth-hidden-field');showAuthMessage('');});
 document.getElementById('sendResetLink').addEventListener('click',async()=>{const email=document.getElementById('resetEmail').value.trim().toLowerCase(),button=document.getElementById('sendResetLink');if(!/^\S+@\S+\.\S+$/.test(email)){showAuthMessage('Enter a valid email address.','error');return;}button.disabled=true;button.textContent='Sending…';try{const redirectTo=location.origin+location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;showAuthMessage('If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.','success');}catch(err){showAuthMessage(err.message||'Could not send the reset link. Please try again.','error');}finally{button.disabled=false;button.textContent='Send reset link';}});
 document.getElementById('saveNewPassword').addEventListener('click',async()=>{const password=document.getElementById('newPassword').value,confirm=document.getElementById('confirmNewPassword').value,button=document.getElementById('saveNewPassword');if(password.length<8){showAuthMessage('Your new password must be at least 8 characters.','error');return;}if(password!==confirm){showAuthMessage('Your passwords do not match.','error');return;}button.disabled=true;button.textContent='Updating…';try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;intentionalSignOut=true;lastAuthenticatedAt=0;await supabaseClient.auth.signOut();document.getElementById('newPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.remove('auth-hidden-field');document.getElementById('authSwitchLine').classList.remove('auth-hidden-field');setTimeout(()=>{setAuthMode('login');requireAuth();showAuthMessage('Password updated successfully. Please sign in with your new password.','success');},150);}catch(err){showAuthMessage(err.message||'Could not update your password. Please try again.','error');}finally{button.disabled=false;button.textContent='Update password';}});
-authForm.addEventListener('submit',submitAuth);document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
-document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
+/* The legacy page contains a repeated app script. Bind authentication events once so the two copies cannot submit/toggle in conflicting modes. */
+if(!window.__genzbagAuthHandlersBound){
+ window.__genzbagAuthHandlersBound=true;
+ authForm.addEventListener('submit',submitAuth);
+ document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+ document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
  if(button.closest('#landingDemoModal'))closeLandingDemo();
  const mode=button.dataset.landingAuth==='signup'?'signup':'login';
  setAuthMode(mode);requireAuth();
  document.getElementById(mode==='signup'?'authUsername':'authLoginEmail')?.focus();
-}));
+ }));
+}
 const landingMenuToggle=document.getElementById('landingMenuToggle');
 const landingNavLinks=document.querySelector('#publicLanding .landing-nav');
 landingMenuToggle?.addEventListener('click',()=>{
