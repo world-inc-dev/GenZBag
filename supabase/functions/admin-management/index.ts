@@ -150,7 +150,8 @@ Deno.serve(async (req: Request) => {
       const [packages, channels] = await Promise.all([
         admin.from("activation_package_prices")
           .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx,updated_at")
-          .order("country_group").order("package_code"),
+          .eq("package_code", "basic")
+          .order("country_group"),
         admin.from("activation_payment_channels")
           .select("id,country_group,currency,payment_method,display_name,instructions,enabled,updated_at")
           .order("country_group").order("display_name"),
@@ -168,12 +169,12 @@ Deno.serve(async (req: Request) => {
       const feeAmount = Number(body.fee_amount);
       const commissions = [Number(body.commission_l1_ugx), Number(body.commission_l2_ugx), Number(body.commission_l3_ugx)];
       if (!["uganda", "east_africa", "other_africa", "international"].includes(countryGroup) ||
-          !["basic", "standard", "premium"].includes(packageCode) ||
+          packageCode !== "basic" ||
           !Number.isFinite(feeAmount) || feeAmount <= 0 || feeAmount > 100000000 ||
           (feeCurrency === "UGX" && !Number.isInteger(feeAmount)) ||
           commissions.some((amount) => !Number.isInteger(amount) || amount < 0 || amount > 100000000) ||
           (feeCurrency === "UGX" && commissions.reduce((total, amount) => total + amount, 0) > feeAmount)) {
-        return json({ error: "Enter valid package pricing and whole-UGX commission amounts." }, 400);
+        return json({ error: "Enter valid account activation pricing and whole-UGX commission amounts." }, 400);
       }
       const { data, error } = await admin.from("activation_package_prices").update({
         fee_amount: feeAmount,
