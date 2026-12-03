@@ -18503,11 +18503,11 @@ async function loadTaskWithdrawalBalances(member=currentMember){
  const rows=Array.isArray(data)?data:[];
  if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
  host.innerHTML=rows.map(task=>{
-  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=231840;
   const safeTitle=escapeText(task.task_title||'Task');
   return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
-   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 payout plus the 0.80% fee in this task alone')+'</small>'+
    (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
    '</article>';
  }).join('');
@@ -24021,11 +24021,11 @@ async function loadTaskWithdrawalBalances(member=currentMember){
  const rows=Array.isArray(data)?data:[];
  if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
  host.innerHTML=rows.map(task=>{
-  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=231840;
   const safeTitle=escapeText(task.task_title||'Task');
   return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
-   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 payout plus the 0.80% fee in this task alone')+'</small>'+
    (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
    '</article>';
  }).join('');
@@ -29373,11 +29373,11 @@ async function loadTaskWithdrawalBalances(member=currentMember){
  const rows=Array.isArray(data)?data:[];
  if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
  host.innerHTML=rows.map(task=>{
-  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=231840;
   const safeTitle=escapeText(task.task_title||'Task');
   return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
-   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 payout plus the 0.80% fee in this task alone')+'</small>'+
    (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
    '</article>';
  }).join('');
