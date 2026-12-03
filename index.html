@@ -10126,7 +10126,7 @@ window.addEventListener('online',()=>{
  updateOfflineScreen();
  if(navigator.onLine)window.setTimeout(()=>{if(navigator.onLine)window.location.reload();},350);
 });
-const supabaseClient=window.supabase?.createClient('https://pihesnxftmrzmsoikvfz.supabase.co','sb_publishable_r14npkqDg7b8nthhvljX3A_HugjXL1S',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})||null;
+const supabaseClient=window.__genzbagClient||(window.__genzbagClient=window.supabase?.createClient('https://pihesnxftmrzmsoikvfz.supabase.co','sb_publishable_r14npkqDg7b8nthhvljX3A_HugjXL1S',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})||null);
 const AUTH_GRACE_MS=300000,LAST_AUTH_KEY='genzbag:last-authenticated-at';let lastAuthenticatedAt=(()=>{try{return Number(sessionStorage.getItem(LAST_AUTH_KEY)||0);}catch(e){return 0;}})(),authGraceTimer=null,authGraceInterval=null,intentionalSignOut=false,authRecoveryInProgress=false;
 const authGate=document.getElementById('authGate'),authForm=document.getElementById('authForm'),authMessage=document.getElementById('authMessage'),authSubmit=document.getElementById('authSubmit'),publicLanding=document.getElementById('publicLanding');
 let authMode='login';
@@ -12660,16 +12660,25 @@ function renderWithdrawalQuote(){
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
 document.querySelector('#wallet .wallet-btn.add-funds')?.addEventListener('click',()=>document.querySelector('[data-feature="deposit"]')?.click());
 document.querySelector('#wallet .wallet-btn.withdraw')?.addEventListener('click',()=>document.querySelector('[data-feature="withdraw-balance"]')?.click());
+let walletTopupHasOpenIntent=false;
 async function loadWalletTopupHistory(){
  const box=document.getElementById('walletTopupHistory');if(!box)return;
- if(!currentMember){box.textContent='Sign in to view wallet top-ups.';return;}
+ if(!currentMember){walletTopupHasOpenIntent=false;box.textContent='Sign in to view wallet top-ups.';return;}
  box.textContent='Loading top-up history…';
  const {data,error}=await supabaseClient.from('wallet_topup_intents')
   .select('transaction_reference,expected_amount,provider_fee,credited_amount,status,created_at')
   .eq('user_id',currentMember.id).order('created_at',{ascending:false}).limit(10);
  if(error){box.textContent='Top-up history is unavailable.';console.warn('Wallet top-up history:',error);return;}
- if(!data?.length){box.textContent='No wallet top-ups yet.';return;}
+ if(!data?.length){
+  walletTopupHasOpenIntent=false;
+  const submitButton=document.getElementById('walletTopupSubmit');if(submitButton)submitButton.disabled=false;
+  const checkButton=document.getElementById('walletTopupCheckButton');if(checkButton)checkButton.hidden=true;
+  box.textContent='No wallet top-ups yet.';
+  return;
+ }
  const hasOpenTopup=data.some(x=>['initiating','pending','processing'].includes(String(x.status||'')));
+ walletTopupHasOpenIntent=hasOpenTopup;
+ const submitButton=document.getElementById('walletTopupSubmit');if(submitButton)submitButton.disabled=hasOpenTopup;
  const checkButton=document.getElementById('walletTopupCheckButton');if(checkButton)checkButton.hidden=!hasOpenTopup;
  if(hasOpenTopup){const feedback=document.getElementById('walletTopupFeedback');if(feedback&&!feedback.textContent)feedback.textContent='A top-up is still awaiting confirmation. Check its status before starting another.';}
  box.innerHTML='<h3 style="margin:18px 0 8px">Recent top-ups</h3>'+data.map(x=>{
@@ -12686,20 +12695,36 @@ document.getElementById('walletTopupForm')?.addEventListener('submit',async even
  const button=document.getElementById('walletTopupSubmit'),feedback=document.getElementById('walletTopupFeedback');
  const checkButton=document.getElementById('walletTopupCheckButton');
  if(!currentMember){feedback.textContent='Sign in to add wallet funds.';return;}
+ if(walletTopupHasOpenIntent){feedback.textContent='A top-up is already awaiting confirmation. Check its status before starting another.';return;}
  if(!Number.isSafeInteger(amount)||amount<1||amount>10000000){feedback.textContent='Enter a whole UGX amount from 1 to 10,000,000.';return;}
  if(phone.replace(/[^0-9]/g,'').length<9||phone.replace(/[^0-9]/g,'').length>15){feedback.textContent='Enter a valid MTN or Airtel number.';return;}
- button.disabled=true;button.textContent='Starting payment…';feedback.textContent='Creating a secure payment request…';
+ walletTopupHasOpenIntent=true;button.disabled=true;button.textContent='Starting payment…';feedback.textContent='Creating a secure payment request…';
+ const waitTimer=window.setTimeout(()=>{feedback.textContent='This is taking longer than usual. Leave this page open while we check the request; do not start another top-up.';},10000);
  try{
   const {data,error}=await supabaseClient.functions.invoke('wallet-topup',{body:{action:'collect',amount,payer_phone:phone}});
   if(error)throw new Error(data?.error||error.message||'Could not start the wallet top-up.');
   if(data?.error)throw new Error(data.error);
   const status=String(data?.status||'processing');
-  feedback.textContent=status==='failed'?'ObPay could not start this payment. Check the number and try again.':(status==='confirmed'?'Payment confirmed. Wallet credit: UGX '+Number(data.credited_amount||0).toLocaleString()+' after the ObPay fee.':(data?.message||'Approve the payment prompt on your phone, then check its status.'));
+  let safeCheckoutUrl=null;
+  if(typeof data?.checkout_url==='string'){
+   try{const checkoutUrl=new URL(data.checkout_url);if(checkoutUrl.protocol==='https:'&&!checkoutUrl.username&&!checkoutUrl.password)safeCheckoutUrl=checkoutUrl.href;}catch(_){}
+  }
+  feedback.textContent=status==='failed'?'ObPay could not start this payment. Check the number and try again.':(status==='confirmed'?'Payment confirmed. Wallet credit: UGX '+Number(data.credited_amount||0).toLocaleString()+' after the ObPay fee.':(
+   data?.prompt_sent===true?'ObPay confirmed that the payment prompt was sent. Approve it on your phone, then check its status.':
+   safeCheckoutUrl?'No phone prompt was confirmed. Use the secure checkout link or check status; do not start a second payment.':
+   data?.message||'ObPay has not confirmed a phone prompt. Check the status before trying again.'
+  ));
+  if(safeCheckoutUrl&&data?.prompt_sent!==true){
+   const link=document.createElement('a');link.href=safeCheckoutUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open ObPay secure checkout';link.style.display='inline-block';link.style.marginTop='8px';feedback.append(document.createElement('br'),link);
+  }
   checkButton.hidden=!['pending','processing'].includes(status);
   if(status==='confirmed')await loadMemberWallet();
   await loadWalletTopupHistory();
- }catch(error){feedback.textContent=error.message||'Could not start the wallet top-up.';}
- finally{button.disabled=false;button.textContent='＋ Add funds';}
+ }catch(error){
+  feedback.textContent=error.message||'Could not confirm the top-up response. Checking the existing payment status; do not retry yet.';
+  await loadWalletTopupHistory();
+ }
+ finally{window.clearTimeout(waitTimer);button.disabled=walletTopupHasOpenIntent;button.textContent='＋ Add funds';}
 });
 document.getElementById('walletTopupCheckButton')?.addEventListener('click',async event=>{
  const button=event.currentTarget,feedback=document.getElementById('walletTopupFeedback');
@@ -15206,7 +15231,7 @@ html body #featureWorkspace.withdraw-mode [hidden]{display:none!important}
 #publicLanding .landing-header .landing-nav a{color:#26352c!important}
 #publicLanding .landing-header .landing-signin{color:#26352c!important;background:#ffffff!important;border-color:#d5e0d8!important}
 </style>
-<script src="./marketplace.js?v=8"></script>
+<script src="./marketplace.js?v=9"></script>
 
 <style id="genzbag-platform-palette-landing-marketplace-v1">
 /* Carry the live platform palette and glass-card language into the landing hero. */

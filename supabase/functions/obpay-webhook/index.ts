@@ -113,11 +113,25 @@ Deno.serve(async (req: Request) => {
   let lookupData: Record<string, unknown> | null = null;
   const requiresLookup = payload.event === "collection.success" || isPayout;
   if (requiresLookup) {
-    const lookup = await fetch(
-      "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(data.reference),
-      { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
-    );
-    const lookupValue: unknown = await lookup.json().catch(() => ({}));
+    const lookupController = new AbortController();
+    const lookupTimeout = setTimeout(() => lookupController.abort(), 8000);
+    let lookup: Response;
+    let lookupValue: unknown;
+    try {
+      lookup = await fetch(
+        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(data.reference),
+        {
+          headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" },
+          signal: lookupController.signal,
+        },
+      );
+      lookupValue = await lookup.json().catch(() => ({}));
+    } catch (error) {
+      console.warn("ObPay webhook transaction lookup is delayed:", error instanceof Error ? error.message : "Unknown network error");
+      return json({ error: "ObPay transaction verification is temporarily unavailable." }, 503);
+    } finally {
+      clearTimeout(lookupTimeout);
+    }
     if (!lookup.ok || !isRecord(lookupValue) || lookupValue.success !== true || !isRecord(lookupValue.data)) {
       return json({ error: "ObPay transaction could not be verified." }, 503);
     }

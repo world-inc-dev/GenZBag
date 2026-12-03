@@ -10,6 +10,33 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
 });
 
+function getSecureCheckoutUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const checkoutUrl = new URL(value);
+    if (checkoutUrl.protocol !== "https:" || !checkoutUrl.hostname ||
+        checkoutUrl.username || checkoutUrl.password) return null;
+    return checkoutUrl.href;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<{ response: Response; bodyText: string }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    return { response, bodyText: await response.text() };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -97,7 +124,7 @@ Deno.serve(async (req: Request) => {
     let response: Response;
     let result: any;
     try {
-      response = await fetch("https://obpay.online/api/public/v1/collect", {
+      const collection = await fetchWithTimeout("https://obpay.online/api/public/v1/collect", {
         method: "POST",
         headers: { Authorization: "Bearer " + obpaySecret, "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
@@ -107,8 +134,13 @@ Deno.serve(async (req: Request) => {
           description: "GenZBag Marketplace order " + String(created.order_number),
           metadata: { marketplace_order_id: created.order_id, customer_id: caller.id },
         }),
-      });
-      result = await response.json().catch(() => ({}));
+      }, 20_000);
+      response = collection.response;
+      try {
+        result = JSON.parse(collection.bodyText);
+      } catch {
+        result = {};
+      }
     } catch {
       await admin.rpc("record_obpay_marketplace_collection_response", {
         p_reference: paymentReference, p_status: "pending", p_failure_reason: "Provider response uncertain",
@@ -120,7 +152,7 @@ Deno.serve(async (req: Request) => {
       }, 202);
     }
 
-    if (response.status === 202 || response.status === 409) {
+    if (response.status === 202 || response.status === 409 || response.status === 429 || response.status >= 500) {
       await admin.rpc("record_obpay_marketplace_collection_response", {
         p_reference: paymentReference, p_status: "pending", p_failure_reason: String(result?.error || "Provider processing"),
       });
@@ -128,7 +160,10 @@ Deno.serve(async (req: Request) => {
         ok: true, status: "pending", order_id: created.order_id, order_number: created.order_number,
         reference: paymentReference, amount: Number(payment.expected_amount), currency: "UGX",
         prompt_sent: result?.data?.prompt_sent === true,
-        message: String(result?.data?.message || "Approve the Mobile Money prompt on your phone. Do not initiate another payment."),
+        checkout_url: getSecureCheckoutUrl(result?.data?.checkout_url),
+        message: String(result?.data?.message || (result?.data?.prompt_sent === true
+          ? "Approve the Mobile Money prompt on your phone. Do not initiate another payment."
+          : "ObPay has not confirmed a phone prompt. Check the payment status; do not initiate another payment.")),
       }, 202);
     }
     if (!response.ok || result?.success !== true) {
@@ -144,7 +179,10 @@ Deno.serve(async (req: Request) => {
       ok: true, status: "pending", order_id: created.order_id, order_number: created.order_number,
       reference: paymentReference, amount: Number(payment.expected_amount), currency: "UGX",
       prompt_sent: result?.data?.prompt_sent === true,
-      message: String(result?.data?.message || "Approve the Mobile Money prompt on your phone."),
+      checkout_url: getSecureCheckoutUrl(result?.data?.checkout_url),
+      message: String(result?.data?.message || (result?.data?.prompt_sent === true
+        ? "Approve the Mobile Money prompt on your phone."
+        : "ObPay has not confirmed a phone prompt. Check the payment status; do not retry.")),
     });
   } catch (error) {
     console.error("Marketplace checkout failed:", error);
