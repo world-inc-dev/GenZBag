@@ -19395,6 +19395,50 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
 </style>
 
 
+<style id="genzbag-withdrawal-grid-overlap-fix-v1">
+/* Keep referral withdrawal and task-specific withdrawal in separate grid rows. */
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
+  grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr)!important;
+  grid-template-areas:
+    "heading heading"
+    "warning warning"
+    "form balance"
+    "form rules"
+    "form safety"
+    "tasks tasks"
+    "success success"!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > .withdraw-form-card:not(#taskWithdrawalPanel){
+  grid-area:form!important;
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  visibility:visible!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > #taskWithdrawalPanel{
+  grid-area:tasks!important;
+  position:relative!important;
+  z-index:1!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > #taskWithdrawalPanel .withdraw-section-title,
+html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > #taskWithdrawalPanel #taskWithdrawalBalances{
+  position:relative!important;
+}
+@media(max-width:760px){
+ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"heading" "warning" "form" "balance" "rules" "safety" "tasks" "success"!important;
+ }
+ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > .withdraw-form-card:not(#taskWithdrawalPanel),
+ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > #taskWithdrawalPanel{
+  grid-column:1!important;width:100%!important;
+ }
+}
+</style>
+
 <!-- Authentication mode stabilizer: one authoritative mode switch for duplicated legacy scripts. -->
 <script id="genzbag-auth-mode-stabilizer-v1">
 (function(){
