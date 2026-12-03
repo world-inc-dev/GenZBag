@@ -16473,46 +16473,35 @@ body.public-landing{background:var(--gz-canvas)!important;color:var(--gz-ink)!im
 </style>
 
 <style id="genzbag-customer-dashboard-cards-v1">
-/* Professional, restrained color system for customer dashboard cards only. */
+/* Secondary brand palette: teal, slate blue, lavender, coral and soft graphite. */
 html body #dashboard .balance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important;align-items:stretch!important}
 html body #dashboard .balance-card{
  position:relative!important;isolation:isolate!important;overflow:hidden!important;min-width:0!important;min-height:150px!important;
  padding:19px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
- border:1px solid transparent!important;border-radius:18px!important;color:#172b25!important;
- box-shadow:0 8px 22px rgba(24,45,36,.075)!important;transition:transform .18s ease,box-shadow .18s ease!important
+ border:1px solid transparent!important;border-radius:18px!important;color:#253440!important;
+ box-shadow:0 8px 22px rgba(39,53,68,.075)!important;transition:transform .18s ease,box-shadow .18s ease!important
 }
-html body #dashboard .balance-card:nth-child(1){background:linear-gradient(145deg,#e7f2ec 0%,#d5e8dd 100%)!important;border-color:#c9dfd1!important}
-html body #dashboard .balance-card:nth-child(2){background:linear-gradient(145deg,#f7f0df 0%,#eee2c2 100%)!important;border-color:#e8d9b3!important}
-html body #dashboard .balance-card:nth-child(3){background:linear-gradient(145deg,#f6e9e9 0%,#edd6d7 100%)!important;border-color:#e6cacc!important}
-html body #dashboard .balance-card:nth-child(4){background:linear-gradient(145deg,#e8eef6 0%,#d7e2f0 100%)!important;border-color:#ccd9e9!important}
-html body #dashboard .balance-card:nth-child(5){background:linear-gradient(145deg,#f4ebdf 0%,#eadbc7 100%)!important;border-color:#e4d2b9!important}
-html body #dashboard .balance-card:before{
- content:""!important;position:absolute!important;z-index:-1!important;width:150px!important;height:150px!important;
- right:-55px!important;top:-70px!important;border-radius:50%!important;background:rgba(255,255,255,.34)!important
-}
-html body #dashboard .balance-card:after{content:""!important;position:absolute!important;z-index:-1!important;left:0!important;top:0!important;bottom:0!important;width:4px!important;background:#28664d!important}
-html body #dashboard .balance-card:nth-child(2):after{background:#a78337!important}
-html body #dashboard .balance-card:nth-child(3):after{background:#a85f65!important}
-html body #dashboard .balance-card:nth-child(4):after{background:#557da8!important}
-html body #dashboard .balance-card:nth-child(5):after{background:#a77a43!important}
-html body #dashboard .balance-card .balance-icon{
- width:39px!important;height:39px!important;display:grid!important;place-items:center!important;margin:0 0 16px!important;
- border-radius:12px!important;background:rgba(255,255,255,.65)!important;font-size:18px!important;
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)!important
-}
-html body #dashboard .balance-card small{color:#53665b!important;font-size:10px!important;font-weight:850!important;letter-spacing:.75px!important;line-height:1.4!important}
-html body #dashboard .balance-card strong{display:block!important;margin-top:7px!important;color:#183b2c!important;font-size:clamp(19px,1.8vw,25px)!important;font-weight:850!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+html body #dashboard .balance-card:nth-child(1){background:linear-gradient(145deg,#e4f1ef 0%,#cfe5e1 100%)!important;border-color:#c4ded9!important}
+html body #dashboard .balance-card:nth-child(2){background:linear-gradient(145deg,#e8eef7 0%,#d5e0ef 100%)!important;border-color:#cbd8e9!important}
+html body #dashboard .balance-card:nth-child(3){background:linear-gradient(145deg,#f1eaf5 0%,#e3d8ed 100%)!important;border-color:#d9cbe5!important}
+html body #dashboard .balance-card:nth-child(4){background:linear-gradient(145deg,#f8eae5 0%,#efd8d0 100%)!important;border-color:#e8cec4!important}
+html body #dashboard .balance-card:nth-child(5){background:linear-gradient(145deg,#e9edf0 0%,#d9e1e6 100%)!important;border-color:#cfd9df!important}
+html body #dashboard .balance-card:before{content:""!important;position:absolute!important;z-index:-1!important;width:150px!important;height:150px!important;right:-55px!important;top:-70px!important;border-radius:50%!important;background:rgba(255,255,255,.38)!important}
+html body #dashboard .balance-card:after{content:""!important;position:absolute!important;z-index:-1!important;left:0!important;top:0!important;bottom:0!important;width:4px!important;background:#438c83!important}
+html body #dashboard .balance-card:nth-child(2):after{background:#5e7fa7!important}
+html body #dashboard .balance-card:nth-child(3):after{background:#9275a8!important}
+html body #dashboard .balance-card:nth-child(4):after{background:#bd806d!important}
+html body #dashboard .balance-card:nth-child(5):after{background:#71838e!important}
+html body #dashboard .balance-card .balance-icon{width:39px!important;height:39px!important;display:grid!important;place-items:center!important;margin:0 0 16px!important;border-radius:12px!important;background:rgba(255,255,255,.72)!important;color:#354c5b!important;font-size:18px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)!important}
+html body #dashboard .balance-card small{color:#596b76!important;font-size:10px!important;font-weight:850!important;letter-spacing:.75px!important;line-height:1.4!important}
+html body #dashboard .balance-card strong{display:block!important;margin-top:7px!important;color:#263d4a!important;font-size:clamp(19px,1.8vw,25px)!important;font-weight:850!important;line-height:1.2!important;overflow-wrap:anywhere!important}
 html body #dashboard .balance-card .wave{opacity:.035!important;pointer-events:none!important}
 html body #dashboard .task-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
-html body #dashboard .task-row{
- min-width:0!important;display:flex!important;align-items:center!important;gap:11px!important;padding:13px!important;
- border:1px solid #e2e9e4!important;border-radius:14px!important;background:linear-gradient(145deg,#fff,#f5f8f6)!important;
- box-shadow:0 4px 13px rgba(24,57,40,.045)!important
-}
-html body #dashboard .task-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:#e7f1ea!important;color:#245a40!important}
-html body #dashboard .task-name{min-width:0!important;color:#405449!important;font-weight:700!important}
-html body #dashboard .task-amount{margin-left:auto!important;color:#20583d!important;font-weight:850!important;white-space:nowrap!important}
-@media(hover:hover){html body #dashboard .balance-card:hover{transform:translateY(-3px)!important;box-shadow:0 13px 28px rgba(24,45,36,.12)!important}html body #dashboard .task-row:hover{border-color:#cbdccf!important;box-shadow:0 7px 17px rgba(24,57,40,.07)!important}}
+html body #dashboard .task-row{min-width:0!important;display:flex!important;align-items:center!important;gap:11px!important;padding:13px!important;border:1px solid #dfe7eb!important;border-radius:14px!important;background:linear-gradient(145deg,#fff,#f3f6f8)!important;box-shadow:0 4px 13px rgba(39,53,68,.045)!important}
+html body #dashboard .task-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:#e4f1ef!important;color:#397d75!important}
+html body #dashboard .task-name{min-width:0!important;color:#455965!important;font-weight:700!important}
+html body #dashboard .task-amount{margin-left:auto!important;color:#3e6d77!important;font-weight:850!important;white-space:nowrap!important}
+@media(hover:hover){html body #dashboard .balance-card:hover{transform:translateY(-3px)!important;box-shadow:0 13px 28px rgba(39,53,68,.12)!important}html body #dashboard .task-row:hover{border-color:#c9d9df!important;box-shadow:0 7px 17px rgba(39,53,68,.07)!important}}
 @media(max-width:1100px){html body #dashboard .balance-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:760px){html body #dashboard .balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #dashboard .task-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){html body #dashboard .balance-grid{gap:9px!important}html body #dashboard .balance-card{min-height:132px!important;padding:14px!important;border-radius:15px!important}html body #dashboard .balance-card .balance-icon{width:34px!important;height:34px!important;margin-bottom:13px!important}html body #dashboard .balance-card small{font-size:9px!important}html body #dashboard .balance-card strong{font-size:18px!important}html body #dashboard .task-list{grid-template-columns:1fr!important}html body #dashboard .task-row{padding:11px!important}}
