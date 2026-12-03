@@ -80,9 +80,9 @@ All reward rules are implemented in database functions; browser-side timers and 
 
 The member's **Available Balance** includes referral commissions and confirmed net wallet top-ups, less withdrawal reservations, reversals, voucher purchases and client activation payments. Wallet top-ups are spend-only and are excluded from the separate **Withdrawable Balance** calculation. Top-up credits cannot be withdrawn. Task rewards and welcome bonuses are tracked separately and are not automatically withdrawable.
 
-The withdrawal flow:
-1. Checks activation, at least 3 active direct referrals, minimum amount, network, mobile number and available balance.
-2. Reserves the requested amount plus the configured 0.80% service fee in the reward ledger.
+The referral-wallet withdrawal flow:
+1. Checks activation, at least 3 active direct referrals, a minimum gross request of UGX 21,000, network, mobile number and available referral balance.
+2. Calculates a 2.5% service fee from the gross request. The net payout is the gross request less this fee; the gross amount is reserved from the referral ledger.
 3. Creates a withdrawal request for administrator review. Automatic ObPay submission stays disabled until the merchant fee mode is confirmed and the guarded server flags are deliberately enabled.
 4. Returns reserved funds through a ledger reversal if the request is rejected.
 5. Allows an administrator to mark an approved request as paid only after entering a transaction reference.
