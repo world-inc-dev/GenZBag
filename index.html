@@ -10979,7 +10979,7 @@ async function ensureMemberSession(){
     if(refreshed.error)console.warn('Session refresh:',refreshed.error);
    }catch(refreshError){console.warn('Session refresh:',refreshError);}
   }
-  return hasRecentAuthGrace()?currentMember:null;
+  return null; // Keep the cached dashboard visible during auth grace, but never issue authenticated data queries without a verified Supabase session.
  })();
  try{return await memberSessionCheck;}finally{memberSessionCheck=null;}
 }
