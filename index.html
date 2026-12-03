@@ -10504,6 +10504,11 @@ async function loadMemberActivationPricing(member=currentMember){
 function renderDashboardActivationStatus(record,error,country,pricing){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
+ // Keep the pre-launch dashboard visually clean without changing real activation fees or payment status.
+ if(typeof GENZBAG_PRELAUNCH_ZERO_DASHBOARD!=='undefined'&&GENZBAG_PRELAUNCH_ZERO_DASHBOARD){
+  element.textContent='ACTIVATION · UGX 0';
+  return;
+ }
  // This dashboard field is the package activation fee, not the payment-verification status.
  // Uganda Basic is configured in activation_package_prices as UGX 18,000.
  if(error){
