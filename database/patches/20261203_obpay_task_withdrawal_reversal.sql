@@ -32,9 +32,9 @@ $old$;
     end if;
 $new$;
 begin
-  v_definition := pg_get_functiondef(
+  v_definition := replace(pg_get_functiondef(
     'public.process_obpay_withdrawal_status(text,text,numeric,numeric,numeric,numeric,text,text,text)'::regprocedure
-  );
+  ), E'\\r\\n', E'\\n');
   if position(v_old in v_definition)=0 then
     raise exception 'Expected ObPay withdrawal reversal block was not found; migration stopped safely';
   end if;
