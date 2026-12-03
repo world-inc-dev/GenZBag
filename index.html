@@ -10149,8 +10149,8 @@ function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=
 function setPublicShellInert(inert){document.documentElement.classList.toggle('genz-app-shell-hidden',inert);['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
 function showPublicLanding(){
   /* A stale startup getSession() response must never send a newly signed-in member back to the public landing page. */
-  if(window.__genzbagAuthenticatedUserId){
-   if(currentMember?.id){void showDashboard();return;}
+  if(window.__genzbagAuthenticatedUserId||currentMember?.id){
+   if(currentMember?.id){window.__genzbagAuthenticatedUserId=currentMember.id;void showDashboard();return;}
    if(supabaseClient){
     supabaseClient.auth.getSession().then(({data,error})=>{
      if(data?.session?.user){
@@ -11757,7 +11757,7 @@ async function submitAuth(e){
    if(error)throw error;
    if(!data?.user?.id)throw Error('Supabase did not confirm account creation. Please try again.');
    signupCreated=true;
-   if(data.session){currentMember=data.session.user;markSessionAlive(data.session);}
+   if(data.session){currentMember=data.session.user;window.__genzbagAuthenticatedUserId=currentMember.id;markSessionAlive(data.session);}
    await showSignup404Redirect(!!data.session,email);
   }else{
    const identifier=document.getElementById('authLoginEmail').value.trim();
@@ -11774,7 +11774,7 @@ async function submitAuth(e){
    }
    if(error)throw error;
    if(!data?.session)throw Error('Invalid username/email or password. Please try again.');
-   currentMember=data.session.user;markSessionAlive(data.session);
+   currentMember=data.session.user;window.__genzbagAuthenticatedUserId=currentMember.id;markSessionAlive(data.session);
    const dashboardReady=await showDashboard();
    if(dashboardReady)void startDashboardDataLoads(data.session);
   }
