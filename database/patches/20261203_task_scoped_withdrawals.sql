@@ -116,8 +116,8 @@ begin
       when rl.entry_type = 'task_withdrawal_reversal' and rl.direction = 'debit' then -rl.amount
       else 0 end),0) >= 230000) as eligible
   from public.tasks t
-  join public.task_submissions ts on ts.task_id = t.id and ts.user_id = v_user and ts.status = 'approved'
   left join public.reward_ledger rl on rl.user_id = v_user and rl.task_id = t.id and rl.currency = t.currency
+  where exists (select 1 from public.task_submissions ts where ts.task_id=t.id and ts.user_id=v_user and ts.status='approved')
   group by t.id, t.title, t.currency
   having coalesce(sum(case
       when rl.entry_type = 'task_reward' and rl.direction = 'credit' then rl.amount
