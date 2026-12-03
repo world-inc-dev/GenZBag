@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "A valid withdrawal request ID is required." }, 400);
     }
     const { data: existing, error: lookupError } = await admin.from("withdrawal_requests")
-      .select("id,user_id,amount,currency,status,payout_reference")
+      .select("id,user_id,amount,currency,status,payout_reference,payout_details")
       .eq("id", body.request_id)
       .eq("user_id", callerData.user.id)
       .maybeSingle();
@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
       const transaction = lookup.body.data;
       const providerStatus = String(transaction.status || "").toLowerCase();
       if (transaction.reference !== existing.payout_reference || transaction.type !== "payout" ||
-          Number(transaction.amount) !== Number(existing.amount) ||
+          Number(transaction.amount) !== Number(existing.payout_details?.net_receive ?? existing.amount) ||
           String(transaction.currency || "").toUpperCase() !== String(existing.currency).toUpperCase() ||
           !["success", "failed"].includes(providerStatus)) {
         return json({ ok: true, status: "processing", request_id: existing.id });
@@ -203,8 +203,8 @@ Deno.serve(async (req: Request) => {
     const rules = methods.body.data;
     if (!methods.response.ok || methods.body.success !== true || !isRecord(rules) ||
         rules.available !== true || !Array.isArray(rules.methods) ||
-        Number(request.amount) < Number(rules.minimum || 0) ||
-        Number(request.amount) > Number(rules.maximum || Number.MAX_SAFE_INTEGER) ||
+        Number(request.net_receive ?? request.amount) < Number(rules.minimum || 0) ||
+        Number(request.net_receive ?? request.amount) > Number(rules.maximum || Number.MAX_SAFE_INTEGER) ||
         !rules.methods.some((method) => isRecord(method) && method.value === body.network)) {
       console.warn("Automatic payout skipped because ObPay rules or network availability could not be confirmed.");
       return manual("Automatic payout is unavailable for this network right now. Your request remains queued for manual review.");
@@ -228,7 +228,7 @@ Deno.serve(async (req: Request) => {
     });
     const balanceData = balance.body.data;
     if (!balance.response.ok || balance.body.success !== true || !isRecord(balanceData) ||
-        Number(balanceData.available_balance) < Number(request.amount)) {
+        Number(balanceData.available_balance) < Number(request.net_receive ?? request.amount)) {
       console.warn("Automatic payout skipped because ObPay balance could not cover the payout.");
       return manual("Automatic payout is waiting for available provider funds. Your request remains queued for manual review.");
     }
