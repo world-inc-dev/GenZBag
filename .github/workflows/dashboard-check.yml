@@ -22,8 +22,25 @@ jobs:
           from pathlib import Path
           path = Path("index.html")
           source = path.read_text(encoding="utf-8")
-          broken = "out.textContent='Hypothetical result: \\n\\n  document.getElementById('withdrawalRulesPanel')"
-          repaired = "out.textContent='Hypothetical result:       - uses: actions/setup-node@v4
+          nl = chr(10)
+          broken = "out.textContent='Hypothetical result: " + nl + nl + "  document.getElementById('withdrawalRulesPanel')"
+          repaired = "out.textContent='Hypothetical result: $'+(p*v).toFixed(2);};learningPanel.querySelector('#genzPipCalculate').addEventListener('click',calc);" + nl + "  }" + nl + nl + "  document.getElementById('withdrawalRulesPanel')"
+          if broken not in source:
+              if "genzPipCalculate').addEventListener('click',calc)" not in source:
+                  raise SystemExit("Expected broken calculator code not found; stopping safely.")
+              print("Calculator already repaired.")
+          else:
+              path.write_text(source.replace(broken, repaired, 1), encoding="utf-8")
+              print("Repaired Forex learning calculator.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Repair truncated Forex learning calculator"
+            git push
+          fi
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check profile markup and unique IDs
