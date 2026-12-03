@@ -149,11 +149,11 @@ Deno.serve(async (req: Request) => {
   }
   if (body.action !== "submit" ||
       typeof body.amount !== "number" || !Number.isSafeInteger(body.amount) ||
-      body.amount < 23_000 || !["mtn", "airtel"].includes(String(body.network || "")) ||
+      body.amount < 21_000 || !["mtn", "airtel"].includes(String(body.network || "")) ||
       typeof body.mobile_number !== "string" ||
       body.mobile_number.replace(/[^0-9]/g, "").length < 9 ||
       body.mobile_number.replace(/[^0-9]/g, "").length > 12) {
-    return json({ error: "Enter a whole amount of at least UGX 23,000 and a valid MTN or Airtel number." }, 400);
+    return json({ error: "Enter a whole amount of at least UGX 21,000 and a valid MTN or Airtel number." }, 400);
   }
 
   const { data: request, error: requestError } = await callerClient.rpc("create_withdrawal_request", {
