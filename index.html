@@ -21908,3 +21908,36 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
 @media(hover:hover){html body #dashboard .balance-card:hover{transform:none!important;box-shadow:none!important}}
 @media(max-width:480px){html body #dashboard .balance-grid{gap:17px 14px!important}html body #dashboard .balance-card{padding:6px 0!important}html body #dashboard .balance-card small{font-size:9px!important}html body #dashboard .balance-card strong{font-size:19px!important}}
 </style>
+
+<style id="genzbag-auth-entry-recovery-v1">
+#authGate{z-index:2147483000!important;pointer-events:auto!important}
+#authGate.hidden{display:none!important}
+#authGate:not(.hidden){display:flex!important;visibility:visible!important}
+#publicLanding [data-landing-auth]{position:relative;z-index:2;pointer-events:auto!important;cursor:pointer!important}
+</style>
+<script id="genzbag-auth-entry-recovery-script">
+(function(){
+ if(window.__genzbagAuthEntryRecoveryInstalled)return;
+ window.__genzbagAuthEntryRecoveryInstalled=true;
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest?event.target.closest('[data-landing-auth]'):null;
+  if(!button)return;
+  event.preventDefault();
+  const mode=button.getAttribute('data-landing-auth')==='signup'?'signup':'login';
+  const gate=document.getElementById('authGate');
+  if(!gate)return;
+  try{if(typeof setAuthMode==='function')setAuthMode(mode);}catch(error){console.error('Could not prepare authentication form:',error);}
+  const dashboard=document.getElementById('dashboard');
+  const landing=document.getElementById('publicLanding');
+  if(dashboard)dashboard.hidden=true;
+  if(landing)landing.hidden=true;
+  if(typeof setPublicShellInert==='function')setPublicShellInert(true);
+  if(typeof hideActivationGate==='function')hideActivationGate();
+  gate.style.visibility='visible';
+  gate.classList.remove('hidden');
+  gate.setAttribute('aria-hidden','false');
+  const field=document.getElementById(mode==='signup'?'authUsername':'authLoginEmail');
+  if(field)setTimeout(()=>field.focus({preventScroll:true}),80);
+ },true);
+})();
+</script>
