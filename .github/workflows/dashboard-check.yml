@@ -27,10 +27,21 @@ jobs:
               def __init__(self):
                   super().__init__()
                   self.ids = []
+                  self.raw_tag = None
               def handle_starttag(self, tag, attrs):
+                  tag = tag.lower()
+                  if self.raw_tag:
+                      return
+                  # IDs on style/script blocks are implementation labels, not page controls.
+                  if tag in ("style", "script"):
+                      self.raw_tag = tag
+                      return
                   for key, value in attrs:
                       if key == "id" and value:
                           self.ids.append(value)
+              def handle_endtag(self, tag):
+                  if self.raw_tag == tag.lower():
+                      self.raw_tag = None
 
           parser = IdCheck()
           parser.feed(Path("index.html").read_text(encoding="utf-8"))
