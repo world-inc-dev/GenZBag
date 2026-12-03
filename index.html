@@ -16471,5 +16471,81 @@ body.public-landing{background:var(--gz-canvas)!important;color:var(--gz-ink)!im
   #genzbagVideoIntro .gb-intro-demo{display:block;margin:12px auto 0}
 }
 </style>
-
-
+<style id="genzbag-customer-dashboard-rework-v1">
+/* Customer dashboard only: preserve public landing and standalone admin portal. */
+html body .topbar{position:sticky!important;top:0!important;z-index:40!important;min-height:68px!important;padding:12px clamp(16px,2.5vw,34px)!important;background:rgba(255,255,255,.94)!important;border-bottom:1px solid #e4ebe6!important;box-shadow:0 5px 22px rgba(22,53,39,.045)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+html body .topbar .icon-btn{width:42px!important;height:42px!important;border-radius:13px!important;background:#edf4ef!important;border:1px solid #dce8df!important;color:#174b39!important}
+html body .currency-picker{display:flex!important;align-items:center!important;gap:8px!important;padding:7px 11px!important;border:1px solid #e2eae4!important;border-radius:12px!important;background:#fff!important;color:#52645a!important}
+html body .currency-picker select{border:0!important;background:transparent!important;color:#17251f!important;font-weight:700!important}
+html body #sidebar{width:260px!important;padding:22px 16px!important;background:#fff!important;border-right:1px solid #e5ece7!important;box-shadow:8px 0 28px rgba(22,53,39,.035)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #sidebar .sidebar-brand{padding:5px 10px 24px!important;margin-bottom:14px!important;border-bottom:1px solid #edf1ed!important}
+html body #sidebar .sidebar-brand-name{color:#17251f!important;font-weight:850!important;letter-spacing:-.5px!important}
+html body #sidebar .sidebar-brand-name span{color:#23664d!important}
+html body #sidebar .nav-label{margin:22px 10px 9px!important;color:#91a097!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.2px!important}
+html body #sidebar .nav-link,html body #sidebar .nav-dropdown-toggle{display:flex!important;align-items:center!important;gap:12px!important;min-height:44px!important;margin:4px 0!important;padding:10px 12px!important;border:1px solid transparent!important;border-radius:12px!important;color:#53645a!important;font-weight:650!important;background:transparent!important}
+html body #sidebar .nav-link:hover,html body #sidebar .nav-dropdown-toggle:hover{background:#f3f7f4!important;color:#174b39!important;border-color:#e5eee7!important}
+html body #sidebar .nav-link.active,html body #sidebar .nav-dropdown-toggle.active{background:#eaf3ed!important;color:#174b39!important;border-color:#d9e8dd!important;box-shadow:inset 3px 0 0 #c7a75b!important}
+html body #sidebar .sidebar-footer{margin:24px 8px 4px!important;padding:14px 10px!important;border-top:1px solid #edf1ed!important;color:#89958d!important;font-size:11px!important}
+html body .main{width:calc(100% - 260px)!important;max-width:none!important;margin-left:260px!important;padding:clamp(18px,2.6vw,36px)!important;background:#f5f8f6!important;color:#17251f!important}
+html body #dashboard .page-view{max-width:1440px!important;margin:0 auto!important}
+html body #dashboardPage{display:flex!important;flex-direction:column!important;gap:22px!important}
+html body #dashboard .welcome-card{position:relative!important;overflow:hidden!important;padding:clamp(20px,2.6vw,32px)!important;border-radius:22px!important;border:1px solid #e3ebe5!important;background:linear-gradient(120deg,#fff 0%,#fbfdfb 72%,#f7f5e9 100%)!important;box-shadow:0 10px 30px rgba(22,53,39,.055)!important}
+html body #dashboard .welcome-top{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;gap:15px!important;flex-wrap:wrap!important}
+html body #dashboard .welcome-card .avatar,html body #dashboard .dashboard-profile-card .avatar{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:16px!important;background:linear-gradient(145deg,#174b39,#2c7656)!important;color:#fff!important;font-size:20px!important;font-weight:850!important;box-shadow:0 7px 16px rgba(23,75,57,.16)!important}
+html body #dashboard .welcome-info h2{margin:0 0 4px!important;color:#17251f!important;font-size:clamp(21px,2vw,27px)!important;font-weight:850!important;letter-spacing:-.7px!important}
+html body #dashboard .welcome-greeting-line{margin:0!important;color:#6a786f!important;font-size:13px!important}
+html body #dashboard .rank-badge{margin-top:8px!important;background:#f7f1df!important;border:1px solid #eadfbd!important;color:#725b25!important}
+html body #dashboard .active-badge{margin-left:auto!important;padding:7px 11px!important;border-radius:999px!important;background:#eaf4ed!important;color:#23664d!important;border:1px solid #d7e9dc!important;font-size:11px!important;font-weight:800!important}
+html body #dashboard .welcome-financials{position:relative!important;z-index:1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin-top:24px!important}
+html body #dashboard .profit-box,html body #dashboard .expenses-card{min-width:0!important;padding:17px 18px!important;border-radius:15px!important;background:#f4f8f5!important;border:1px solid #e2ebe4!important;box-shadow:none!important}
+html body #dashboard .profit-box small,html body #dashboard .expenses-card small{display:block!important;color:#78867d!important;font-size:10px!important;font-weight:850!important;letter-spacing:1px!important}
+html body #dashboard .profit-box strong,html body #dashboard .expenses-card strong{display:block!important;margin-top:8px!important;color:#174b39!important;font-size:clamp(18px,2vw,25px)!important;font-weight:850!important;overflow-wrap:anywhere!important}
+html body #dashboard .activation-access-note{padding:16px 19px!important;border:1px solid #e5e8d6!important;border-left:4px solid #c7a75b!important;border-radius:15px!important;background:#fffdf5!important;box-shadow:0 5px 18px rgba(22,53,39,.035)!important;color:#34483d!important}
+html body #dashboard .activation-access-note strong{color:#174b39!important;font-size:14px!important}
+html body #dashboard .activation-access-note p{margin:5px 0 0!important;color:#68776f!important;font-size:12px!important}
+html body #dashboard .balance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:13px!important}
+html body #dashboard .balance-card{position:relative!important;overflow:hidden!important;min-width:0!important;min-height:142px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;padding:18px!important;border-radius:17px!important;border:1px solid #e2eae4!important;background:#fff!important;color:#17251f!important;box-shadow:0 7px 22px rgba(22,53,39,.045)!important}
+html body #dashboard .balance-card.green,html body #dashboard .balance-card.purple,html body #dashboard .balance-card.red,html body #dashboard .balance-card.orange{background:#fff!important;color:#17251f!important}
+html body #dashboard .balance-icon{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;margin-bottom:14px!important;border-radius:11px!important;background:#edf5ef!important;font-size:17px!important}
+html body #dashboard .balance-card:nth-child(2) .balance-icon{background:#f7f1df!important}
+html body #dashboard .balance-card:nth-child(3) .balance-icon{background:#fbeeee!important}
+html body #dashboard .balance-card:nth-child(4) .balance-icon{background:#eaf3ed!important}
+html body #dashboard .balance-card:nth-child(5) .balance-icon{background:#f8f1e7!important}
+html body #dashboard .balance-card small{color:#78867d!important;font-size:9px!important;font-weight:850!important;letter-spacing:.8px!important}
+html body #dashboard .balance-card strong{margin-top:7px!important;color:#174b39!important;font-size:clamp(17px,1.65vw,23px)!important;font-weight:850!important;overflow-wrap:anywhere!important}
+html body #dashboard .balance-card .wave{display:none!important}
+html body #dashboard .card:not(.welcome-card),html body #dashboard .dashboard-referral-card,html body #dashboard .dashboard-schedule-card,html body #dashboard .dashboard-profile-card{padding:21px!important;border-radius:18px!important;border:1px solid #e3ebe5!important;background:#fff!important;color:#17251f!important;box-shadow:0 7px 24px rgba(22,53,39,.045)!important}
+html body #dashboard .section-heading,html body #dashboard .schedule-header,html body #dashboard .ref-header,html body #dashboard .profile-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin-bottom:15px!important}
+html body #dashboard .section-heading h2,html body #dashboard .schedule-header h2,html body #dashboard .ref-header h2,html body #dashboard .profile-header h2{margin:0!important;color:#17251f!important;font-size:17px!important;font-weight:850!important;letter-spacing:-.3px!important}
+html body #dashboard .section-heading small,html body #dashboard .schedule-header p,html body #dashboard .ref-header p,html body #dashboard .profile-header p{margin:4px 0 0!important;color:#829087!important;font-size:11px!important}
+html body #dashboard .task-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+html body #dashboard .task-row{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:12px!important;border:1px solid #edf1ed!important;border-radius:12px!important;background:#fbfdfb!important}
+html body #dashboard .task-name{min-width:0!important;color:#42554a!important;font-size:12px!important;font-weight:650!important}
+html body #dashboard .task-amount{margin-left:auto!important;color:#174b39!important;font-size:12px!important;font-weight:850!important;white-space:nowrap!important}
+html body #dashboard .task-icon{display:grid!important;place-items:center!important;width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important;background:#edf5ef!important}
+html body #dashboard .ref-body{padding:0!important}
+html body #dashboard .ref-body label{color:#75847a!important;font-size:10px!important;font-weight:850!important;letter-spacing:.8px!important}
+html body #dashboard .ref-input-row{display:flex!important;gap:8px!important;margin-top:8px!important}
+html body #dashboard .ref-input-row input{min-width:0!important;flex:1!important;padding:12px 13px!important;border-radius:11px!important;border:1px solid #e2eae4!important;background:#f8fbf8!important;color:#34483d!important}
+html body #dashboard button.copy-btn,html body #dashboard .share-btn,html body #dashboard .download-btn{border-radius:11px!important;font-weight:750!important;padding:11px 15px!important}
+html body #dashboard button.copy-btn,html body #dashboard .share-btn.share-link,html body #dashboard .download-btn{background:#174b39!important;color:#fff!important;border:1px solid #174b39!important}
+html body #dashboard .share-buttons{display:flex!important;gap:9px!important;flex-wrap:wrap!important;margin-top:10px!important}
+html body #dashboard .share-btn.whatsapp{background:#edf5ef!important;color:#23664d!important;border:1px solid #dce9df!important}
+html body #dashboard .schedule-live{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;padding:13px!important;border:1px solid #e2ebe4!important;border-radius:13px!important;background:#f7faf7!important}
+html body #dashboard .schedule-live strong{color:#174b39!important;font-size:12px!important}
+html body #dashboard .schedule-live span,html body #dashboard .schedule-live time{color:#718076!important;font-size:11px!important}
+html body #dashboard .schedule-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:12px!important}
+html body #dashboard .schedule-row{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:10px 12px!important;border:1px solid #edf1ed!important;border-radius:11px!important;background:#fff!important}
+html body #dashboard .schedule-row .day{min-width:36px!important;color:#174b39!important;font-size:11px!important;font-weight:850!important}
+html body #dashboard .schedule-pill{color:#52645a!important;font-size:11px!important;font-weight:650!important}
+html body #dashboard .profile-details{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html body #dashboard .profile-row{display:flex!important;justify-content:space-between!important;gap:10px!important;min-width:0!important;padding:11px 12px!important;border-radius:11px!important;background:#f8faf8!important;border:1px solid #edf1ed!important}
+html body #dashboard .profile-row span{color:#829087!important;font-size:11px!important}
+html body #dashboard .profile-row strong{color:#34483d!important;font-size:11px!important;text-align:right!important;overflow-wrap:anywhere!important}
+html body #dashboard .dashboard-app-promo{display:flex!important;align-items:center!important;gap:16px!important;flex-wrap:wrap!important;padding:20px!important;border-radius:17px!important;border:1px solid #dfe9e1!important;background:linear-gradient(110deg,#edf5ef,#fff)!important;color:#17251f!important}
+html body #dashboard .dashboard-app-promo h2{margin:0!important;color:#174b39!important;font-size:16px!important}
+html body #dashboard .dashboard-app-promo p{margin:4px 0 0!important;color:#68776f!important;font-size:12px!important}
+@media(max-width:1180px){html body #dashboard .balance-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:900px){html body #sidebar{width:270px!important}html body .main{width:100%!important;margin-left:0!important;padding:18px!important}html body #dashboard .task-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #dashboard .balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){html body .topbar{min-height:58px!important;padding:8px 12px!important}html body .main{padding:12px!important}html body #dashboardPage{gap:14px!important}html body #dashboard .welcome-card,html body #dashboard .card:not(.welcome-card),html body #dashboard .dashboard-referral-card,html body #dashboard .dashboard-schedule-card,html body #dashboard .dashboard-profile-card{padding:15px!important;border-radius:15px!important}html body #dashboard .welcome-financials{grid-template-columns:1fr!important;margin-top:17px!important}html body #dashboard .balance-grid{gap:9px!important}html body #dashboard .balance-card{min-height:126px!important;padding:13px!important;border-radius:14px!important}html body #dashboard .balance-card strong{font-size:17px!important}html body #dashboard .task-list{grid-template-columns:1fr!important}html body #dashboard .schedule-list,html body #dashboard .profile-details{grid-template-columns:1fr!important}html body #dashboard .ref-input-row{flex-direction:column!important}html body #dashboard .ref-input-row button{width:100%!important}html body #dashboard .active-badge{margin-left:0!important}}
+</style>
