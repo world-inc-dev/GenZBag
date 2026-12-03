@@ -13167,7 +13167,7 @@ async function loadTaskWithdrawalBalances(member=currentMember){
    const phone=row.querySelector('[data-task-phone]')?.value?.trim();
    if(!Number.isSafeInteger(amount)||amount<1){alert('Enter a valid whole-number amount for this task.');return;}
    if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
-   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 2.5% fee is included in the gross amount and deducted from this task balance.'))return;
+   const taskFee=Math.round(amount*0.025),taskNet=amount-taskFee;if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? Service fee (2.5%): UGX '+taskFee.toLocaleString()+'. Net payout before any provider fee: UGX '+taskNet.toLocaleString()+'. Total deducted from this task: UGX '+amount.toLocaleString()+'.'))return;
    button.disabled=true;button.textContent='Submitting…';
    try{
     const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
