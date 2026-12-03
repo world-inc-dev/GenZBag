@@ -25256,5 +25256,59 @@ html body #genzLearningPanel #genzSportsMatches article [data-pick-result]{
 }
 </style>
 
+
+<style id="genzbag-remove-demo-and-landing-cards-v4">
+/* Definitive landing cleanup: remove the intro/demo preview and render copy directly on the page background. */
+html body #genzbagVideoIntro,
+html body #genzbagVideoIntro *,
+html body #publicLanding .landing-visual,
+html body #publicLanding .landing-demo-visual,
+html body #publicLanding .landing-activities-visual,
+html body #publicLanding .landing-demo-frame,
+html body #publicLanding .landing-demo-caption,
+html body #publicLanding .landing-preview-card,
+html body #publicLanding .landing-activity-showcase,
+html body #publicLanding .landing-market-showcase,
+html body #publicLanding .landing-market-product-grid,
+html body #publicLanding [data-landing-demo]{
+  display:none!important;
+  visibility:hidden!important;
+}
+html body #publicLanding .landing-hero{
+  display:block!important;grid-template-columns:minmax(0,1fr)!important;
+  min-height:0!important;padding-top:clamp(34px,6vw,76px)!important;
+}
+html body #publicLanding .landing-hero-copy{max-width:920px!important}
+html body #publicLanding :is(.landing-feature-card,.landing-how,.landing-market-product,
+ .landing-market-benefit,.landing-market-promo,.landing-final-cta,
+ .landing-activity-list>div,.landing-demo-frame,.landing-demo-caption){
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  outline:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body #publicLanding .landing-feature-card{
+  padding:17px 0!important;min-height:0!important;
+  border-bottom:1px solid rgba(23,75,57,.16)!important;
+}
+html body #publicLanding .landing-feature-card:hover{
+  transform:none!important;box-shadow:none!important;
+}
+html body #publicLanding .landing-feature-icon{display:none!important}
+html body #publicLanding .landing-how{
+  display:grid!important;padding:38px 0!important;
+  border-top:1px solid rgba(23,75,57,.16)!important;
+  border-bottom:1px solid rgba(23,75,57,.16)!important;
+}
+html body #publicLanding .landing-market-product{padding:10px 0!important}
+html body #publicLanding .landing-market-product img{display:none!important}
+html body #publicLanding .landing-final-cta{padding:28px 0!important}
+@media(max-width:600px){
+ html body #publicLanding .landing-hero{padding:30px 0!important}
+ html body #publicLanding .landing-hero h1{font-size:clamp(32px,9vw,42px)!important;line-height:1.08!important}
+ html body #publicLanding .landing-feature-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+ html body #publicLanding .landing-how{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+}
+</style>
+
 </body>
 </html>
