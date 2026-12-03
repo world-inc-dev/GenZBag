@@ -9872,10 +9872,10 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
     <div id="withdrawalRulesPanel" class="withdrawal-page" hidden>
       <header class="withdraw-page-heading"><div><span class="withdraw-page-kicker">GENZBAG WALLET</span><h2>Withdraw Funds</h2><p>Request a secure mobile-money payout.</p></div><span class="withdraw-heading-icon">↗</span></header>
-      <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your withdrawable reward balance of <strong id="withdrawWarningBalance">UGX 0</strong> is below the minimum withdrawal of <strong>UGX 23,000</strong>. Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
+      <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your withdrawable reward balance of <strong id="withdrawWarningBalance">UGX 0</strong> is below the minimum withdrawal of <strong>UGX 21,000</strong>. Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
       <div class="withdraw-form-card">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">MOBILE MONEY</span><h3>Amount to Withdraw (UGX)</h3></div><span class="withdraw-live-pill">SECURE</span></div>
-        <label class="withdraw-amount-field"><span class="withdraw-currency-label">UGX</span><input id="withdrawAmountInput" type="number" min="23000" step="1" inputmode="numeric" placeholder="Enter amount.."></label>
+        <label class="withdraw-amount-field"><span class="withdraw-currency-label">UGX</span><input id="withdrawAmountInput" type="number" min="21000" step="1" inputmode="numeric" placeholder="Enter amount.."></label>
         <div class="withdraw-input-row">
           <label class="feature-field">Network<select id="withdrawNetworkInput"><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select></label>
           <label class="feature-field">Payout number<input id="withdrawMobileNumber" type="tel" maxlength="16" inputmode="tel" placeholder="07XXXXXXXX"></label>
@@ -9893,7 +9893,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">Automatic payout is paused until ObPay’s saved fee mode is confirmed. Requests remain under manual review. ObPay’s fee is deducted from the requested payout amount; the final received amount is confirmed by the provider.</p>
       </div>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
-      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 23,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>0.80%</strong></div></div>
+      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>0.80%</strong></div></div>
       <div class="withdraw-safety-card"><span class="withdraw-safety-icon">🔒</span><div><h3>Safety Note</h3><p>Funds will be sent to <strong id="withdrawSafetyPhone">the mobile-money number you enter above</strong>. Ensure this number is correct — payments to the wrong number cannot be reversed.</p></div></div>
       <section id="withdrawSuccessCard" class="withdraw-success-card" role="status" aria-live="polite" hidden>
         <div class="withdraw-success-heading"><span class="withdraw-success-check">✓</span><h3>Withdrawal Initiated Successfully</h3></div>
@@ -11011,7 +11011,7 @@ const featureContent={
  voucher:{icon:'🎟️',title:'Voucher',description:'A place to view and redeem official GenZBag vouchers when voucher campaigns are available.',notice:'Voucher issuance and redemption are not enabled yet. Do not pay anyone for a voucher code or share your account password.'},
  'pay-client':{icon:'🤝',title:'Pay for Client',description:'Pay any amount toward a direct downline member’s activation fee. Instalments are supported.',notice:'Secure wallet payments are processed server-side. A client is activated automatically after the full UGX 18,000 fee is paid.'},
  deposit:{icon:'➕',title:'Add Funds',description:'Add spend-only funds to your GenZBag wallet using a verified MTN or Airtel mobile-money collection.',notice:'Top-ups are credited only after ObPay confirms payment and its fee. The net credit is spendable in GenZBag but cannot be withdrawn. Do not share your mobile-money PIN.'},
- 'withdraw-balance':{icon:'💰',title:'Withdraw balance',description:'Request a mobile-money payout from your eligible referral balance.',notice:'Minimum UGX 23,000 and 3 active direct referrals. Requests are reviewed by the GenZBag team; approval is not an instant payout.'},
+ 'withdraw-balance':{icon:'💰',title:'Withdraw balance',description:'Request a mobile-money payout from your eligible referral balance.',notice:'Minimum UGX 21,000 and 3 active direct referrals. Requests are reviewed by the GenZBag team; approval is not an instant payout.'},
  'withdraw-chat':{icon:'💬',title:'Withdraw chat with foreigners',description:'View eligible rewards associated with approved Chat with Foreigners activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Only approved and funded rewards can become withdrawable.'},
  'withdraw-tiktok':{icon:'🎬',title:'Withdraw TikTok videos',description:'View eligible rewards associated with approved TikTok video activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on fake views or engagement.'},
  'withdraw-youtube':{icon:'▶️',title:'Withdraw YouTube Videos',description:'View eligible rewards associated with approved YouTube video activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on fake views or engagement.'},
@@ -12084,7 +12084,7 @@ const chatInputEl=document.getElementById('globalChatInput');
 const chatStatusEl=document.getElementById('globalChatStatus');
 const adminPanelEl=document.getElementById('adminActivityPanel');
 let currentActivityFilter='all',currentActivitySearch='',currentActivityChallenge='',activityRows=[],activitySubmissionMap={},currentMember=null,globalChatChannel=null;
-const GENZBAG_PRELAUNCH_ZERO_DASHBOARD=true; // Flip to false when the platform officially launches.
+const GENZBAG_PRELAUNCH_ZERO_DASHBOARD=false; // Show live customer wallet figures.
 let currentAvailableBalance=0,currentWithdrawableBalance=0,currentDirectActiveReferrals=0;
 let teamRows=[],currentTeamLevel=1,currentTeamView='overview';
 
@@ -12702,24 +12702,24 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=23000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(amount):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
- const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=23000;
+ const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
  const status=document.getElementById('withdrawEligibilityStatus'),button=document.getElementById('withdrawRequestButton');
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<23000)message='Your withdrawable balance is below UGX 23,000.';
+ else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
  else if(amount>0&&!valid)message='Amount plus the service fee must not exceed UGX '+balance.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
  else if(valid)message='Eligible. Your request will be reviewed before payout.';
  if(status)status.textContent=message;
  // Let signed-in members test the server-side checks. Referral and wallet eligibility
  // are enforced securely by the Supabase RPC, not by disabling this button.
- if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=23000&&mobile.length>=9&&mobile.length<=16);
+ if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=21000&&mobile.length>=9&&mobile.length<=16);
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
@@ -12830,7 +12830,7 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();
  if(!currentMember){msg.textContent='Sign in to request a withdrawal.';return;}
  renderWithdrawalQuote();
- if(!Number.isSafeInteger(amount)||amount<23000){msg.textContent='Enter a whole amount of at least UGX 23,000.';return;}
+ if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
  const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
  if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
@@ -18018,24 +18018,24 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=23000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(amount):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
- const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=23000;
+ const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
  const status=document.getElementById('withdrawEligibilityStatus'),button=document.getElementById('withdrawRequestButton');
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<23000)message='Your withdrawable balance is below UGX 23,000.';
+ else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
  else if(amount>0&&!valid)message='Amount plus the service fee must not exceed UGX '+balance.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
  else if(valid)message='Eligible. Your request will be reviewed before payout.';
  if(status)status.textContent=message;
  // Let signed-in members test the server-side checks. Referral and wallet eligibility
  // are enforced securely by the Supabase RPC, not by disabling this button.
- if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=23000&&mobile.length>=9&&mobile.length<=16);
+ if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=21000&&mobile.length>=9&&mobile.length<=16);
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
@@ -18146,7 +18146,7 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();
  if(!currentMember){msg.textContent='Sign in to request a withdrawal.';return;}
  renderWithdrawalQuote();
- if(!Number.isSafeInteger(amount)||amount<23000){msg.textContent='Enter a whole amount of at least UGX 23,000.';return;}
+ if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
  const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
  if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
@@ -23499,24 +23499,24 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=23000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(amount):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
- const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=23000;
+ const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
  const status=document.getElementById('withdrawEligibilityStatus'),button=document.getElementById('withdrawRequestButton');
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<23000)message='Your withdrawable balance is below UGX 23,000.';
+ else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
  else if(amount>0&&!valid)message='Amount plus the service fee must not exceed UGX '+balance.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
  else if(valid)message='Eligible. Your request will be reviewed before payout.';
  if(status)status.textContent=message;
  // Let signed-in members test the server-side checks. Referral and wallet eligibility
  // are enforced securely by the Supabase RPC, not by disabling this button.
- if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=23000&&mobile.length>=9&&mobile.length<=16);
+ if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=21000&&mobile.length>=9&&mobile.length<=16);
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
@@ -23627,7 +23627,7 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();
  if(!currentMember){msg.textContent='Sign in to request a withdrawal.';return;}
  renderWithdrawalQuote();
- if(!Number.isSafeInteger(amount)||amount<23000){msg.textContent='Enter a whole amount of at least UGX 23,000.';return;}
+ if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
  const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
  if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
@@ -28814,24 +28814,24 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=23000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(amount):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
- const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=23000;
+ const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
  const status=document.getElementById('withdrawEligibilityStatus'),button=document.getElementById('withdrawRequestButton');
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<23000)message='Your withdrawable balance is below UGX 23,000.';
+ else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
  else if(amount>0&&!valid)message='Amount plus the service fee must not exceed UGX '+balance.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
  else if(valid)message='Eligible. Your request will be reviewed before payout.';
  if(status)status.textContent=message;
  // Let signed-in members test the server-side checks. Referral and wallet eligibility
  // are enforced securely by the Supabase RPC, not by disabling this button.
- if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=23000&&mobile.length>=9&&mobile.length<=16);
+ if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=21000&&mobile.length>=9&&mobile.length<=16);
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
@@ -28942,7 +28942,7 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();
  if(!currentMember){msg.textContent='Sign in to request a withdrawal.';return;}
  renderWithdrawalQuote();
- if(!Number.isSafeInteger(amount)||amount<23000){msg.textContent='Enter a whole amount of at least UGX 23,000.';return;}
+ if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
  const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
  if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
