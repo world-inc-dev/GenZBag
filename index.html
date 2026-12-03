@@ -10044,7 +10044,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <div class="genz-fast-hero-copy">
      <span class="genz-fast-kicker"><i></i> ONE LAST STEP</span>
       <h1 id="genzActivationTitle">Activate your account.</h1>
-      <p>Choose one plan, select an available payment network and approve the secure prompt. Access is unlocked only after the platform verifies the payment.</p>
+      <p>Activate your account with one simple payment, then approve the secure prompt. Access is unlocked only after the platform verifies the payment.</p>
       <div class="genz-fast-trust"><span>✓ Transparent price</span><span>✓ Secure prompt</span><span>✓ Automatic verification</span></div>
     </div>
     <aside class="genz-fast-side-note">
@@ -10058,15 +10058,15 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <div class="genz-fast-section-heading"><span>YOUR CHECKLIST</span><h2>Three simple steps to access</h2><p id="genzActivationJoined">Your profile has been created. Complete the steps below to continue.</p></div>
     <div class="genz-activation-progress genz-fast-progress" id="genzActivationProgress">
      <div class="genz-fast-step-done" data-progress-step="1"><b>01</b><span><strong>Account created</strong><small>Your GenZBag account is registered.</small></span></div>
-     <div class="genz-fast-step-current" data-progress-step="2"><b>02</b><span><strong>Choose a package and payment method</strong><small>Your final amount and payment instructions come from a secure server quote.</small></span></div>
+     <div class="genz-fast-step-current" data-progress-step="2"><b>02</b><span><strong>Account activation and payment method</strong><small>Your activation fee and payment instructions come from a secure server quote.</small></span></div>
      <div class="genz-fast-step-next" data-progress-step="3"><b>03</b><span><strong>Start earning</strong><small>Mobile Money is provider-verified; bank transfers require administrator review.</small></span></div>
     </div>
    </section>
    <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
    <section class="genz-fast-pay-section genz-fast-package-section">
     <div class="genz-fast-section-heading"><span>01 / ACTIVATION</span><h2>Activate your account</h2><p>There is one account activation option. Review the fee, choose an available payment method and approve the secure payment prompt.</p></div>
-    <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite">Loading available plans…</div>
-    <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Select a plan to see its price. No payment is taken at this step.</p>
+    <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite">Loading account activation…</div>
+    <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Your one-time activation fee will appear here. No payment is taken at this step.</p>
    </section>
    <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
    <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods" hidden>
@@ -10087,7 +10087,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    </form>
    </section>
   <div class="genz-activation-actions"><button class="genz-activation-secondary" id="genzActivationRefresh" type="button">Check activation status</button><button class="genz-activation-secondary" id="genzActivationInstall" type="button">Install GenZBag</button></div>
-  <p class="genz-fast-footer">Your membership activates automatically after your Mobile Money payment is independently verified. Never share your Mobile Money PIN with anyone.</p>
+  <p class="genz-fast-footer">Your account activates automatically after your Mobile Money payment is independently verified. Never share your Mobile Money PIN with anyone.</p>
  </section>
 </div>
 
@@ -10261,7 +10261,7 @@ function renderActivationChannels(){
  summary.textContent=packageItem
   ?'Account activation: '+formatActivationPrice(packageItem.fee_amount,packageItem.fee_currency)+' · one-time activation price.'
   :'';
- if(!packageItem){unavailable.textContent='Choose a plan above to see payment options.';return;}
+ if(!packageItem){unavailable.textContent='Account activation is not available for your country right now.';return;}
  const options=[
   {payment_method:'mtn_mobile_money',title:'MTN Mobile Money',enabled:enabledMethods.has('mtn_mobile_money')},
   {payment_method:'airtel_money',title:'Airtel Money',enabled:enabledMethods.has('airtel_money')}
