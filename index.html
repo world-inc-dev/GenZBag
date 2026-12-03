@@ -9029,7 +9029,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   </aside>
  </div>
 </div>
-<div class="auth-gate hidden" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div class="auth-gate hidden" id="authGate" data-auth-mode="login" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-panel auth-panel-live">
   <div class="auth-brand"><span class="auth-brand-mark auth-g-live"><img src="./app-icon.svg?v=11" alt="GenZBag shopping bag logo" width="43" height="43" decoding="async"></span><span>GenZBag</span><span class="auth-live-pill"><i></i> LIVE</span></div>
   <div class="auth-welcome-art" aria-hidden="true"><span class="auth-orbit orbit-one"></span><span class="auth-orbit orbit-two"></span><span class="auth-art-g">G</span><span class="auth-art-spark spark-one">✦</span><span class="auth-art-spark spark-two">✧</span></div>
@@ -21946,3 +21946,19 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
  },true);
 })();
 </script>
+
+<style id="genzbag-auth-mode-visibility-fix">
+#authGate[data-auth-mode="login"] #usernameWrap,
+#authGate[data-auth-mode="login"] #signupExtra,
+#authGate[data-auth-mode="login"] #authEmail,
+#authGate[data-auth-mode="login"] #confirmWrap,
+#authGate[data-auth-mode="login"] #signupProgress,
+#authGate[data-auth-mode="login"] #termsWrap {display:none!important}
+#authGate[data-auth-mode="login"] #loginIdentifierWrap {display:grid!important}
+#authGate[data-auth-mode="signup"] #loginIdentifierWrap {display:none!important}
+#authGate[data-auth-mode="signup"] #usernameWrap,
+#authGate[data-auth-mode="signup"] #signupExtra,
+#authGate[data-auth-mode="signup"] #confirmWrap,
+#authGate[data-auth-mode="signup"] #termsWrap {display:grid!important}
+#authGate[data-auth-mode="signup"] #signupProgress {display:block!important}
+</style>
