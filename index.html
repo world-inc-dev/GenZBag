@@ -12040,6 +12040,7 @@ const chatInputEl=document.getElementById('globalChatInput');
 const chatStatusEl=document.getElementById('globalChatStatus');
 const adminPanelEl=document.getElementById('adminActivityPanel');
 let currentActivityFilter='all',currentActivitySearch='',currentActivityChallenge='',activityRows=[],activitySubmissionMap={},currentMember=null,globalChatChannel=null;
+const GENZBAG_PRELAUNCH_ZERO_DASHBOARD=true; // Flip to false when the platform officially launches.
 let currentAvailableBalance=0,currentWithdrawableBalance=0,currentDirectActiveReferrals=0;
 let teamRows=[],currentTeamLevel=1,currentTeamView='overview';
 
@@ -13033,8 +13034,9 @@ function restoreCachedWalletSnapshot(memberId){
  try{
   const cached=localStorage.getItem('genzbag:wallet-dashboard:'+memberId);if(!cached)return false;
   const snapshot=JSON.parse(cached),cards=document.querySelectorAll('.balance-grid .balance-card strong'),put=(el,value)=>{if(el&&value!==undefined&&value!==null)el.textContent=value;};
-  put(cards[0],snapshot.available);put(cards[1],snapshot.withdrawn);put(cards[2],snapshot.pending);put(cards[3],snapshot.team);put(cards[4],snapshot.welcome);
-  put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit);
+  const zeroDashboard=GENZBAG_PRELAUNCH_ZERO_DASHBOARD?'UGX 0':null;
+  put(cards[0],zeroDashboard??snapshot.available);put(cards[1],zeroDashboard??snapshot.withdrawn);put(cards[2],zeroDashboard??snapshot.pending);put(cards[3],zeroDashboard??snapshot.team);put(cards[4],zeroDashboard??snapshot.welcome);
+  put(document.getElementById('dashboardNetProfitsValue'),zeroDashboard??snapshot.profit);
   const taskEls=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(taskEls[index],value));
   if(snapshot.availableRaw!==undefined){currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=Math.max(0,Number(snapshot.withdrawableRaw??snapshot.availableRaw)||0);}
   return true;
@@ -13097,8 +13099,9 @@ async function loadMemberWallet(member=currentMember){
  const paintWalletSnapshot=snapshot=>{
   if(!snapshot||typeof snapshot!=='object')return;
   const cards=document.querySelectorAll('.balance-grid .balance-card strong'),put=(el,value)=>{if(el)el.textContent=value;};
-  put(cards[0],snapshot.available||'UGX 0');put(cards[1],snapshot.withdrawn||'UGX 0');put(cards[2],snapshot.pending||'UGX 0');put(cards[3],snapshot.team||'UGX 0');put(cards[4],snapshot.welcome||'UGX 0');
-  put(document.getElementById('dashboardNetProfitsValue'),snapshot.profit||'UGX 0');
+  const zeroDashboard=GENZBAG_PRELAUNCH_ZERO_DASHBOARD?'UGX 0':null;
+  put(cards[0],zeroDashboard??(snapshot.available||'UGX 0'));put(cards[1],zeroDashboard??(snapshot.withdrawn||'UGX 0'));put(cards[2],zeroDashboard??(snapshot.pending||'UGX 0'));put(cards[3],zeroDashboard??(snapshot.team||'UGX 0'));put(cards[4],zeroDashboard??(snapshot.welcome||'UGX 0'));
+  put(document.getElementById('dashboardNetProfitsValue'),zeroDashboard??(snapshot.profit||'UGX 0'));
   const tasks=document.querySelectorAll('#tasks .task-row .task-amount');(snapshot.tasks||[]).forEach((value,index)=>put(tasks[index],value));
   currentAvailableBalance=Math.max(0,Number(snapshot.availableRaw)||0);currentWithdrawableBalance=Math.max(0,Number(snapshot.withdrawableRaw??snapshot.availableRaw)||0);
  };
@@ -13146,13 +13149,14 @@ async function loadMemberWallet(member=currentMember){
  currentAvailableBalance=Math.max(0,balance);
  const money=n=>'UGX '+Math.max(0,n).toLocaleString(undefined,{maximumFractionDigits:2});
  const strong=document.querySelectorAll('.balance-grid .balance-card strong');
- if(strong[0])strong[0].textContent=money(balance);
- if(strong[3])strong[3].textContent=money(teamEarnings);
- if(strong[4])strong[4].textContent=money(welcomeBonus);const profileBalance=document.getElementById('profileAccountBalance');if(profileBalance)profileBalance.textContent=money(balance);
- const profit=document.getElementById('dashboardNetProfitsValue');if(profit)profit.textContent=money(earned);
+ const dashboardDisplayMoney=n=>GENZBAG_PRELAUNCH_ZERO_DASHBOARD?'UGX 0':money(n);
+ if(strong[0])strong[0].textContent=dashboardDisplayMoney(balance);
+ if(strong[3])strong[3].textContent=dashboardDisplayMoney(teamEarnings);
+ if(strong[4])strong[4].textContent=dashboardDisplayMoney(welcomeBonus);const profileBalance=document.getElementById('profileAccountBalance');if(profileBalance)profileBalance.textContent=money(balance);
+ const profit=document.getElementById('dashboardNetProfitsValue');if(profit)profit.textContent=dashboardDisplayMoney(earned);
  // Keep activation status separate from wallet totals.
  let withdrawals=[],withdrawalError=null,withdrawalOffset=0;while(true){const page=await supabaseClient.from('withdrawal_requests').select('amount,currency,status,created_at').eq('user_id',member.id).order('created_at',{ascending:false}).range(withdrawalOffset,withdrawalOffset+999);if(page.error){withdrawalError=page.error;break;}const batch=page.data||[];withdrawals.push(...batch);if(batch.length<1000)break;withdrawalOffset+=1000;}
- if(!withdrawalError){const pending=withdrawals.filter(x=>x.currency==='UGX'&&['pending','under_review','approved','processing'].includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const paid=withdrawals.filter(x=>x.currency==='UGX'&&x.status==='paid').reduce((n,x)=>n+Number(x.amount||0),0);if(strong[1])strong[1].textContent=money(paid);if(strong[2])strong[2].textContent=money(pending);}else{console.warn('Dashboard withdrawals refresh failed; retaining the last confirmed withdrawal figures:',withdrawalError);}
+ if(!withdrawalError){const pending=withdrawals.filter(x=>x.currency==='UGX'&&['pending','under_review','approved','processing'].includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const paid=withdrawals.filter(x=>x.currency==='UGX'&&x.status==='paid').reduce((n,x)=>n+Number(x.amount||0),0);if(strong[1])strong[1].textContent=dashboardDisplayMoney(paid);if(strong[2])strong[2].textContent=dashboardDisplayMoney(pending);}else{console.warn('Dashboard withdrawals refresh failed; retaining the last confirmed withdrawal figures:',withdrawalError);}
  const topupCredits=ugx.filter(x=>x.entry_type==='wallet_topup'&&x.direction==='credit').reduce((n,x)=>n+Number(x.amount||0),0);
  const deposit=document.querySelector('#wallet .deposit-box strong');if(deposit)deposit.textContent=money(topupCredits);
  renderWithdrawalEligibility();
