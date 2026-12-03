@@ -78,7 +78,7 @@ All reward rules are implemented in database functions; browser-side timers and 
 
 ## Wallet and withdrawals
 
-The member's **Available Balance** includes referral commissions and confirmed net wallet top-ups, less withdrawal reservations, reversals, voucher purchases and client activation payments. Wallet top-ups are spend-only and are excluded from the separate **Withdrawable Balance** calculation. Top-up credits cannot be withdrawn. Task rewards and welcome bonuses are tracked separately and are not automatically withdrawable.
+The member's **Available Balance** is calculated from referral commissions, less withdrawal reservations and reversals, voucher purchases and client activation payments. Confirmed wallet top-ups are spend-only and are displayed separately; they are excluded from the referral **Withdrawable Balance**. Task rewards and welcome bonuses are tracked separately from the referral wallet. **Net Profits** includes approved task rewards and referral commissions (as well as other qualifying reward entries); task earnings remain individually withdrawable only through their own task balance.
 
 The referral-wallet withdrawal flow:
 1. Checks activation, at least 3 active direct referrals, a minimum gross request of UGX 21,000, network, mobile number and available referral balance.
@@ -86,6 +86,8 @@ The referral-wallet withdrawal flow:
 3. Creates a withdrawal request for administrator review. Automatic ObPay submission stays disabled until the merchant fee mode is confirmed and the guarded server flags are deliberately enabled.
 4. Returns reserved funds through a ledger reversal if the request is rejected.
 5. Allows an administrator to mark an approved request as paid only after entering a transaction reference.
+
+Task withdrawals are separate from the referral wallet. Each task uses only its own approved task-reward ledger balance and cannot be combined with earnings from another task. The 2.5% service fee is included in the gross amount reserved; the member receives the gross amount less the fee. Each task must independently meet the task withdrawal minimum shown in the member workspace.
 
 **Important:** A withdrawal request is not a payment. While automatic payouts are disabled, an administrator must execute any real transfer separately through an approved provider and record the genuine transaction reference. If automation is enabled after the ObPay fee-mode gate is verified, a request is still not marked paid until ObPay confirms success. Do not advertise wallet credits as guaranteed cash or claim that a payout occurred merely because a request was submitted or approved.
 
