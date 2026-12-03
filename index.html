@@ -9892,6 +9892,11 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <button class="activity-btn" id="withdrawRequestButton" type="button" disabled>➤ &nbsp; Submit Withdrawal Request</button>
         <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">Automatic payout is paused until ObPay’s saved fee mode is confirmed. Requests remain under manual review. ObPay’s fee is deducted from the requested payout amount; the final received amount is confirmed by the provider.</p>
       </div>
+      <section class="withdraw-form-card" id="taskWithdrawalPanel" style="margin-top:18px">
+        <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">TASK EARNINGS · SEPARATE PAYOUTS</span><h3>Withdraw by Task</h3></div><span class="withdraw-live-pill">UGX 230,000 MINIMUM</span></div>
+        <p class="withdraw-small-note">Each task has its own balance. Earnings from different tasks are never combined. A task must independently have at least UGX 230,000 available before its withdrawal can be requested. A 0.80% service fee is deducted from that task only.</p>
+        <div id="taskWithdrawalBalances" aria-live="polite"><p class="withdraw-status-line">Loading your task earnings…</p></div>
+      </section>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
       <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>0.80%</strong></div></div>
       <div class="withdraw-safety-card"><span class="withdraw-safety-icon">🔒</span><div><h3>Safety Note</h3><p>Funds will be sent to <strong id="withdrawSafetyPhone">the mobile-money number you enter above</strong>. Ensure this number is correct — payments to the wrong number cannot be reversed.</p></div></div>
@@ -13136,6 +13141,43 @@ function renderMemberPlanDashboard(record){
  });
  if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
 }
+async function loadTaskWithdrawalBalances(member=currentMember){
+ const host=document.getElementById('taskWithdrawalBalances');
+ if(!host||!member?.id||!supabaseClient)return;
+ const {data,error}=await supabaseClient.rpc('get_my_task_withdrawal_balances');
+ if(error){host.textContent='Task earnings could not be loaded: '+(error.message||'Please try again.');return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
+ host.innerHTML=rows.map(task=>{
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const safeTitle=escapeText(task.task_title||'Task');
+  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
+   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '</article>';
+ }).join('');
+ if(!host.dataset.bound){
+  host.dataset.bound='1';
+  host.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-task-withdraw]');if(!button)return;
+   const row=button.closest('[data-task-row]');if(!row)return;
+   const amount=Number(row.querySelector('[data-task-amount]')?.value);
+   const network=row.querySelector('[data-task-network]')?.value;
+   const phone=row.querySelector('[data-task-phone]')?.value?.trim();
+   if(!Number.isSafeInteger(amount)||amount<230000){alert('Enter a whole-number amount of at least UGX 230,000 for this task.');return;}
+   if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
+   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 0.80% fee will also be deducted from this task balance.'))return;
+   button.disabled=true;button.textContent='Submitting…';
+   try{
+    const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
+    if(error)throw error;
+    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. It is queued for admin review.');
+    await loadMemberWallet(currentMember);
+   }catch(err){alert(err.message||'Task withdrawal could not be submitted.');button.disabled=false;button.textContent='Request this task withdrawal';}
+  });
+ }
+}
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
  // Restore the member's last confirmed figures immediately, then refresh from Supabase.
@@ -13168,7 +13210,7 @@ async function loadMemberWallet(member=currentMember){
  if(payoutEl)payoutEl.textContent=savedPhone||'No phone number saved';
  const phoneInput=document.getElementById('withdrawMobileNumber');if(phoneInput&&!phoneInput.value&&savedPhone)phoneInput.value=savedPhone;
  let rows=[],ledgerError=null,ledgerOffset=0;const ledgerPageSize=1000;
- while(true){const page=await supabaseClient.from('reward_ledger').select('amount,currency,direction,entry_type,note,created_at').eq('user_id',member.id).order('created_at',{ascending:false}).range(ledgerOffset,ledgerOffset+ledgerPageSize-1);if(page.error){ledgerError=page.error;break;}const batch=page.data||[];rows.push(...batch);if(batch.length<ledgerPageSize)break;ledgerOffset+=ledgerPageSize;}
+ while(true){const page=await supabaseClient.from('reward_ledger').select('amount,currency,direction,entry_type,task_id,note,created_at').eq('user_id',member.id).order('created_at',{ascending:false}).range(ledgerOffset,ledgerOffset+ledgerPageSize-1);if(page.error){ledgerError=page.error;break;}const batch=page.data||[];rows.push(...batch);if(batch.length<ledgerPageSize)break;ledgerOffset+=ledgerPageSize;}
  if(ledgerError){
   console.warn('Wallet ledger refresh failed; keeping the last confirmed dashboard figures:',ledgerError);
   // Keep cached figures visible and retry in the background when the connection recovers.
@@ -13187,7 +13229,7 @@ async function loadMemberWallet(member=currentMember){
  const referralRows=ugx.filter(x=>x.entry_type==='referral_commission');
  const withdrawRows=availableRows.filter(x=>x.entry_type!=='wallet_topup');
  currentWithdrawableBalance=Math.max(0,signed(withdrawRows));
- const profitRows=ugx.filter(x=>['task_reward','welcome_bonus','direct_referral_bonus','referral_commission','tap_reward','spin_reward'].includes(x.entry_type));
+ const profitRows=ugx.filter(x=>['task_reward','welcome_bonus','direct_referral_bonus','referral_commission','tap_reward','spin_reward','withdrawal_debit','withdrawal_reversal','task_withdrawal_debit','task_withdrawal_reversal'].includes(x.entry_type));
  const welcomeRows=ugx.filter(x=>x.entry_type==='welcome_bonus');
  const balance=signed(availableRows),teamEarnings=signed(referralRows),earned=signed(profitRows),welcomeBonus=signed(welcomeRows);
  currentAvailableBalance=Math.max(0,balance);
@@ -13204,6 +13246,7 @@ async function loadMemberWallet(member=currentMember){
  const topupCredits=ugx.filter(x=>x.entry_type==='wallet_topup'&&x.direction==='credit').reduce((n,x)=>n+Number(x.amount||0),0);
  const deposit=document.querySelector('#wallet .deposit-box strong');if(deposit)deposit.textContent=money(topupCredits);
  renderWithdrawalEligibility();
+ await loadTaskWithdrawalBalances(member);
  try{
   const cardsNow=document.querySelectorAll('.balance-grid .balance-card strong'),taskValues=[...document.querySelectorAll('#tasks .task-row .task-amount')].map(el=>el.textContent);
   localStorage.setItem(walletCacheKey,JSON.stringify({available:cardsNow[0]?.textContent||money(balance),withdrawn:cardsNow[1]?.textContent||money(0),pending:cardsNow[2]?.textContent||money(0),team:cardsNow[3]?.textContent||money(teamEarnings),welcome:cardsNow[4]?.textContent||money(welcomeBonus),profit:profit?.textContent||money(earned),tasks:taskValues,availableRaw:balance,withdrawableRaw:currentWithdrawableBalance,updatedAt:Date.now()}));
@@ -18451,6 +18494,43 @@ function renderMemberPlanDashboard(record){
   card.append(symbol,heading,copy);features.appendChild(card);
  });
  if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
+}
+async function loadTaskWithdrawalBalances(member=currentMember){
+ const host=document.getElementById('taskWithdrawalBalances');
+ if(!host||!member?.id||!supabaseClient)return;
+ const {data,error}=await supabaseClient.rpc('get_my_task_withdrawal_balances');
+ if(error){host.textContent='Task earnings could not be loaded: '+(error.message||'Please try again.');return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
+ host.innerHTML=rows.map(task=>{
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const safeTitle=escapeText(task.task_title||'Task');
+  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
+   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '</article>';
+ }).join('');
+ if(!host.dataset.bound){
+  host.dataset.bound='1';
+  host.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-task-withdraw]');if(!button)return;
+   const row=button.closest('[data-task-row]');if(!row)return;
+   const amount=Number(row.querySelector('[data-task-amount]')?.value);
+   const network=row.querySelector('[data-task-network]')?.value;
+   const phone=row.querySelector('[data-task-phone]')?.value?.trim();
+   if(!Number.isSafeInteger(amount)||amount<230000){alert('Enter a whole-number amount of at least UGX 230,000 for this task.');return;}
+   if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
+   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 0.80% fee will also be deducted from this task balance.'))return;
+   button.disabled=true;button.textContent='Submitting…';
+   try{
+    const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
+    if(error)throw error;
+    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. It is queued for admin review.');
+    await loadMemberWallet(currentMember);
+   }catch(err){alert(err.message||'Task withdrawal could not be submitted.');button.disabled=false;button.textContent='Request this task withdrawal';}
+  });
+ }
 }
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
@@ -23933,6 +24013,43 @@ function renderMemberPlanDashboard(record){
  });
  if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
 }
+async function loadTaskWithdrawalBalances(member=currentMember){
+ const host=document.getElementById('taskWithdrawalBalances');
+ if(!host||!member?.id||!supabaseClient)return;
+ const {data,error}=await supabaseClient.rpc('get_my_task_withdrawal_balances');
+ if(error){host.textContent='Task earnings could not be loaded: '+(error.message||'Please try again.');return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
+ host.innerHTML=rows.map(task=>{
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const safeTitle=escapeText(task.task_title||'Task');
+  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
+   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '</article>';
+ }).join('');
+ if(!host.dataset.bound){
+  host.dataset.bound='1';
+  host.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-task-withdraw]');if(!button)return;
+   const row=button.closest('[data-task-row]');if(!row)return;
+   const amount=Number(row.querySelector('[data-task-amount]')?.value);
+   const network=row.querySelector('[data-task-network]')?.value;
+   const phone=row.querySelector('[data-task-phone]')?.value?.trim();
+   if(!Number.isSafeInteger(amount)||amount<230000){alert('Enter a whole-number amount of at least UGX 230,000 for this task.');return;}
+   if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
+   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 0.80% fee will also be deducted from this task balance.'))return;
+   button.disabled=true;button.textContent='Submitting…';
+   try{
+    const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
+    if(error)throw error;
+    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. It is queued for admin review.');
+    await loadMemberWallet(currentMember);
+   }catch(err){alert(err.message||'Task withdrawal could not be submitted.');button.disabled=false;button.textContent='Request this task withdrawal';}
+  });
+ }
+}
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
  // Restore the member's last confirmed figures immediately, then refresh from Supabase.
@@ -29247,6 +29364,43 @@ function renderMemberPlanDashboard(record){
   card.append(symbol,heading,copy);features.appendChild(card);
  });
  if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
+}
+async function loadTaskWithdrawalBalances(member=currentMember){
+ const host=document.getElementById('taskWithdrawalBalances');
+ if(!host||!member?.id||!supabaseClient)return;
+ const {data,error}=await supabaseClient.rpc('get_my_task_withdrawal_balances');
+ if(error){host.textContent='Task earnings could not be loaded: '+(error.message||'Please try again.');return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
+ host.innerHTML=rows.map(task=>{
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const safeTitle=escapeText(task.task_title||'Task');
+  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
+   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs UGX 230,000 in this task alone')+'</small>'+
+   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '</article>';
+ }).join('');
+ if(!host.dataset.bound){
+  host.dataset.bound='1';
+  host.addEventListener('click',async event=>{
+   const button=event.target.closest('[data-task-withdraw]');if(!button)return;
+   const row=button.closest('[data-task-row]');if(!row)return;
+   const amount=Number(row.querySelector('[data-task-amount]')?.value);
+   const network=row.querySelector('[data-task-network]')?.value;
+   const phone=row.querySelector('[data-task-phone]')?.value?.trim();
+   if(!Number.isSafeInteger(amount)||amount<230000){alert('Enter a whole-number amount of at least UGX 230,000 for this task.');return;}
+   if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
+   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 0.80% fee will also be deducted from this task balance.'))return;
+   button.disabled=true;button.textContent='Submitting…';
+   try{
+    const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
+    if(error)throw error;
+    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. It is queued for admin review.');
+    await loadMemberWallet(currentMember);
+   }catch(err){alert(err.message||'Task withdrawal could not be submitted.');button.disabled=false;button.textContent='Request this task withdrawal';}
+  });
+ }
 }
 async function loadMemberWallet(member=currentMember){
  if(!supabaseClient||!member)return;
