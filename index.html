@@ -9882,7 +9882,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
     <div id="withdrawalRulesPanel" class="withdrawal-page" hidden>
       <header class="withdraw-page-heading"><div><span class="withdraw-page-kicker">GENZBAG WALLET</span><h2>Withdraw Funds</h2><p>Request a secure mobile-money payout.</p></div><span class="withdraw-heading-icon">↗</span></header>
-      <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your withdrawable reward balance of <strong id="withdrawWarningBalance">UGX 0</strong> is below the minimum withdrawal of <strong>UGX 21,000</strong>. Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
+       <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your Available Balance of <strong id="withdrawWarningBalance">UGX 0</strong> must cover the minimum payout of <strong>UGX 21,000</strong> plus its 2.5% service fee (minimum total UGX 21,525). Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
       <div class="withdraw-form-card">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">MOBILE MONEY</span><h3>Amount to Withdraw (UGX)</h3></div><span class="withdraw-live-pill">SECURE</span></div>
         <label class="withdraw-amount-field"><span class="withdraw-currency-label">UGX</span><input id="withdrawAmountInput" type="number" min="21000" step="1" inputmode="numeric" placeholder="Enter amount.."></label>
@@ -12914,7 +12914,8 @@ async function loadWithdrawalHistory(){
  if(!data?.length){box.textContent='No withdrawal requests yet.';return;}
  box.innerHTML=data.map(x=>{
   const d=x.payout_details||{},state=String(x.status||'pending'),fee=Number(d.service_fee||0),net=Number(x.recipient_gets??d.provider_recipient_gets??d.net_receive??Number(x.amount)-fee);
-  const payoutLine=state==='paid'?'Received UGX '+net.toLocaleString()+' · ObPay fee UGX '+Number(x.provider_fee??d.provider_fee??0).toLocaleString():'Requested before ObPay fee: UGX '+Number(d.net_receive||x.amount).toLocaleString();
+   const feeText=(d.fee_source==='available_balance'?'GenZBag fee from Available Balance: ':'GenZBag service fee: ')+'UGX '+fee.toLocaleString();
+   const payoutLine=state==='paid'?'Received UGX '+net.toLocaleString()+' · ObPay fee UGX '+Number(x.provider_fee??d.provider_fee??0).toLocaleString()+' · '+feeText:'Requested before ObPay fee: UGX '+Number(d.net_receive||x.amount).toLocaleString()+' · '+feeText;
   return '<article class="withdraw-history-item"><div><strong>UGX '+Number(x.amount).toLocaleString()+' · '+escapeText(String(d.network||'mobile money').toUpperCase())+'</strong><small>'+escapeText(d.mobile_number||'')+' · '+payoutLine+'<br>'+new Date(x.created_at).toLocaleString('en-GB')+(x.admin_note?' · '+escapeText(x.admin_note):'')+((x.provider_reference||x.payout_reference)?' · Ref: '+escapeText(x.provider_reference||x.payout_reference):'')+'</small>'+(state==='processing'?'<button type="button" class="activity-btn" data-withdrawal-check="'+escapeText(x.id)+'" style="margin-top:8px">Check payout status</button>':'')+'</div><span class="withdraw-state '+(state==='paid'?'paid':state==='rejected'?'rejected':'')+'">'+escapeText(state.replace(/_/g,' ').toUpperCase())+'</span></article>';
  }).join('');
 }
@@ -13805,7 +13806,8 @@ async function loadAdminWithdrawals(){
   const p=byId.get(x.user_id)||{};
   const details=x.payout_details||{};
   const destination=String(details.network||'mobile money').toUpperCase()+' · '+String(details.mobile_number||p.phone||'No number');
-  const net=Number(details.net_receive||Number(x.amount)-Number(details.service_fee||0));
+   const net=Number(details.net_receive||Number(x.amount)-Number(details.service_fee||0));
+   const feeLabel=details.fee_source==='available_balance'?'GenZBag fee from Available Balance':'Service fee';
   return '<tr data-admin-withdrawal="'+adminSafe(x.id)+'"><td><strong>'+adminSafe(p.username||'GenZBag member')+'</strong><br><small>'+adminSafe(p.contact_email||'Email unavailable')+'<br>Request: '+adminSafe(x.created_at?new Date(x.created_at).toLocaleString('en-GB'):'')+'</small></td><td><strong>'+adminSafe(Number(x.amount).toLocaleString())+' '+adminSafe(x.currency)+'</strong><br><small>Net: UGX '+adminSafe(net.toLocaleString())+'</small></td><td>'+adminSafe(destination)+'<br><small>Fee: UGX '+adminSafe(Number(details.service_fee||0).toLocaleString())+'</small></td><td>'+adminStatus(x.status)+'<br><small>'+adminSafe(x.admin_note||'No review note')+(x.provider_reference?'<br>Ref: '+adminSafe(x.provider_reference):'')+'</small><div class="admin-row-actions" style="margin-top:9px">'+(x.status==='pending'?'<button class="admin-action secondary" data-withdraw-status="under_review">Under review</button>':'')+(['pending','under_review'].includes(x.status)?'<button class="admin-action" data-withdraw-status="approved">Approve</button>':'')+(['pending','under_review','approved'].includes(x.status)?'<button class="admin-action danger" data-withdraw-status="rejected">Reject</button>':'')+(x.status==='approved'?'<button class="admin-action" data-withdraw-status="paid">Record paid</button>':'')+'</div></td></tr>';
  }));
 }
