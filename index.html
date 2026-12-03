@@ -12744,24 +12744,22 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.025):0,total=amount,net=amount-fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.025):0,total=amount+fee,net=amount,minimumTotal=21000+Math.round(21000*0.025),valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(net):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
- const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
+ const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=minimumTotal;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
  const status=document.getElementById('withdrawEligibilityStatus'),button=document.getElementById('withdrawRequestButton');
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
- else if(amount>0&&!valid)message='Gross withdrawal amount must not exceed UGX '+balance.toLocaleString()+'.';
+ else if(balance<minimumTotal)message='Available Balance must cover the UGX 21,000 minimum payout plus its 2.5% fee (UGX '+minimumTotal.toLocaleString()+').';
+ else if(amount>0&&!valid)message='Available Balance must cover the requested payout plus its separate service fee: UGX '+total.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
- else if(valid)message='Eligible. Your request will be reviewed before payout.';
+ else if(valid)message='Eligible. The full requested amount is reserved for payout; the service fee is charged separately from Available Balance.';
  if(status)status.textContent=message;
- // Let signed-in members test the server-side checks. Referral and wallet eligibility
- // are enforced securely by the Supabase RPC, not by disabling this button.
- if(button)button.disabled=!(!!currentMember&&Number.isSafeInteger(amount)&&amount>=21000&&mobile.length>=9&&mobile.length<=16);
+ if(button)button.disabled=!(!!currentMember&&valid&&mobile.length>=9&&mobile.length<=16);
 }
 ['withdrawAmountInput','withdrawNetworkInput','withdrawMobileNumber'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderWithdrawalQuote));
 document.getElementById('withdrawNetworkInput')?.addEventListener('change',renderWithdrawalQuote);
@@ -12874,15 +12872,15 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  renderWithdrawalQuote();
  if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
- const fee=Math.round(amount*0.025),net=amount-fee,total=amount;
- if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the gross withdrawal amount (UGX '+total.toLocaleString()+').';return;}
- if(!confirm('Submit UGX '+amount.toLocaleString()+' withdrawal to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (2.5%): UGX '+fee.toLocaleString()+'. ObPay’s provider fee is deducted from the requested payout, so the final received amount may be lower. Total wallet deduction: UGX '+total.toLocaleString()+'.'))return;
+ const fee=Math.round(amount*0.025),net=amount,total=amount+fee;
+ if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Available Balance must cover the requested payout plus the separate service fee (UGX '+total.toLocaleString()+').';return;}
+ if(!confirm('Submit a full UGX '+amount.toLocaleString()+' payout request to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (2.5%) is charged separately from Available Balance: UGX '+fee.toLocaleString()+'. Total Available Balance deduction: UGX '+total.toLocaleString()+'. Any ObPay provider fee is separate and may affect the final amount received.'))return;
  button.disabled=true;button.textContent='Submitting…';msg.textContent='Securing your request…';
  try{
   const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'submit',amount,network,mobile_number:mobile}});
   if(error)throw new Error(data?.error||error.message||'Could not submit your withdrawal request.');
   if(data?.error)throw new Error(data.error);
-  const actualFee=Number(data.service_fee??fee),actualNet=Number(data.net_receive??net),actualTotal=Number(data.total_deducted??amount);
+  const actualFee=Number(data.service_fee??fee),actualNet=Number(data.net_receive??net),actualTotal=Number(data.total_deducted??total);
   const money=n=>'UGX '+Number(n).toLocaleString('en-UG');
   document.getElementById('withdrawSuccessAmount').textContent=money(amount);
   document.getElementById('withdrawSuccessRequestId').textContent=String(data.request_id||'Submitted');
@@ -13178,20 +13176,31 @@ function renderMemberPlanDashboard(record){
  });
  if(footnote)footnote.textContent=status==='verified'?selected.note+' Dashboard access is based on your verified activation record.':selected.note;
 }
-async function loadTaskWithdrawalBalances(member=currentMember){
- const host=document.getElementById('taskWithdrawalBalances');
- if(!host||!member?.id||!supabaseClient)return;
- const {data,error}=await supabaseClient.rpc('get_my_task_withdrawal_balances');
- if(error){host.textContent='Task earnings could not be loaded: '+(error.message||'Please try again.');return;}
- const rows=Array.isArray(data)?data:[];
- if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
+async function loadTaskWithdrawalBalances(member=currentMember,options={}){
+ const hostId=options.hostId||'taskWithdrawalBalances';
+ const host=document.getElementById(hostId);
+ if(!host)return;
+ host.__taskWithdrawalOptions=options;
+ if(!member?.id||!supabaseClient){host.textContent='Sign in to view approved task earnings.';return;}
+ const filtered=options.category!==undefined||options.titleFilter!==undefined;
+ const rpc=filtered
+  ? await supabaseClient.rpc('get_my_task_withdrawal_balances_by_category',{p_category:options.category??null,p_title_filter:options.titleFilter??null})
+  : await supabaseClient.rpc('get_my_task_withdrawal_balances');
+ if(rpc.error){host.textContent='Task earnings could not be loaded: '+(rpc.error.message||'Please try again.');return;}
+ const rows=Array.isArray(rpc.data)?rpc.data:[];
+ if(!rows.length){host.textContent='No approved and funded task earnings are available in this category yet. Completed submissions appear here after admin approval and reward credit.';return;}
+ const availableBalance=Math.max(0,Number(currentWithdrawableBalance)||0);
+ const feeAtMinimum=Math.round(230000*0.025);
  host.innerHTML=rows.map(task=>{
-  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000,feeReady=availableBalance>=feeAtMinimum;
   const safeTitle=escapeText(task.task_title||'Task');
-  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
+  const status=!eligible?'Needs at least UGX 230,000 in this task alone':(!feeReady?'Needs UGX '+feeAtMinimum.toLocaleString()+' in Available Balance for the separate service fee':'Eligible · fee is charged from Available Balance');
+  const controls=eligible&&feeReady
+   ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="230000" step="1" max="'+Math.floor(balance)+'" value="230000" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" placeholder="Amount (UGX)" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>'
+   : '<button type="button" class="activity-btn" disabled style="opacity:.55">'+(eligible?'Available Balance fee needed':'Not yet eligible')+'</button>';
+  return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" data-task-balance="'+Math.floor(balance)+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
-   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 in this task alone')+'</small>'+
-   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="1" step="1" max="'+Math.floor(balance)+'" value="'+Math.min(Math.floor(balance),Math.max(230000,Math.floor(balance)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">'+status+'</small>'+controls+
    '</article>';
  }).join('');
  if(!host.dataset.bound){
@@ -13202,15 +13211,19 @@ async function loadTaskWithdrawalBalances(member=currentMember){
    const amount=Number(row.querySelector('[data-task-amount]')?.value);
    const network=row.querySelector('[data-task-network]')?.value;
    const phone=row.querySelector('[data-task-phone]')?.value?.trim();
-   if(!Number.isSafeInteger(amount)||amount<1){alert('Enter a valid whole-number amount for this task.');return;}
-   if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
-   const taskFee=Math.round(amount*0.025),taskNet=amount-taskFee;if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? Service fee (2.5%): UGX '+taskFee.toLocaleString()+'. Net payout before any provider fee: UGX '+taskNet.toLocaleString()+'. Total deducted from this task: UGX '+amount.toLocaleString()+'.'))return;
+   const taskBalance=Number(row.dataset.taskBalance||0);
+   if(!Number.isSafeInteger(amount)||amount<230000||amount>taskBalance){alert('Enter a whole-number amount from UGX 230,000 up to this task’s available balance.');return;}
+   if(!phone||phone.replace(/[^0-9]/g,'').length<9||phone.replace(/[^0-9]/g,'').length>12){alert('Enter a valid MTN or Airtel mobile-money number.');return;}
+   const taskFee=Math.round(amount*0.025),available=Number(currentWithdrawableBalance||0);
+   if(taskFee>available){alert('Your Available Balance needs UGX '+taskFee.toLocaleString()+' to cover this task withdrawal service fee. The task payout amount will not be reduced.');return;}
+   if(!confirm('Request the full UGX '+amount.toLocaleString()+' from this task only? Task balance deduction: UGX '+amount.toLocaleString()+'. Separate 2.5% service fee from Available Balance: UGX '+taskFee.toLocaleString()+'. The requested payout remains UGX '+amount.toLocaleString()+' before any ObPay provider fee.'))return;
    button.disabled=true;button.textContent='Submitting…';
    try{
     const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
     if(error)throw error;
-    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. It is queued for admin review.');
+    alert('Task withdrawal request submitted. Request ID: '+data.request_id+'. The task amount and Available Balance fee have been reserved separately; the request is queued for admin review.');
     await loadMemberWallet(currentMember);
+    await loadTaskWithdrawalBalances(currentMember,host.__taskWithdrawalOptions||{});
    }catch(err){alert(err.message||'Task withdrawal could not be submitted.');button.disabled=false;button.textContent='Request this task withdrawal';}
   });
  }
