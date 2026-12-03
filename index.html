@@ -9175,7 +9175,6 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 
   <div class="nav-label">ACCOUNT &amp; REWARDS</div>
   <a class="nav-link" href="#profile"><span class="nav-icon">👤</span>Accounts</a>
-  <a class="nav-link member-plan-nav-link" href="#memberPlanPage" aria-label="Open membership overview"><span class="nav-icon">✧</span>Membership overview<span class="member-plan-nav-tag" id="memberPlanNavTag">BASIC</span></a>
   <button class="nav-dropdown-toggle" id="voucherMenuToggle" type="button" aria-expanded="false" aria-controls="voucherSubmenu"><span class="nav-icon">🎟️</span>Vouchers <span class="nav-chevron" aria-hidden="true">▾</span></button>
   <div class="nav-submenu" id="voucherSubmenu">
     <a class="nav-link" href="#featureWorkspace" data-feature="voucher-buy"><span class="nav-icon">🎫</span>Buy Voucher</a>
@@ -9818,6 +9817,11 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <div class="feature-workspace-head"><h2 id="featureTitle">Leaderboard</h2><span class="feature-status" id="featureStatus">PREVIEW · SETUP REQUIRED</span></div>
     <p id="featureDescription">See how members are progressing across GenZBag.</p>
     <div class="feature-notice" id="featureNotice">This section is being prepared. No balance changes or payments are made from this preview.</div>
+    <section class="feature-detail-panel" id="taskWithdrawalFeaturePanel" hidden style="margin-top:14px;padding:18px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9);color:#171717">
+      <h3 style="margin:0 0 8px;color:#171717">Approved task earnings</h3>
+      <p style="margin:0 0 12px;color:#454545;font-size:12px;line-height:1.55">Each task has its own balance and withdrawal request. Minimum UGX 230,000 per task. The 2.5% GenZBag service fee is charged separately from Available Balance, not deducted from the task payout amount. Any ObPay provider fee is separate.</p>
+      <div id="taskWithdrawalFeatureBalances" aria-live="polite"><p class="withdraw-status-line">Loading approved task balances…</p></div>
+    </section>
     <section class="feature-detail-panel wallet-topup-panel" id="walletTopupPanel" hidden>
       <h3>Add funds to your GenZBag wallet</h3>
       <p>Enter a UGX amount and an MTN or Airtel number. ObPay will send a payment prompt; approve it on your phone. Your spend-only wallet credit is the payment amount minus ObPay's confirmed fee.</p>
@@ -9896,11 +9900,11 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <p id="withdrawEligibilityStatus" class="withdraw-status-line">Sign in to check eligibility.</p>
         <div class="withdraw-qualification"><span>Active direct referrals</span><strong id="withdrawDirectActiveCount">0 / 3</strong><small>3 active direct referrals are required.</small></div>
         <button class="activity-btn" id="withdrawRequestButton" type="button" disabled>➤ &nbsp; Submit Withdrawal Request</button>
-        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">Automatic payout is paused until ObPay’s saved fee mode is confirmed. Requests remain under manual review. ObPay’s fee is deducted from the requested payout amount; the final received amount is confirmed by the provider.</p>
+        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">The 2.5% GenZBag service fee is charged separately from Available Balance, so it does not reduce the requested payout amount. Any ObPay provider fee is separate and may affect the final amount received. Requests remain under manual review until automatic payouts are enabled.</p>
       </div>
       <section class="withdraw-form-card" id="taskWithdrawalPanel" style="margin-top:18px">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">TASK EARNINGS · SEPARATE PAYOUTS</span><h3>Withdraw by Task</h3></div><span class="withdraw-live-pill">UGX 230,000 MINIMUM</span></div>
-        <p class="withdraw-small-note">Each task has its own balance. Earnings from different tasks are never combined. A task must independently have at least UGX 230,000 available before its withdrawal can be requested. A 2.5% service fee is deducted from that task's gross amount.</p>
+        <p class="withdraw-small-note">Each task has its own balance and withdrawal request. Earnings from different tasks are never combined. A task must independently have at least UGX 230,000 available. The requested task payout stays whole; its 2.5% service fee is charged separately from your Available Balance.</p>
         <div id="taskWithdrawalBalances" aria-live="polite"><p class="withdraw-status-line">Loading your task earnings…</p></div>
       </section>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
@@ -11023,25 +11027,36 @@ const featureContent={
  'pay-client':{icon:'🤝',title:'Pay for Client',description:'Pay any amount toward a direct downline member’s activation fee. Instalments are supported.',notice:'Secure wallet payments are processed server-side. A client is activated automatically after the full UGX 18,000 fee is paid.'},
  deposit:{icon:'➕',title:'Add Funds',description:'Add spend-only funds to your GenZBag wallet using a verified MTN or Airtel mobile-money collection.',notice:'Top-ups are credited only after ObPay confirms payment and its fee. The net credit is spendable in GenZBag but cannot be withdrawn. Do not share your mobile-money PIN.'},
  'withdraw-balance':{icon:'💰',title:'Withdraw balance',description:'Request a mobile-money payout from your eligible referral balance.',notice:'Minimum UGX 21,000 and 3 active direct referrals. Requests are reviewed by the GenZBag team; approval is not an instant payout.'},
- 'withdraw-chat':{icon:'💬',title:'Withdraw chat with foreigners',description:'View eligible rewards associated with approved Chat with Foreigners activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Only approved and funded rewards can become withdrawable.'},
- 'withdraw-tiktok':{icon:'🎬',title:'Withdraw TikTok videos',description:'View eligible rewards associated with approved TikTok video activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on fake views or engagement.'},
- 'withdraw-youtube':{icon:'▶️',title:'Withdraw YouTube Videos',description:'View eligible rewards associated with approved YouTube video activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on fake views or engagement.'},
- 'withdraw-spotify':{icon:'🎵',title:'Withdraw Spotify',description:'View eligible rewards associated with approved Spotify activities.',notice:'This earning category has no separate withdrawal wallet or payout connection yet. Rewards must come from legitimate, approved activities and must not depend on artificial streams.'},
+ 'withdraw-chat':{icon:'💬',title:'Withdraw chat with foreigners',description:'Request payouts from approved and funded Chat with Foreigners tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded tasks appear below; each task keeps a separate balance.'},
+ 'withdraw-tiktok':{icon:'🎬',title:'Withdraw TikTok video tasks',description:'Request payouts from approved and funded TikTok-related tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded tasks appear below. Activities must follow platform rules and must not rely on fake views or engagement.'},
+ 'withdraw-youtube':{icon:'▶️',title:'Withdraw YouTube tasks',description:'Request payouts from approved and funded YouTube-related tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded tasks appear below. Activities must follow platform rules and must not rely on fake views or engagement.'},
+ 'withdraw-spotify':{icon:'🎵',title:'Withdraw music tasks',description:'Request payouts from approved and funded music-related tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded music tasks appear below. Activities must follow platform rules and must not rely on artificial streams.'},
  'welcome-bonus':{icon:'🎁',title:'Claim Bonus',description:'Earn a one-time UGX 10,500 reward when you build a network of 30 direct referrals.',notice:'Your direct referral count is checked securely. Once you reach 30 direct referrals and your own account is activated, claim UGX 10,500 into Net Profits.'},
  'chat-claim-bonus':{icon:'🎁',title:'Chat Bonus',description:'Check official bonus campaigns related to Chat with Foreigners.',notice:'No chat bonus campaign is currently active. This page does not award or credit money. Only verified, funded campaigns approved by GenZBag will appear here.'},
  'voucher-buy':{icon:'🎟️',title:'Buy Voucher',description:'Purchase activation vouchers for eligible downline members.',notice:'Each voucher costs UGX 18,000 and is deducted securely from your available wallet balance.'},
  'voucher-activate':{icon:'🔑',title:'Activate User',description:'Use a voucher to activate a direct downline account.',notice:'Activations are verified on the server. Only direct downline members in Uganda qualify; maximum two per day.'},
  'voucher-history':{icon:'📜',title:'Voucher History',description:'View accounts activated using your vouchers.',notice:'Your completed voucher activations are loaded from verified records.'},
  'withdraw-history':{icon:'📜',title:'Withdrawal History',description:'Track your mobile-money withdrawal requests.',notice:'View request status, payout destination and administrator notes.'},
- 'withdraw-trivia':{icon:'🧠',title:'Withdraw Trivia',description:'View eligible approved trivia rewards.',notice:'Trivia withdrawals are not configured as a separate payout channel.'},
- 'withdraw-fix':{icon:'👆',title:'Withdraw Fix Tap',description:'View eligible approved Fix Tap rewards.',notice:'Fix Tap withdrawals are not configured as a separate payout channel.'},
- 'withdraw-math':{icon:'➗',title:'Withdraw Math',description:'View eligible approved Math rewards.',notice:'Math withdrawals are not configured as a separate payout channel.'},
- 'withdraw-colour':{icon:'🎨',title:'Withdraw Colour Challenge',description:'View eligible approved Colour Challenge rewards.',notice:'Colour Challenge withdrawals are not configured as a separate payout channel.'},
- 'withdraw-ads':{icon:'📢',title:'Withdraw Ads',description:'View eligible approved advertising rewards.',notice:'Ads withdrawals are not configured as a separate payout channel.'},
+ 'withdraw-trivia':{icon:'🧠',title:'Withdraw Trivia',description:'Request payouts from approved and funded trivia tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded trivia tasks appear below.'},
+ 'withdraw-fix':{icon:'👆',title:'Withdraw Fix Tap',description:'Request payouts from approved and funded Fix Tap tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded Fix Tap tasks appear below.'},
+ 'withdraw-math':{icon:'➗',title:'Withdraw Math',description:'Request payouts from approved and funded Math tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded Math tasks appear below.'},
+ 'withdraw-colour':{icon:'🎨',title:'Withdraw Colour Challenge',description:'Request payouts from approved and funded Colour Challenge tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded Colour Challenge tasks appear below.'},
+ 'withdraw-ads':{icon:'📢',title:'Withdraw Sponsored Tasks',description:'Request payouts from approved and funded sponsored tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded sponsored tasks appear below.'},
  'sports-predictions':{icon:'🏟️',title:'Sports Predictions',description:'Test your sports knowledge with a no-stakes prediction quiz.',notice:'Educational quiz only: no betting, wagers, deposits, cash prizes or redeemable rewards. Predictions are for learning and entertainment.'},
  'forex-learning':{icon:'📈',title:'Forex Learning Lab',description:'Learn currency-pair movements and calculate sample pip values using hypothetical figures.',notice:'Learning tool only. No real trades, broker connections, deposits, withdrawals or investment recommendations.'},
  products:{icon:'🛒',title:'Products',description:'Browse products and offers made available through GenZBag.',notice:'No products have been published to the marketplace yet.'},
  'quick-loans':{icon:'💳',title:'Quick Loans',description:'Review any official loan information made available by GenZBag.',notice:'No loan provider, eligibility criteria or loan service is connected. Do not pay an upfront fee or share your financial credentials.'}
+};
+const taskWithdrawalFeatureFilters={
+ 'withdraw-chat':{category:null,titleFilter:'chat'},
+ 'withdraw-tiktok':{category:'video',titleFilter:'tiktok'},
+ 'withdraw-youtube':{category:'video',titleFilter:'youtube'},
+ 'withdraw-spotify':{category:'music',titleFilter:null},
+ 'withdraw-trivia':{category:'challenge',titleFilter:'trivia'},
+ 'withdraw-fix':{category:'game',titleFilter:'fix tap'},
+ 'withdraw-math':{category:'game',titleFilter:'math'},
+ 'withdraw-colour':{category:'game',titleFilter:'colour'},
+ 'withdraw-ads':{category:'sponsored',titleFilter:null}
 };
 document.getElementById('withdrawMenuToggle').addEventListener('click',()=>{const b=document.getElementById('withdrawMenuToggle'),menu=document.getElementById('withdrawSubmenu'),open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open);});
 
@@ -11236,7 +11251,13 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   const featureNotice=document.getElementById('featureNotice');
   featureNotice.textContent=feature.notice;
   featureNotice.hidden=featureKey==='leaderboard';
-  document.getElementById('featureStatus').textContent=featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED')))));
+  const taskWithdrawalFilter=taskWithdrawalFeatureFilters[featureKey]||null;
+  document.getElementById('featureStatus').textContent=taskWithdrawalFilter?'LIVE TASK WITHDRAWALS':(featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED')))));
+  const taskFeaturePanel=document.getElementById('taskWithdrawalFeaturePanel');
+  if(taskFeaturePanel){
+   taskFeaturePanel.hidden=!taskWithdrawalFilter;
+   if(taskWithdrawalFilter)loadTaskWithdrawalBalances(currentMember,{hostId:'taskWithdrawalFeatureBalances',...taskWithdrawalFilter});
+  }
 
   let learningPanel=document.getElementById('genzLearningPanel');
   if(!learningPanel){
