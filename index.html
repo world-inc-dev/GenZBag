@@ -21975,3 +21975,60 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
 #authGate[data-auth-mode="signup"] #termsWrap {display:grid!important}
 #authGate[data-auth-mode="signup"] #signupProgress {display:block!important}
 </style>
+
+
+<!-- Authentication mode stabilizer: one authoritative mode switch for duplicated legacy scripts. -->
+<script id="genzbag-auth-mode-stabilizer-v1">
+(function(){
+  if(window.__genzbagAuthModeStabilizerV1)return;
+  window.__genzbagAuthModeStabilizerV1=true;
+  const gate=document.getElementById('authGate');
+  const submit=document.getElementById('authSubmit');
+  const switchButton=document.getElementById('switchAuthMode');
+  if(!gate||!submit||!switchButton)return;
+
+  const originalSetMode=window.genzbagSetAuthMode;
+  function applyMode(mode){
+    const next=mode==='signup'?'signup':'login';
+    if(typeof originalSetMode==='function')originalSetMode(next);
+    gate.dataset.authMode=next;
+    submit.type='submit';
+    submit.disabled=false;
+    submit.innerHTML=next==='signup'?'Create my account <span>→</span>':'Sign in <span>→</span>';
+    switchButton.type='button';
+    switchButton.textContent=next==='signup'?'Sign in':'Create your free account';
+    const line=gate.querySelector('#authSwitchLine > span');
+    if(line)line.textContent=next==='signup'?'Already have an account?':'New to GenZBag?';
+    return next;
+  }
+
+  if(typeof originalSetMode==='function'){
+    window.genzbagSetAuthMode=function(mode){return applyMode(mode);};
+  }
+
+  document.addEventListener('click',function(event){
+    const link=event.target&&event.target.closest?event.target.closest('#switchAuthMode'):null;
+    if(!link)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const next=gate.dataset.authMode==='signup'?'login':'signup';
+    applyMode(next);
+    const field=document.getElementById(next==='signup'?'authUsername':'authLoginEmail');
+    if(field)field.focus({preventScroll:true});
+  },true);
+
+  /* Keep the primary action label aligned with the selected mode after async submission. */
+  const observer=new MutationObserver(function(){
+    const mode=gate.dataset.authMode==='signup'?'signup':'login';
+    if(!submit.disabled){
+      const expected=mode==='signup'?'Create my account':'Sign in';
+      if(!submit.textContent.trim().startsWith(expected)){
+        submit.innerHTML=mode==='signup'?'Create my account <span>→</span>':'Sign in <span>→</span>';
+      }
+    }
+  });
+  observer.observe(gate,{attributes:true,attributeFilter:['data-auth-mode']});
+  applyMode(gate.dataset.authMode||'login');
+})();
+</script>
