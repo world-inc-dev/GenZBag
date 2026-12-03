@@ -11252,7 +11252,7 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
   featureNotice.textContent=feature.notice;
   featureNotice.hidden=featureKey==='leaderboard';
   const taskWithdrawalFilter=taskWithdrawalFeatureFilters[featureKey]||null;
-  document.getElementById('featureStatus').textContent=taskWithdrawalFilter?'LIVE TASK WITHDRAWALS':(featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED')))));
+  document.getElementById('featureStatus').textContent=taskWithdrawalFilter?'LIVE TASK WITHDRAWALS':(featureKey==='leaderboard'?'LIVE WEEKLY TOURNAMENT':(featureKey==='welcome-bonus'?'LIVE REFERRAL BONUS':(['voucher-buy','voucher-activate','voucher-history'].includes(featureKey)?'LIVE VOUCHER SYSTEM':(featureKey==='pay-client'?'LIVE CLIENT PAYMENTS':(['withdraw-balance','withdraw-history'].includes(featureKey)?'LIVE WITHDRAWAL REQUESTS':(featureKey==='deposit'?'LIVE WALLET TOP-UPS':'PREVIEW · SETUP REQUIRED'))))));
   const taskFeaturePanel=document.getElementById('taskWithdrawalFeaturePanel');
   if(taskFeaturePanel){
    taskFeaturePanel.hidden=!taskWithdrawalFilter;
