@@ -404,6 +404,7 @@ Deno.serve(async (req: Request) => {
     const { data: packages, error: packageError } = await admin.from("activation_package_prices")
       .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx")
       .eq("country_group", countryGroup)
+      .eq("package_code", "basic")
       .order("fee_amount", { ascending: true });
     if (packageError || !packages?.length) {
       console.error("Activation package lookup failed:", packageError?.message || "no packages configured");
@@ -441,13 +442,13 @@ Deno.serve(async (req: Request) => {
 
     const packageCode = String(body?.package_code || "").toLowerCase();
     const paymentMethod = String(body?.payment_method || "");
-    if (!["basic", "standard", "premium"].includes(packageCode) ||
+    if (packageCode !== "basic" ||
         !["mobile_money", "mtn_mobile_money", "airtel_money", "bank_transfer"].includes(paymentMethod) ||
         !/^[a-z][a-z0-9_]{2,31}$/.test(paymentMethod)) {
-      return json({ error: "Select a valid package and payment method." }, 400);
+      return json({ error: "Select account activation and a valid payment method." }, 400);
     }
     const packageRow = (packages as ActivationPackage[]).find((item) => item.package_code === packageCode);
-    if (!packageRow) return json({ error: "That package is not configured for your country." }, 400);
+    if (!packageRow) return json({ error: "Account activation is not configured for your country." }, 400);
 
     let channel: {
       payment_method: string;
