@@ -10147,7 +10147,29 @@ function launchSignupCelebration(){const modal=document.getElementById('signupSu
 function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();if(s)prepareSignupCountries();}
  window.genzbagSetAuthMode=setAuthMode;
 function setPublicShellInert(inert){document.documentElement.classList.toggle('genz-app-shell-hidden',inert);['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
-function showPublicLanding(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;document.documentElement.classList.remove('genz-app-booting');}
+function showPublicLanding(){
+  /* A stale startup getSession() response must never send a newly signed-in member back to the public landing page. */
+  if(window.__genzbagAuthenticatedUserId){
+   if(currentMember?.id){void showDashboard();return;}
+   if(supabaseClient){
+    supabaseClient.auth.getSession().then(({data,error})=>{
+     if(data?.session?.user){
+      currentMember=data.session.user;window.__genzbagAuthenticatedUserId=currentMember.id;markSessionAlive(data.session);
+      showDashboard().then(ready=>{if(ready)void startDashboardDataLoads(data.session);});
+      return;
+     }
+     if(error)console.warn('Authenticated landing guard:',error);
+     window.__genzbagAuthenticatedUserId=null;
+     showPublicLanding();
+    }).catch(error=>console.warn('Authenticated landing guard:',error));
+    return;
+   }
+  }
+  const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;
+  hideActivationGate();authGate.classList.add('hidden');authGate.style.visibility='hidden';
+  setPublicShellInert(true);if(publicLanding)publicLanding.hidden=false;
+  document.documentElement.classList.remove('genz-app-booting');
+}
 let dashboardEntryPromise=null;
 let dashboardDataLoadPromise=null,dashboardDataLoadUserId='';
 function startDashboardDataLoads(session){
@@ -13547,12 +13569,12 @@ if(supabaseClient){
     else{showPublicLanding();}
   });
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session){currentMember=session.user;markSessionAlive(session);restoreCachedWalletSnapshot(session.user.id);setTimeout(async()=>{const dashboardReady=await showDashboard();if(dashboardReady)void startDashboardDataLoads(session);},0);}
+    if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session){currentMember=session.user;window.__genzbagAuthenticatedUserId=session.user.id;markSessionAlive(session);restoreCachedWalletSnapshot(session.user.id);setTimeout(async()=>{const dashboardReady=await showDashboard();if(dashboardReady)void startDashboardDataLoads(session);},0);}
     if(event==='TOKEN_REFRESHED'&&session){currentMember=session.user;markSessionAlive(session);}
     if(event==='PASSWORD_RECOVERY'){requireAuth();document.getElementById('authForm').classList.add('auth-hidden-field');document.getElementById('authSwitchLine').classList.add('auth-hidden-field');document.getElementById('forgotPassword').classList.add('auth-hidden-field');document.getElementById('forgotPasswordPanel').classList.add('auth-hidden-field');document.getElementById('newPasswordPanel').classList.remove('auth-hidden-field');showAuthMessage('Secure link verified. Set your new password below.','success');}
     if(event==='SIGNED_OUT'){
       if(intentionalSignOut){
-        currentMember=null;renderNetwork(0,0);initialiseMemberFeatures(null);intentionalSignOut=false;lastAuthenticatedAt=0;
+        currentMember=null;window.__genzbagAuthenticatedUserId=null;renderNetwork(0,0);initialiseMemberFeatures(null);intentionalSignOut=false;lastAuthenticatedAt=0;
         try{sessionStorage.removeItem(LAST_AUTH_KEY);}catch(e){}
         removeSessionNotice();setAuthMode('login');requireAuth();
       }else if(!authRecoveryInProgress){
