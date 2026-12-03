@@ -11886,7 +11886,7 @@ document.getElementById('saveNewPassword').addEventListener('click',async()=>{co
 /* The legacy page contains a repeated app script. Bind authentication events once so the two copies cannot submit/toggle in conflicting modes. */
 if(!window.__genzbagAuthHandlersBound){
  window.__genzbagAuthHandlersBound=true;
- authForm.addEventListener('submit',submitAuth);
+ authForm.addEventListener('submit',submitAuth,true);
  document.getElementById('switchAuthMode').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
  document.querySelectorAll('[data-landing-auth]').forEach(button=>button.addEventListener('click',()=>{
  if(button.closest('#landingDemoModal'))closeLandingDemo();
@@ -24975,6 +24975,89 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
 <!-- Authentication mode stabilizer: one authoritative mode switch for duplicated legacy scripts. -->
 
 
+
+
+<style id="genzbag-landing-no-cards-mobile-fit-v1">
+/* Landing page: keep the copy, remove the card-based presentation. */
+#publicLanding .landing-visual,
+#publicLanding .landing-demo-visual,
+#publicLanding .landing-activities-visual,
+#publicLanding .landing-preview-card,
+#publicLanding .landing-activity-showcase,
+#publicLanding .landing-float-note{display:none!important}
+#publicLanding .landing-hero{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+#publicLanding .landing-hero-copy{max-width:900px!important}
+#publicLanding :is(.landing-feature-card,.landing-how,.landing-marketplace-section,.landing-market-showcase,.landing-market-benefit,.landing-market-promo,.landing-final-cta,.landing-activity-list>div,.landing-market-product,.landing-demo-frame,.landing-demo-caption){
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+#publicLanding .landing-feature-card{padding:18px 0!important;min-height:0!important;border-bottom:1px solid rgba(28,75,48,.14)!important}
+#publicLanding .landing-feature-card:hover{transform:none!important;box-shadow:none!important}
+#publicLanding .landing-feature-icon{display:none!important}
+#publicLanding .landing-how{padding:42px 0!important;border-top:1px solid rgba(28,75,48,.14)!important;border-bottom:1px solid rgba(28,75,48,.14)!important}
+#publicLanding .landing-marketplace-section{padding:42px 0!important;border-top:1px solid rgba(28,75,48,.14)!important;border-bottom:1px solid rgba(28,75,48,.14)!important}
+#publicLanding .landing-market-product-grid{gap:18px!important}
+#publicLanding .landing-market-product{padding:8px 0!important}
+#publicLanding .landing-activity-list>div{padding:10px 0!important;border-bottom:1px solid rgba(28,75,48,.12)!important}
+#publicLanding .landing-final-cta{padding:32px 0!important;border-top:1px solid rgba(28,75,48,.14)!important;border-bottom:1px solid rgba(28,75,48,.14)!important}
+#publicLanding .landing-feature-grid{gap:10px 28px!important}
+#publicLanding .landing-section-heading{text-align:left!important;margin-left:0!important}
+#publicLanding .landing-section-heading p{max-width:680px!important}
+#publicLanding .landing-header{padding-top:env(safe-area-inset-top)!important}
+#publicLanding.public-landing{height:100vh;height:100dvh;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){
+ #publicLanding .landing-main{padding-inline:18px!important}
+ #publicLanding .landing-hero{padding:34px 0 42px!important}
+ #publicLanding .landing-hero h1{font-size:clamp(36px,10vw,52px)!important;line-height:1.06!important;letter-spacing:-1.8px!important}
+ #publicLanding .landing-hero-actions{flex-direction:column!important;align-items:stretch!important}
+ #publicLanding .landing-hero-actions>*{width:100%!important;min-width:0!important}
+ #publicLanding .landing-feature-grid{grid-template-columns:1fr!important}
+ #publicLanding .landing-how{grid-template-columns:1fr!important;gap:18px!important}
+ #publicLanding .landing-marketplace-section{padding:30px 0!important}
+ #publicLanding .landing-market-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #publicLanding .landing-footer{align-items:flex-start!important}
+}
+@media(max-width:380px){
+ #publicLanding .landing-header{padding-inline:9px!important;gap:5px!important}
+ #publicLanding .landing-brand{font-size:14px!important}
+ #publicLanding .landing-header-actions{gap:4px!important}
+ #publicLanding .landing-signin,#publicLanding .landing-cta-small{min-height:35px!important;padding-inline:7px!important;font-size:9px!important}
+ #publicLanding .landing-main{padding-inline:14px!important}
+}
+ /* Auth screens: fit phone viewports while allowing the full form to scroll. */
+html body #authGate{
+ position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;
+ min-height:0!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+ box-sizing:border-box!important;padding: max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))!important;
+ -webkit-overflow-scrolling:touch!important;align-items:flex-start!important;justify-content:center!important;
+}
+html body #authGate .auth-panel-live{
+ width:min(100%,460px)!important;max-width:460px!important;max-height:none!important;height:auto!important;
+ min-height:0!important;margin:auto!important;padding:16px 16px 18px!important;box-sizing:border-box!important;
+}
+html body #authGate .auth-brand{margin:0 auto 10px!important;gap:4px!important}
+html body #authGate .auth-brand-mark{width:34px!important;height:34px!important}
+html body #authGate .auth-welcome-art{display:none!important}
+html body #authGate #authTitle{font-size:clamp(23px,6vw,28px)!important;line-height:1.15!important;margin:8px 0 5px!important}
+html body #authGate .auth-intro{font-size:12px!important;line-height:1.45!important;margin:0 0 12px!important}
+html body #authGate .auth-form-live{gap:10px!important}
+html body #authGate .auth-form-live input:not([type=checkbox]),
+html body #authGate .auth-form-live select{min-height:44px!important;padding:10px 12px!important;font-size:16px!important;box-sizing:border-box!important}
+html body #authGate #authSubmit{min-height:48px!important;margin-top:3px!important}
+html body #authGate .auth-switchline{margin-top:12px!important;padding-top:10px!important}
+html body #authGate .auth-foot{margin-top:8px!important;padding-top:8px!important}
+html body #authGate .auth-message:empty{display:none!important}
+@media(max-width:380px){
+ html body #authGate{padding-inline:9px!important}
+ html body #authGate .auth-panel-live{padding:12px 10px 14px!important}
+ html body #authGate .auth-brand{margin-bottom:7px!important}
+ html body #authGate .auth-switchline{font-size:11px!important}
+}
+</style>
 
 </body>
 </html>
