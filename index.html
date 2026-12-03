@@ -9883,7 +9883,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <div class="withdraw-quote">
           <div><span>Current Balance</span><strong id="withdrawQuoteBalance">UGX 0</strong></div>
           <div><span>Requested Amount</span><strong id="withdrawRequestedAmount">—</strong></div>
-          <div class="withdraw-fee-row"><span>Service Fees (0.80%)</span><strong id="withdrawServiceFee">—</strong></div>
+          <div class="withdraw-fee-row"><span>Service Fee (2.5%)</span><strong id="withdrawServiceFee">—</strong></div>
           <div class="withdraw-total-row"><span>Total Deducted from Balance</span><strong id="withdrawTotalDeducted">—</strong></div>
           <div class="withdraw-net"><span>Requested payout before ObPay fee</span><strong id="withdrawNetReceive">—</strong></div>
         </div>
@@ -9894,11 +9894,11 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
       </div>
       <section class="withdraw-form-card" id="taskWithdrawalPanel" style="margin-top:18px">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">TASK EARNINGS · SEPARATE PAYOUTS</span><h3>Withdraw by Task</h3></div><span class="withdraw-live-pill">UGX 230,000 MINIMUM</span></div>
-        <p class="withdraw-small-note">Each task has its own balance. Earnings from different tasks are never combined. A task must independently have at least UGX 230,000 available before its withdrawal can be requested. A 0.80% service fee is deducted from that task only.</p>
+        <p class="withdraw-small-note">Each task has its own balance. Earnings from different tasks are never combined. A task must independently have at least UGX 230,000 available before its withdrawal can be requested. A 2.5% service fee is deducted from that task's gross amount.</p>
         <div id="taskWithdrawalBalances" aria-live="polite"><p class="withdraw-status-line">Loading your task earnings…</p></div>
       </section>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
-      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>0.80%</strong></div></div>
+      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>2.5%</strong></div></div>
       <div class="withdraw-safety-card"><span class="withdraw-safety-icon">🔒</span><div><h3>Safety Note</h3><p>Funds will be sent to <strong id="withdrawSafetyPhone">the mobile-money number you enter above</strong>. Ensure this number is correct — payments to the wrong number cannot be reversed.</p></div></div>
       <section id="withdrawSuccessCard" class="withdraw-success-card" role="status" aria-live="polite" hidden>
         <div class="withdraw-success-heading"><span class="withdraw-success-check">✓</span><h3>Withdrawal Initiated Successfully</h3></div>
@@ -12837,9 +12837,9 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  renderWithdrawalQuote();
  if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
- const fee=Math.round(amount*0.008),net=amount,total=amount+fee;
- if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the withdrawal amount plus the 0.80% service fee (UGX '+total.toLocaleString()+').';return;}
- if(!confirm('Submit UGX '+amount.toLocaleString()+' withdrawal to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (0.80%): UGX '+fee.toLocaleString()+'. ObPay’s provider fee is deducted from the requested payout, so the final received amount may be lower. Total wallet deduction: UGX '+total.toLocaleString()+'.'))return;
+ const fee=Math.round(amount*0.025),net=amount-fee,total=amount;
+ if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Your balance must cover the gross withdrawal amount (UGX '+total.toLocaleString()+').';return;}
+ if(!confirm('Submit UGX '+amount.toLocaleString()+' withdrawal to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (2.5%): UGX '+fee.toLocaleString()+'. ObPay’s provider fee is deducted from the requested payout, so the final received amount may be lower. Total wallet deduction: UGX '+total.toLocaleString()+'.'))return;
  button.disabled=true;button.textContent='Submitting…';msg.textContent='Securing your request…';
  try{
   const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'submit',amount,network,mobile_number:mobile}});
@@ -13153,8 +13153,8 @@ async function loadTaskWithdrawalBalances(member=currentMember){
   const safeTitle=escapeText(task.task_title||'Task');
   return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
-   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 payout plus the 0.80% fee in this task alone')+'</small>'+
-   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="1" step="1" max="'+Math.floor(balance/1.008)+'" value="'+Math.min(Math.floor(balance/1.008),Math.max(230000,Math.floor(balance/1.008)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
+   '<small style="display:block;margin:5px 0 10px;color:#586174">Task balance only · '+(eligible?'Eligible for a separate withdrawal':'Needs at least UGX 230,000 in this task alone')+'</small>'+
+   (eligible?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" min="1" step="1" max="'+Math.floor(balance)+'" value="'+Math.min(Math.floor(balance),Math.max(230000,Math.floor(balance)))+'" data-task-amount aria-label="Withdrawal amount for '+safeTitle+'" style="min-width:0"><select data-task-network aria-label="Payout network"><option value="mtn">MTN</option><option value="airtel">Airtel</option></select><input data-task-phone type="tel" maxlength="16" placeholder="07XXXXXXXX" value="'+escapeText(document.getElementById('withdrawMobileNumber')?.value||'')+'" aria-label="Payout phone" style="grid-column:1/-1;min-width:0"><button type="button" class="activity-btn" data-task-withdraw="'+task.task_id+'" style="grid-column:1/-1">Request this task withdrawal</button></div>':'<button type="button" class="activity-btn" disabled style="opacity:.55">Not yet eligible</button>')+
    '</article>';
  }).join('');
  if(!host.dataset.bound){
@@ -13167,7 +13167,7 @@ async function loadTaskWithdrawalBalances(member=currentMember){
    const phone=row.querySelector('[data-task-phone]')?.value?.trim();
    if(!Number.isSafeInteger(amount)||amount<1){alert('Enter a valid whole-number amount for this task.');return;}
    if(!phone){alert('Enter the mobile-money number for this task withdrawal.');return;}
-   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 0.80% fee will also be deducted from this task balance.'))return;
+   if(!confirm('Request UGX '+amount.toLocaleString()+' from this task only? The 2.5% fee is included in the gross amount and deducted from this task balance.'))return;
    button.disabled=true;button.textContent='Submitting…';
    try{
     const {data,error}=await supabaseClient.rpc('create_task_withdrawal_request',{p_task_id:button.dataset.taskWithdraw,p_amount:amount,p_network:network,p_mobile_number:phone});
