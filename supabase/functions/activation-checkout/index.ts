@@ -455,7 +455,25 @@ Deno.serve(async (req: Request) => {
       instructions: Record<string, unknown>;
     } | null = null;
     if (paymentMethod === "mobile_money") {
-      return json({ error: "Choose MTN or Airtel Mobile Money separately." }, 400);
+      if (countryGroup !== "uganda") {
+        return json({ error: "Automatic MTN/Airtel routing is currently available for Uganda only." }, 400);
+      }
+      const { data: configuredChannels, error: channelError } = await admin.from("activation_payment_channels")
+        .select("payment_method,display_name,instructions")
+        .eq("country_group", countryGroup)
+        .eq("currency", packageRow.fee_currency)
+        .in("payment_method", ["mtn_mobile_money", "airtel_money"])
+        .eq("enabled", true);
+      const enabled = new Set((configuredChannels || []).map((item: any) => item.payment_method));
+      if (channelError || !enabled.has("mtn_mobile_money") || !enabled.has("airtel_money")) {
+        if (channelError) console.error("Activation auto-routing channel validation failed:", channelError.message);
+        return json({ error: "Automatic Mobile Money checkout requires both MTN and Airtel channels to be enabled." }, 400);
+      }
+      channel = {
+        payment_method: "mobile_money",
+        display_name: "MTN or Airtel Mobile Money",
+        instructions: {},
+      };
     } else {
       const { data: configuredChannel, error: channelError } = await admin.from("activation_payment_channels")
         .select("payment_method,display_name,instructions")

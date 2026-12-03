@@ -10682,11 +10682,23 @@ activationGate?.addEventListener('click',async event=>{
   const chosen=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
   if(!chosen)return;
   renderActivationPackages();
-  activationStatusEl.textContent=activationOptions?.country_group==='uganda'
-   ?'Package selected. Choose MTN or Airtel Mobile Money to continue.'
-   :'Package selected. Choose an available Mobile Money network to continue.';
-  updateActivationProgress(2);
-  setActivationStep('methods');
+  activationStatusEl.textContent='Preparing your secure payment…';
+  updateActivationProgress(3);
+  setActivationStep('instructions');
+  const instructionTitle=document.getElementById('genzActivationInstructionTitle');
+  const instructionBody=document.getElementById('genzActivationInstructionBody');
+  if(instructionTitle)instructionTitle.textContent='Preparing your secure payment';
+  if(instructionBody){instructionBody.replaceChildren();const loading=document.createElement('p');loading.setAttribute('role','status');loading.textContent='Getting your current package price…';instructionBody.appendChild(loading);}
+  try{
+   const quote=await callActivationCheckout({action:'quote',package_code:selectedActivationPackage,payment_method:'mobile_money'});
+   if(!quote||!quote.quote_id)throw Error('A secure payment quote could not be created.');
+   activationQuote=quote;
+   renderActivationInstructions(quote);
+   activationStatusEl.textContent='Enter your registered mobile-money number, then tap Activate Package.';
+  }catch(error){
+   activationStatusEl.textContent=error.message||'A payment quote could not be created.';
+   if(instructionBody){instructionBody.replaceChildren();const message=document.createElement('p');message.textContent='We could not prepare payment. Go back and try again later.';instructionBody.appendChild(message);}
+  }
   return;
  }
  const methodButton=event.target.closest('[data-activation-method]');
