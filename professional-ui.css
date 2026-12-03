@@ -209,3 +209,33 @@ tr:hover td{background:#fbfdfb}
  .landing-section-heading{text-align:left!important}
  .landing-feature-card,.landing-market-product{border-radius:14px!important}
 }
+
+/* Final live-layout overrides: target the actual current GenZBag DOM classes. */
+body.public-landing{background:var(--gz-canvas)!important;color:var(--gz-ink)!important}
+.public-landing .landing-header{background:rgba(255,255,255,.96)!important}
+.public-landing .landing-visual,.public-landing .landing-demo-visual,.public-landing .landing-demo-frame{border:1px solid var(--gz-line)!important;border-radius:22px!important;box-shadow:0 18px 48px rgba(22,53,39,.09)!important}
+.public-landing .landing-secondary{border:1px solid #dce6df!important;background:#fff!important;color:var(--gz-brand)!important;border-radius:11px!important}
+.public-landing .landing-proof-points{color:#52675b!important}
+.public-landing .landing-features,.public-landing .landing-marketplace-section,.public-landing .landing-how,.public-landing .landing-faq,.public-landing .landing-final-cta{background:transparent!important}
+.public-landing .landing-footer{background:#123d2e!important;color:#e7f1ea!important}
+.public-landing .landing-footer a{color:#fff!important}
+.admin-login-mode .login-wrap{background:#f5f8f6!important}
+.admin-login-mode .login-terminal{border-color:#dce6df!important;background:#fff!important;box-shadow:0 18px 60px rgba(22,53,39,.1)!important;color:var(--gz-ink)!important}
+.admin-login-mode .boot-brand-stage{background:radial-gradient(ellipse at 50% 42%,rgba(205,226,211,.6),transparent 42%),#f5f8f6!important}
+.admin-login-mode .boot-brand-name{color:var(--gz-brand)!important;text-shadow:none!important}
+.admin-login-mode .boot-brand-caption,.admin-login-mode .boot-brand-status{color:#718178!important}
+.admin-login-mode .boot-mark-core{background:#edf5ef!important;color:var(--gz-brand)!important;text-shadow:none!important;box-shadow:inset 0 0 23px rgba(23,75,57,.08)!important}
+.admin-login-mode .boot-mark-orbit{border-color:#a8c7b3!important;box-shadow:none!important}
+.admin-login-mode .terminal-titlebar{background:#f4f7f5!important;border-color:var(--gz-line)!important;color:#617168!important}
+.admin-login-mode .terminal-titlebar strong,.admin-login-mode .terminal-output code,.admin-login-mode .terminal-code-line code{color:var(--gz-brand)!important}
+.admin-login-mode .terminal-body{background:#fff!important}
+.admin-login-mode .terminal-status,.admin-login-mode .terminal-prompt-title{color:#52675b!important}
+.admin-login-mode .terminal-input-row label{color:var(--gz-brand)!important}
+.admin-login-mode .terminal-input-row input{color:var(--gz-ink)!important;border-bottom-color:#b8c9bd!important}
+.admin-login-mode .terminal-submit{background:var(--gz-brand)!important;color:#fff!important;border-color:var(--gz-brand)!important}
+@media(max-width:700px){
+ .public-landing .landing-header{padding:8px 12px!important}
+ .public-landing .landing-hero{gap:22px!important}
+ .public-landing .landing-visual{min-width:0!important}
+ .layout .side{position:sticky!important;top:66px!important;z-index:9!important}
+}
