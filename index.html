@@ -10842,7 +10842,14 @@ activationForm?.addEventListener('submit',async e=>{
   clearActivationQuote();
   if(checkoutUrl){window.location.assign(checkoutUrl);return;}
   void refreshActivationGate().catch(error=>console.warn('Activation status refresh:',error));
- }catch(err){activationStatusEl.textContent=err.message||'We could not start your payment. Please try again.';}
+ }catch(err){
+  const message=err.message||'We could not start your payment. Please try again.';
+  if(/activation quote is invalid, expired, or already used|payment request could not be started/i.test(message)){
+   clearActivationQuote();
+   setActivationStep('packages');
+   activationStatusEl.textContent='The previous payment quote can no longer be used. Select your package again to request a fresh payment prompt.';
+  }else activationStatusEl.textContent=message;
+ }
  finally{
   if(activationWaitTimer)window.clearTimeout(activationWaitTimer);
   activationSubmit.disabled=false;
