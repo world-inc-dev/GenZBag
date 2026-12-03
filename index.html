@@ -12707,9 +12707,9 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.008):0,total=amount+fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.025):0,total=amount,net=amount-fee,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
- const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(amount):'—',withdrawWarningBalance:money(balance)};
+ const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(net):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
  const warning=document.getElementById('withdrawBalanceWarning');if(warning)warning.hidden=balance>=21000;
  const safetyPhone=document.getElementById('withdrawSafetyPhone'),enteredPhone=String(document.getElementById('withdrawMobileNumber')?.value||'').trim();if(safetyPhone)safetyPhone.textContent=enteredPhone||'the mobile-money number you enter above';
@@ -12718,7 +12718,7 @@ function renderWithdrawalQuote(){
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
  else if(balance<21000)message='Your withdrawable balance is below UGX 21,000.';
- else if(amount>0&&!valid)message='Amount plus the service fee must not exceed UGX '+balance.toLocaleString()+'.';
+ else if(amount>0&&!valid)message='Gross withdrawal amount must not exceed UGX '+balance.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
  else if(valid)message='Eligible. Your request will be reviewed before payout.';
  if(status)status.textContent=message;
@@ -12845,7 +12845,7 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
   const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'submit',amount,network,mobile_number:mobile}});
   if(error)throw new Error(data?.error||error.message||'Could not submit your withdrawal request.');
   if(data?.error)throw new Error(data.error);
-  const actualFee=Number(data.service_fee??fee),actualNet=Number(data.net_receive??net),actualTotal=Number(data.total_deducted??(amount+actualFee));
+  const actualFee=Number(data.service_fee??fee),actualNet=Number(data.net_receive??net),actualTotal=Number(data.total_deducted??amount);
   const money=n=>'UGX '+Number(n).toLocaleString('en-UG');
   document.getElementById('withdrawSuccessAmount').textContent=money(amount);
   document.getElementById('withdrawSuccessRequestId').textContent=String(data.request_id||'Submitted');
@@ -13149,7 +13149,7 @@ async function loadTaskWithdrawalBalances(member=currentMember){
  const rows=Array.isArray(data)?data:[];
  if(!rows.length){host.textContent='No approved task earnings are available yet.';return;}
  host.innerHTML=rows.map(task=>{
-  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=231840;
+  const balance=Math.max(0,Number(task.withdrawable_amount)||0),eligible=task.currency==='UGX'&&balance>=230000;
   const safeTitle=escapeText(task.task_title||'Task');
   return '<article class="withdraw-task-row" data-task-row="'+task.task_id+'" style="padding:14px;margin:10px 0;border:1px solid rgba(120,130,160,.22);border-radius:14px;background:rgba(255,255,255,.55)">'+
    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safeTitle+'</strong><strong>UGX '+balance.toLocaleString('en-UG',{maximumFractionDigits:2})+'</strong></div>'+
