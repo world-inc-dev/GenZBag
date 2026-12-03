@@ -10256,7 +10256,7 @@ function renderActivationChannels(){
  const packageItem=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
  const enabledChannels=(activationOptions?.channels||[]).filter(item=>packageItem&&item.currency===packageItem.fee_currency&&['mtn_mobile_money','airtel_money'].includes(item.payment_method));
  const enabledMethods=new Set(enabledChannels.map(item=>item.payment_method));
- const autoRouteAvailable=enabledMethods.size>0;
+ const autoRouteAvailable=enabledMethods.size===2;
  const isUganda=activationOptions?.country_group==='uganda';
  methodsSection.hidden=!packageItem;
  unavailable.hidden=(isUganda?autoRouteAvailable:enabledMethods.size>0)||!packageItem;
@@ -10313,8 +10313,8 @@ function renderActivationInstructions(quote){
  const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
  summary.append(label,detail);body.appendChild(summary);
  const guidance=document.createElement('p');guidance.textContent=mobileMoney
-  ?'Enter your MTN or Airtel number. A payment prompt will be sent to your phone. Approve it to complete payment.'
-  :'Enter your '+network+' number and approve the payment prompt on your phone.';
+  ?'Enter the mobile-money number saved on your GenZBag profile. It must match your registered phone number. A payment prompt will be sent to your phone; approve it to complete payment.'
+  :'Enter your '+network+' number saved on your GenZBag profile. It must match your registered phone number, then approve the payment prompt on your phone.';
  body.appendChild(guidance);
  fxNote.textContent='';fxNote.hidden=true;
  payerPhoneField.hidden=false;
@@ -10323,8 +10323,8 @@ function renderActivationInstructions(quote){
  paymentReference.required=false;
  formTitle.textContent='Enter your phone number';
  formHint.textContent=mobileMoney
-  ?'We will send a payment prompt to this number. Approve it on your phone.'
-  :'A payment prompt will be sent to this number. Approve it on your phone.';
+  ?'Use the same number saved in your GenZBag profile. We will send the approval prompt to it.'
+  :'Use the same number saved in your GenZBag profile. We will send the approval prompt to it.';
  activationSubmit.textContent='Activate Package';
  activationForm.hidden=false;
 }async function loadActivationOptions(force=false){
@@ -10682,6 +10682,10 @@ activationGate?.addEventListener('click',async event=>{
   const chosen=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
   if(!chosen)return;
   renderActivationPackages();
+  if(activationOptions?.country_group!=='uganda'){
+   setActivationStep('methods');
+   return;
+  }
   activationStatusEl.textContent='Preparing your secure payment…';
   updateActivationProgress(3);
   setActivationStep('instructions');
