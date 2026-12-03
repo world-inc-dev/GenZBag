@@ -1,17 +1,9 @@
--- ObPay payout failures must return reserved task funds to the same task ledger.
+-- ObPay payout failures must return task reserves to the task ledger.
 do $migration$
 declare
   v_definition text;
-  v_old text := $old$
-    insert into public.reward_ledger
-      (user_id, entry_type, direction, amount, currency, reference_type, reference_id, idempotency_key, note)
-    values
-      (v_req.user_id, 'withdrawal_reversal', 'credit', v_total, v_req.currency,
-       'withdrawal_request', v_req.id, 'withdrawal-reversal:' || v_req.id::text,
-       'Withdrawal reservation returned after verified ObPay payout failure ' || v_req.id::text)
-    on conflict (idempotency_key) do nothing;
-$old$;
-  v_new text := $new$
+  v_pattern text := 'insert into public.reward_ledger\s+\(user_id, entry_type, direction, amount, currency, reference_type, reference_id, idempotency_key, note\)\s+values\s+\(v_req\.user_id, ''withdrawal_reversal''.*?on conflict \(idempotency_key\) do nothing;';
+  v_replacement text := $replacement$
     if coalesce(v_req.payout_details->>'withdrawal_type','') = 'task' then
       insert into public.reward_ledger
         (user_id, entry_type, direction, amount, currency, task_id, reference_type, reference_id, idempotency_key, note)
@@ -30,15 +22,15 @@ $old$;
          'Withdrawal reservation returned after verified ObPay payout failure ' || v_req.id::text)
       on conflict (idempotency_key) do nothing;
     end if;
-$new$;
+$replacement$;
 begin
-  v_definition := replace(pg_get_functiondef(
+  v_definition := pg_get_functiondef(
     'public.process_obpay_withdrawal_status(text,text,numeric,numeric,numeric,numeric,text,text,text)'::regprocedure
-  ), E'\\r\\n', E'\\n');
-  if position(v_old in v_definition)=0 then
+  );
+  if v_definition !~ v_pattern then
     raise exception 'Expected ObPay withdrawal reversal block was not found; migration stopped safely';
   end if;
-  v_definition := replace(v_definition,v_old,v_new);
+  v_definition := regexp_replace(v_definition,v_pattern,v_replacement,'s');
   execute v_definition;
 end;
 $migration$;
