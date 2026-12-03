@@ -21923,10 +21923,12 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
   const button=event.target&&event.target.closest?event.target.closest('[data-landing-auth]'):null;
   if(!button)return;
   event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
   const mode=button.getAttribute('data-landing-auth')==='signup'?'signup':'login';
   const gate=document.getElementById('authGate');
   if(!gate)return;
-  try{if(typeof setAuthMode==='function')setAuthMode(mode);}catch(error){console.error('Could not prepare authentication form:',error);}
+  if(button.closest('#landingDemoModal')&&typeof closeLandingDemo==='function')closeLandingDemo();
   const dashboard=document.getElementById('dashboard');
   const landing=document.getElementById('publicLanding');
   if(dashboard)dashboard.hidden=true;
@@ -21936,6 +21938,9 @@ html body #dashboard .balance-card strong{display:block!important;margin:0!impor
   gate.style.visibility='visible';
   gate.classList.remove('hidden');
   gate.setAttribute('aria-hidden','false');
+  /* Apply the requested mode last so no older click handler can flip it. */
+  try{if(typeof setAuthMode==='function')setAuthMode(mode);}catch(error){console.error('Could not prepare authentication form:',error);}
+  gate.dataset.authMode=mode;
   const field=document.getElementById(mode==='signup'?'authUsername':'authLoginEmail');
   if(field)setTimeout(()=>field.focus({preventScroll:true}),80);
  },true);
