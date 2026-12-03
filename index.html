@@ -11696,6 +11696,7 @@ async function submitAuth(e){
  e.preventDefault();
  if(!supabaseClient){showAuthMessage('The sign-in service did not load. Refresh and try again.','error');return;}
  const signingUp=authMode==='signup';
+ let signupCreated=false;
  const email=(signingUp?document.getElementById('authEmail'):document.getElementById('authLoginEmail')).value.trim().toLowerCase();
  const password=document.getElementById('authPassword').value;
  authSubmit.disabled=true;
@@ -11732,6 +11733,7 @@ async function submitAuth(e){
    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:meta}});
    if(error)throw error;
    if(!data?.user?.id)throw Error('Supabase did not confirm account creation. Please try again.');
+   signupCreated=true;
    if(data.session){currentMember=data.session.user;markSessionAlive(data.session);}
    await showSignup404Redirect(!!data.session,email);
   }else{
@@ -11758,7 +11760,7 @@ async function submitAuth(e){
   showAuthMessage(error.message||'Authentication failed. Please try again.','error');
  }finally{
   authSubmit.disabled=false;
-  authSubmit.innerHTML=authMode==='signup'?'Create my account <span>→</span>':'Sign in <span>→</span>';
+  authSubmit.innerHTML=signupCreated?'Sign in <span>→</span>':(signingUp?'Create my account <span>→</span>':'Sign in <span>→</span>');
  }
 }
 document.getElementById('forgotPassword').addEventListener('click',()=>{document.getElementById('forgotPasswordPanel').classList.remove('auth-hidden-field');document.getElementById('newPasswordPanel').classList.add('auth-hidden-field');document.getElementById('authForm').classList.add('auth-hidden-field');document.getElementById('authSwitchLine').classList.add('auth-hidden-field');document.getElementById('forgotPassword').classList.add('auth-hidden-field');document.getElementById('resetEmail').value=document.getElementById('authLoginEmail').value.trim();showAuthMessage('');});
