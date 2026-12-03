@@ -43,8 +43,14 @@ jobs:
                   if self.raw_tag == tag.lower():
                       self.raw_tag = None
 
+          import re
           parser = IdCheck()
-          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          markup = Path("index.html").read_text(encoding="utf-8")
+          # Exclude CSS/JavaScript source: HTML-like strings inside scripts are generated UI,
+          # not static elements in the document tree.
+          markup = re.sub(r"<script\\b[^>]*>.*?</script\\s*>", "", markup, flags=re.I | re.S)
+          markup = re.sub(r"<style\\b[^>]*>.*?</style\\s*>", "", markup, flags=re.I | re.S)
+          parser.feed(markup)
           duplicates = [name for name, count in Counter(parser.ids).items() if count > 1]
           if duplicates:
               raise SystemExit("Duplicate HTML IDs: " + ", ".join(duplicates))
