@@ -11,7 +11,7 @@ alter table public.reward_ledger
     'task_reward','task_withdrawal_debit','task_withdrawal_reversal',
     'referral_commission','welcome_bonus','adjustment','withdrawal_debit',
     'withdrawal_reversal','voucher_purchase','client_activation_debit','wallet_topup'
-  ]::text[]);
+  ]::text[]));
 
 create index if not exists reward_ledger_user_task_currency_idx
   on public.reward_ledger(user_id, task_id, currency, created_at)
