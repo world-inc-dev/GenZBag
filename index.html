@@ -2694,6 +2694,12 @@ input, select, textarea {
 #featureWorkspace.withdraw-mode .withdraw-state{background:#edf2fa;color:#586780}
 @media(max-width:420px){#featureWorkspace.withdraw-mode .withdraw-form-card{padding:14px}#featureWorkspace.withdraw-mode .withdraw-input-row{grid-template-columns:1fr 1.12fr}#featureWorkspace.withdraw-mode .withdraw-info-card{padding:13px}#featureWorkspace.withdraw-mode .withdraw-quote{padding:10px}}
 
+/* Ensure the main withdrawal form is visible whenever the Withdraw Balance page is opened. */
+#featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden]){display:block!important;visibility:visible!important}
+#featureWorkspace.withdraw-mode #withdrawalRulesPanel:not([hidden])>.withdraw-form-card:first-of-type:not([hidden]){display:block!important;visibility:visible!important}
+#featureWorkspace.withdraw-mode #withdrawAmountInput{display:block!important;width:100%;min-height:48px;visibility:visible!important}
+#featureWorkspace.withdraw-mode #withdrawRequestButton{display:block!important;width:100%;min-height:46px;margin-top:12px;visibility:visible!important}
+
 /* Final dashboard theme override: the dashboard uses a pale-blue canvas and white cards. */
 #featureWorkspace.withdraw-mode{
   display:block!important;
@@ -11259,7 +11265,17 @@ document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',asy
     learningPanel.querySelector('#genzForexConvert').addEventListener('click',convert);
   }
 
-  document.getElementById('withdrawalRulesPanel').hidden=featureKey!=='withdraw-balance';
+  const withdrawalPanel=document.getElementById('withdrawalRulesPanel');
+  withdrawalPanel.hidden=featureKey!=='withdraw-balance';
+  if(featureKey==='withdraw-balance'){
+   // Always restore the amount-entry form when the member returns to Withdraw.
+   // A prior successful request hides this card while showing the confirmation card.
+   const withdrawalForm=withdrawalPanel.querySelector('.withdraw-form-card');
+   const withdrawalSuccess=document.getElementById('withdrawSuccessCard');
+   if(withdrawalForm)withdrawalForm.hidden=false;
+   if(withdrawalSuccess)withdrawalSuccess.hidden=true;
+   renderWithdrawalQuote();
+  }
   const panelMap={'leaderboard':'leaderboardPanel','pay-client':'payClientPanel','voucher-buy':'voucherBuyPanel','voucher-activate':'voucherActivatePanel','voucher-history':'voucherHistoryPanel','withdraw-history':'withdrawHistoryPanel','welcome-bonus':'referralBonusPanel','deposit':'walletTopupPanel'};
   const isVoucherFeature=['voucher-buy','voucher-activate','voucher-history'].includes(featureKey);
   document.getElementById('voucherTabs').hidden=!isVoucherFeature;
