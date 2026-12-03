@@ -917,6 +917,23 @@ footer {
 @media(max-width:460px){.feature-stat-grid{grid-template-columns:1fr 1fr}.feature-stat-grid>div:last-child{grid-column:1/-1}}
  .activity-toolbar[hidden]{display:none!important}
 
+/* Ensure live sports fixture text stays clearly readable on the navy panel. */
+#genzLearningPanel article,
+#genzLearningPanel article > div,
+#genzLearningPanel article span,
+#genzLearningPanel article label,
+#genzLearningPanel article strong {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  opacity:1 !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.95) !important;
+}
+#genzLearningPanel article select,
+#genzLearningPanel article select option {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+
 /* Compact Pay for Client view: fit the form and key balances in a phone screenshot. */
 #featureWorkspace.pay-client-mode>.feature-detail-panel{margin-top:0;padding:10px;border-radius:13px}
 #featureWorkspace.pay-client-mode .feature-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
