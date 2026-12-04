@@ -1,5 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.0";
+import {
+  isCheckoutLaunchApproved,
+  normalizeUgandaMobileNumber,
+  obPayTransactionStatus,
+} from "./verification.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://world-inc-dev.github.io",
@@ -121,76 +126,62 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // Fail closed: Marketplace collections stay disabled while GenZBag is in test mode.
-  // Keep order-status checks and already-authorized download handling available.
-  if (body.action === "collect") {
-    return json({ error: "Marketplace payment collection is disabled while the platform remains in test mode." }, 503);
-  }
-
-  if (body.action === "download") {
-    if (typeof body.order_id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.order_id)) {
-      return json({ error: "A valid paid order ID is required." }, 400);
-    }
-    const { data: order, error: orderError } = await admin.from("marketplace_orders")
-      .select("id,product_id")
-      .eq("id", body.order_id)
-      .eq("buyer_id", caller.id)
-      .eq("payment_status", "confirmed")
-      .in("fulfillment_status", ["awaiting_delivery", "completed"])
-      .maybeSingle();
-    if (orderError) {
-      console.error("Marketplace download order lookup failed:", orderError.message);
-      return json({ error: "Download access could not be verified." }, 503);
-    }
-    if (!order) return json({ error: "Only a confirmed, paid order can access its digital product." }, 403);
-    const { data: product, error: productError } = await admin.from("marketplace_products")
-      .select("product_type,digital_object_path")
-      .eq("id", order.product_id)
-      .maybeSingle();
-    if (productError) {
-      console.error("Marketplace digital product lookup failed:", productError.message);
-      return json({ error: "Digital download access could not be loaded." }, 503);
-    }
-    if (product?.product_type !== "digital" || !product.digital_object_path) {
-      return json({ error: "This order does not have an available digital download." }, 404);
-    }
-    const { data: signed, error: signedError } = await admin.storage
-      .from("marketplace-digital-products")
-      .createSignedUrl(product.digital_object_path, 300);
-    if (signedError || !signed?.signedUrl) {
-      console.error("Marketplace signed download URL failed:", signedError?.message || "No URL returned.");
-      return json({ error: "The digital download is temporarily unavailable." }, 503);
-    }
-    return json({ ok: true, download_url: signed.signedUrl, expires_in: 300 });
+  if (body.action === "collect" &&
+      !isCheckoutLaunchApproved(
+        Deno.env.get("MARKETPLACE_CHECKOUT_ENABLED"),
+        Deno.env.get("MARKETPLACE_CHECKOUT_LIVE_APPROVED"),
+      )) {
+    return json({ error: "Marketplace checkout is not enabled for live collections yet." }, 503);
   }
 
   async function checkOrder(orderId: string) {
     const { data: order, error: orderError } = await admin.from("marketplace_orders")
-      .select("id,buyer_id,transaction_reference,gross_amount,currency,payment_status,fulfillment_status")
+      .select("id,customer_id,order_number,total_amount,currency,payment_status,status")
       .eq("id", orderId)
-      .eq("buyer_id", callerId)
+      .eq("customer_id", callerId)
       .maybeSingle();
     if (orderError) {
       console.error("Marketplace order lookup failed:", orderError.message);
       return json({ error: "Order status could not be loaded." }, 503);
     }
     if (!order) return json({ error: "Marketplace order not found." }, 404);
-    if (order.payment_status === "confirmed" || order.payment_status === "failed" ||
-        order.payment_status === "disputed" || order.payment_status === "refunded") {
-      return json({
-        ok: true,
-        order_id: order.id,
-        reference: order.transaction_reference,
-        status: order.payment_status,
-        fulfillment_status: order.fulfillment_status,
-      });
+    const { data: payment, error: paymentError } = await admin.from("marketplace_payments")
+      .select("provider_reference,expected_amount,currency,status")
+      .eq("order_id", order.id)
+      .eq("provider", "ObPay")
+      .maybeSingle();
+    if (paymentError) {
+      console.error("Marketplace payment lookup failed:", paymentError.message);
+      return json({ error: "Payment status could not be loaded." }, 503);
+    }
+    if (!payment || typeof payment.provider_reference !== "string") {
+      console.error("Marketplace order has no matching ObPay payment record.");
+      return json({ error: "Payment status could not be loaded." }, 503);
+    }
+    const reference = payment.provider_reference;
+    const responseData = {
+      ok: true,
+      order_id: order.id,
+      order_number: order.order_number,
+      amount: Number(order.total_amount),
+      currency: order.currency,
+      reference,
+      fulfillment_status: order.status,
+    };
+    const paymentStatus = String(payment.status || "").toLowerCase();
+    if (["verified", "failed", "disputed", "refunded"].includes(paymentStatus)) {
+      return json({ ...responseData, status: paymentStatus });
+    }
+    if (!obpaySecret) {
+      console.error("Marketplace status lookup is missing the ObPay API key.");
+      return json({ error: "Marketplace payment checks are temporarily unavailable." }, 503);
     }
 
     let response: Response;
     let responseText: string;
     try {
       const lookup = await fetchWithTimeout(
-        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(order.transaction_reference),
+        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(reference),
         { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
         8000,
       );
@@ -198,118 +189,147 @@ Deno.serve(async (req: Request) => {
       responseText = lookup.bodyText;
     } catch (error) {
       console.warn("Marketplace provider status check failed:", error instanceof Error ? error.message : "Provider unavailable.");
-      return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });
+      return json({ ...responseData, status: "pending", message: "Payment is not confirmed yet. Check again shortly." });
     }
-    let lookupBody: JsonRecord = {};
+    let lookupBody: unknown = {};
     try {
       const parsed: unknown = JSON.parse(responseText);
-      if (isRecord(parsed)) lookupBody = parsed;
-    } catch {
-      return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });
+      lookupBody = parsed;
+    } catch (error) {
+      console.warn("Marketplace provider returned invalid status JSON:", error instanceof Error ? error.message : "Invalid JSON.");
+      return json({ ...responseData, status: "pending", message: "Payment is not confirmed yet. Check again shortly." });
     }
-    const transaction = lookupBody.data;
-    if (!response.ok || lookupBody.success !== true || !isRecord(transaction) ||
-        transaction.reference !== order.transaction_reference || transaction.type !== "collection") {
-      return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });
+    const providerStatus = obPayTransactionStatus(
+      response.ok,
+      lookupBody,
+      reference,
+      Number(payment.expected_amount),
+      String(payment.currency || ""),
+    );
+    if (providerStatus === "pending") {
+      return json({ ...responseData, status: "pending", message: "Payment is not confirmed yet. Check again shortly." });
     }
-    const providerStatus = String(transaction.status || "").toLowerCase();
-    if (!["success", "failed"].includes(providerStatus)) {
-      return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });
-    }
-    const amount = Number(transaction.amount);
-    const currency = String(transaction.currency || "").toUpperCase();
-    const fee = transaction.fee_amount;
-    const net = transaction.net_amount;
-    if (!Number.isSafeInteger(amount) || amount !== Number(order.gross_amount) || currency !== "UGX" ||
-        (providerStatus === "success" && (typeof fee !== "number" || !Number.isSafeInteger(fee) ||
-          typeof net !== "number" || !Number.isSafeInteger(net) || fee < 0 || fee > amount ||
-          net < 0 || net !== amount - fee))) {
-      console.error("ObPay marketplace transaction did not match the stored order.");
-      return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });
-    }
-    const { data: processed, error: processError } = await admin.rpc("process_marketplace_payment_status", {
-      p_reference: order.transaction_reference,
+    const transaction = isRecord(lookupBody) && isRecord(lookupBody.data) ? lookupBody.data : {};
+    const { data: processed, error: processError } = await admin.rpc("process_obpay_marketplace_webhook", {
+      p_reference: reference,
+      p_event: providerStatus === "success" ? "collection.success" : "collection.failed",
       p_status: providerStatus,
-      p_amount: amount,
-      p_provider_fee: typeof fee === "number" ? fee : null,
-      p_currency: currency,
-      p_provider_reference: String(transaction.reference),
+      p_amount: Number(transaction.amount),
+      p_currency: String(transaction.currency || ""),
+      p_provider_transaction_id: String(transaction.id || transaction.transaction_id || reference),
       p_payload_sha256: await sha256Hex(responseText),
-      p_event: "status.check",
     });
     if (processError) {
       console.error("Verified marketplace payment could not be recorded:", processError.message);
       return json({ error: "Verified payment status could not be recorded. Contact support with the payment reference." }, 503);
     }
-    return json({
-      ok: true,
-      order_id: order.id,
-      reference: order.transaction_reference,
-      status: providerStatus === "success" && processed?.outcome === "payment_confirmed_held"
-        ? "confirmed"
-        : providerStatus === "failed" && processed?.outcome === "payment_failed"
-          ? "failed"
-          : "pending",
-      fulfillment_status: providerStatus === "success" ? "awaiting_delivery" : "awaiting_payment",
-    });
+    if (!isRecord(processed) || processed.success !== true ||
+        !["verified", "failed"].includes(String(processed.payment_status || ""))) {
+      console.error("Marketplace provider status returned an unexpected database result.");
+      return json({ error: "Verified payment status could not be recorded. Contact support with the payment reference." }, 503);
+    }
+    return json({ ...responseData, status: processed.payment_status });
   }
 
   if (body.action === "check") {
-    if (!obpaySecret) {
-      console.error("Marketplace status lookup is missing the ObPay API key.");
-      return json({ error: "Marketplace payment checks are temporarily unavailable." }, 503);
-    }
     if (typeof body.order_id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.order_id)) {
       return json({ error: "A valid order ID is required." }, 400);
     }
     return await checkOrder(body.order_id);
   }
 
-  if (body.action !== "collect" || typeof body.product_id !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(body.product_id)) {
-    return json({ error: "A valid product and checkout action are required." }, 400);
+  if (body.action !== "collect" || typeof body.listing_id !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(body.listing_id) ||
+      typeof body.idempotency_key !== "string" ||
+      !/^[A-Za-z0-9._:-]{16,100}$/.test(body.idempotency_key) ||
+      typeof body.quantity !== "number" || !Number.isSafeInteger(body.quantity) ||
+      body.quantity < 1 || body.quantity > 20) {
+    return json({ error: "A valid listing, quantity and checkout key are required." }, 400);
   }
   if (!obpaySecret) {
     console.error("Marketplace collection is missing the ObPay API key.");
     return json({ error: "Marketplace payments are temporarily unavailable." }, 503);
   }
-  const payerPhone = String(body.payer_phone || "").trim();
-  if (payerPhone.replace(/[^0-9]/g, "").length < 9 || payerPhone.replace(/[^0-9]/g, "").length > 12) {
+  const payerPhone = normalizeUgandaMobileNumber(body.payer_phone);
+  if (!payerPhone) {
     return json({ error: "Enter a valid Uganda mobile-money number." }, 400);
   }
 
-  const fulfillmentDetails = isRecord(body.fulfillment_details) ? body.fulfillment_details : {};
-  const { data: intent, error: intentError } = await callerClient.rpc("marketplace_create_order_intent", {
-    p_product_id: body.product_id,
-    p_fulfillment_details: fulfillmentDetails,
+  const { data: listing, error: listingError } = await admin.from("marketplace_listings")
+    .select("listing_type,status,currency")
+    .eq("id", body.listing_id)
+    .maybeSingle();
+  if (listingError) {
+    console.error("Marketplace listing lookup failed:", listingError.message);
+    return json({ error: "This listing could not be checked for checkout." }, 503);
+  }
+  if (!listing || listing.status !== "approved" || listing.currency !== "UGX") {
+    return json({ error: "This listing is not available for Uganda mobile-money checkout." }, 400);
+  }
+  let shippingDetails: JsonRecord = {};
+  if (listing.listing_type === "physical") {
+    const rawShipping = isRecord(body.shipping_details) ? body.shipping_details : {};
+    const recipientName = typeof rawShipping.recipient_name === "string"
+      ? rawShipping.recipient_name.trim()
+      : "";
+    const address = typeof rawShipping.address === "string"
+      ? rawShipping.address.trim()
+      : "";
+    const district = typeof rawShipping.district === "string"
+      ? rawShipping.district.trim()
+      : "";
+    const deliveryPhone = normalizeUgandaMobileNumber(rawShipping.contact_phone);
+    if (recipientName.length < 2 || recipientName.length > 100 || address.length < 10 ||
+        address.length > 500 || district.length < 2 || district.length > 100 || !deliveryPhone) {
+      return json({ error: "Complete valid delivery details for this physical listing." }, 400);
+    }
+    shippingDetails = {
+      recipient_name: recipientName,
+      address,
+      district,
+      contact_phone: deliveryPhone,
+    };
+  }
+
+  const paymentReference = "GB-MP-" + crypto.randomUUID().toUpperCase();
+  const { data: intent, error: intentError } = await admin.rpc("marketplace_create_checkout", {
+    p_customer_id: callerId,
+    p_listing_id: body.listing_id,
+    p_quantity: body.quantity,
+    p_idempotency_key: body.idempotency_key,
+    p_payment_reference: paymentReference,
+    p_shipping_details: shippingDetails,
   });
-  if (intentError || !intent?.success) {
-    return json({ error: intentError?.message || "Marketplace order could not be created." }, 400);
+  if (intentError) {
+    console.error("Marketplace checkout order creation failed:", intentError.message);
+    return json({ error: "Marketplace order could not be created. Check the listing details and try again." }, 400);
   }
-  if (intent.existing) {
-    return json({
-      ok: true,
-      status: "pending",
-      order_id: intent.order_id,
-      reference: intent.reference,
-      message: "A payment for this product is already pending. Check its status before trying again.",
-    });
+  if (!isRecord(intent) || intent.success !== true ||
+      typeof intent.order_id !== "string" || typeof intent.payment_reference !== "string" ||
+      !Number.isSafeInteger(Number(intent.amount)) || Number(intent.amount) <= 0 ||
+      typeof intent.currency !== "string" || typeof intent.order_number !== "string") {
+    console.error("Marketplace checkout RPC returned an invalid order intent.");
+    return json({ error: "Marketplace order could not be prepared safely." }, 503);
   }
+  const orderId = intent.order_id;
+  const reference = intent.payment_reference;
+  const amount = Number(intent.amount);
+  const currency = intent.currency;
+  const orderNumber = intent.order_number;
+  if (intent.existing === true) return await checkOrder(orderId);
 
   const { data: profile, error: profileError } = await admin.from("profiles")
     .select("username,contact_email")
     .eq("id", caller.id)
     .maybeSingle();
   if (profileError) {
-    console.error("Marketplace payer lookup failed:", profileError.message);
-    return json({ ok: true, status: "pending", order_id: intent.order_id, reference: intent.reference,
-      message: "The payment order was created but could not be started. Check its status before retrying." }, 202);
+    console.warn("Marketplace payer profile lookup failed; using authenticated account details:", profileError.message);
   }
 
   let response: Response;
   let result: JsonRecord = {};
   try {
-    response = await fetch("https://obpay.online/api/public/v1/collect", {
+    const collection = await fetchWithTimeout("https://obpay.online/api/public/v1/collect", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + obpaySecret,
@@ -317,22 +337,23 @@ Deno.serve(async (req: Request) => {
         Accept: "application/json",
       },
       body: JSON.stringify({
-        reference: intent.reference,
-        currency: "UGX",
-        amount: Number(intent.amount),
+        reference,
+        currency,
+        amount,
         phone_number: payerPhone,
         customer_name: String(profile?.username || caller.user_metadata?.username || "GenZBag Marketplace Buyer"),
         customer_email: String(profile?.contact_email || caller.email || ""),
         callback_url: url.replace(/\/+$/, "") + "/functions/v1/obpay-webhook",
         description: "GenZBag Marketplace order",
-        metadata: { marketplace_order_id: intent.order_id, user_id: caller.id },
+        metadata: { marketplace_order_id: orderId, user_id: caller.id },
       }),
-    });
-    const parsed: unknown = await response.json().catch(() => ({}));
+    }, 12_000);
+    response = collection.response;
+    const parsed: unknown = JSON.parse(collection.bodyText || "{}");
     if (isRecord(parsed)) result = parsed;
   } catch (error) {
     console.warn("Marketplace collection response was not received:", error instanceof Error ? error.message : "Provider unavailable.");
-    return json({ ok: true, status: "pending", order_id: intent.order_id, reference: intent.reference,
+    return json({ ok: true, status: "pending", order_id: orderId, order_number: orderNumber, amount, currency, reference,
       message: "Payment status is uncertain. Check this order; do not start a second payment." }, 202);
   }
 
@@ -340,30 +361,22 @@ Deno.serve(async (req: Request) => {
     console.warn("ObPay marketplace collection was not confirmed:", response.status, result.error || "Provider response was inconclusive.");
     if (response.status >= 400 && response.status < 500 &&
         ![408, 409, 425, 429].includes(response.status) && result.success === false) {
-      const { data: rejected, error: rejectError } = await admin.rpc("record_marketplace_collection_rejection", {
-        p_reference: intent.reference,
-        p_http_status: response.status,
-        p_payload_sha256: await sha256Hex(JSON.stringify(result)),
-      });
-      if (rejectError) {
-        console.error("Definitive marketplace collection rejection could not be recorded:", rejectError.message);
-        return json({ ok: true, status: "pending", order_id: intent.order_id, reference: intent.reference,
-          message: "The provider rejected the request, but the result could not be safely recorded. Check this order before retrying." }, 202);
-      }
-      if (rejected?.outcome === "provider_rejected") {
-        return json({ ok: true, status: "failed", order_id: intent.order_id, reference: intent.reference,
-          message: "The provider rejected this payment request. No payment was confirmed." });
-      }
+      return await checkOrder(orderId);
     }
-    return json({ ok: true, status: "pending", order_id: intent.order_id, reference: intent.reference,
+    return json({ ok: true, status: "pending", order_id: orderId, order_number: orderNumber, amount, currency, reference,
       message: "Payment status is being checked. Check this order before trying again." }, 202);
   }
   return json({
     ok: true,
     status: "pending",
-    order_id: intent.order_id,
-    reference: intent.reference,
+    order_id: orderId,
+    order_number: orderNumber,
+    amount,
+    currency,
+    reference,
     prompt_sent: isRecord(result.data) && result.data.prompt_sent === true,
-    message: String(isRecord(result.data) ? result.data.message || "Approve the payment prompt on your phone." : "Approve the payment prompt on your phone."),
+    message: isRecord(result.data) && result.data.prompt_sent === true
+      ? String(result.data.message || "Approve the payment prompt on your phone.")
+      : "Payment request accepted. Check your phone and verify the status before trying again.",
   });
 });

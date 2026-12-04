@@ -1,4 +1,4 @@
-const CACHE_NAME = 'genzbag-shell-v48';
+const CACHE_NAME = 'genzbag-shell-v49';
 const BASE_URL = new URL('./', self.location.href);
 const SHELL_URLS = [
   BASE_URL.href,
@@ -28,25 +28,34 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Always prefer the current deployed site files. The cache is an offline fallback only.
+  const refresh = fetch(request, { cache: 'no-store' }).then(response => {
+    if (response && response.ok) {
+      return caches.open(CACHE_NAME)
+        .then(cache => cache.put(request, response.clone()))
+        .catch(error => {
+          console.warn('[GenZBag] Cache write failed.', error);
+        })
+        .then(() => response);
+    }
+    return response;
+  });
+  event.waitUntil(refresh.then(() => undefined).catch(error => {
+    console.warn('[GenZBag] Cache refresh failed.', error);
+  }));
   event.respondWith(
-    fetch(request, { cache: 'no-store' })
-      .then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          event.waitUntil(
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy))
-          );
-        }
-        return response;
-      })
-      .catch(async () => {
+    (async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      try {
+        return await refresh;
+      } catch {
         const cached = await caches.match(request);
         if (cached) return cached;
         if (request.mode === 'navigate') {
           return (await caches.match(BASE_URL.href)) || Response.error();
         }
         return Response.error();
-      })
+      }
+    })()
   );
 });

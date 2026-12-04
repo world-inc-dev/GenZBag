@@ -6,6 +6,29 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(v,c)=>new Intl.NumberFormat('en-UG',{maximumFractionDigits:0}).format(Number(v||0))+' '+(c||'UGX');
 let user=null,categories=[],allListings=[],seller=null,activeCategory='all',activeListingType='all';
+function readCheckoutState(key){
+ try{
+  const state=JSON.parse(sessionStorage.getItem(key)||'null');
+  return state&&typeof state.idempotencyKey==='string'&&typeof state.orderId==='string'?state:null;
+ }catch(error){
+  console.warn('Marketplace checkout state could not be restored:',error);
+  return null;
+ }
+}
+function saveCheckoutState(form){
+ try{
+  sessionStorage.setItem(form.dataset.marketStorageKey,JSON.stringify({
+   idempotencyKey:form.dataset.marketIdempotencyKey,
+   orderId:form.dataset.marketOrderId
+  }));
+ }catch(error){
+  console.warn('Marketplace checkout state could not be saved:',error);
+ }
+}
+function clearCheckoutState(form){
+ try{sessionStorage.removeItem(form.dataset.marketStorageKey);}
+ catch(error){console.warn('Marketplace checkout state could not be cleared:',error);}
+}
 function msg(id,value,error=false){const el=$(id);if(el){el.textContent=value||'';el.style.color=error?'#a12e36':'#315b45';}}
 function categoryMarkup(){const host=$('marketCategories');if(!host)return;host.innerHTML='<button type="button" class="market-chip '+(activeCategory==='all'?'active':'')+'" data-market-cat="all">All</button>'+categories.map(c=>'<button type="button" class="market-chip '+(activeCategory===c.id?'active':'')+'" data-market-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('');$('marketCategoryCount').textContent=categories.length+' categories';}
 function renderListings(){
@@ -125,18 +148,27 @@ $('marketListings')?.addEventListener('click',e=>{
  const existing=card.querySelector('[data-market-checkout-form]');
  if(existing){existing.remove();button.textContent='Buy now';return;}
  const isPhysical=button.dataset.marketType==='physical';
+ const storageKey='genzbag.market-checkout.'+button.dataset.marketBuy;
+ const pendingCheckout=readCheckoutState(storageKey);
  const form=document.createElement('form');
  form.className='market-panel market-checkout-inline';
  form.setAttribute('data-market-checkout-form',button.dataset.marketBuy);
+ form.dataset.marketStorageKey=storageKey;
+ form.dataset.marketIdempotencyKey=pendingCheckout?.idempotencyKey||crypto.randomUUID();
+ form.dataset.marketOrderId=pendingCheckout?.orderId||'';
  form.style.cssText='display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid #dce5de;border-radius:14px;background:rgba(255,255,255,.94)';
  const shippingFields=isPhysical?'<fieldset style="display:grid;gap:9px;border:1px solid #dce5de;border-radius:10px;padding:10px"><legend style="font-size:12px;font-weight:800">Delivery details</legend><label style="display:grid;gap:5px;font-size:12px">Recipient name<input name="recipient_name" required maxlength="100" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Full delivery address<textarea name="address" required minlength="10" maxlength="500" rows="2" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></textarea></label><label style="display:grid;gap:5px;font-size:12px">District / city<input name="district" required minlength="2" maxlength="100" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Delivery contact number<input name="contact_phone" type="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label></fieldset>':'';
- form.innerHTML='<strong>Secure checkout</strong><label style="display:grid;gap:5px;font-size:12px">Mobile-money number<input name="payer_phone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label>'+shippingFields+'<button class="market-button" type="submit">Continue</button><p class="market-muted" data-market-checkout-status role="status">Payment is confirmed only after provider verification. Checkout may be paused during validation.</p>';
+ form.innerHTML='<strong>Secure checkout</strong><label style="display:grid;gap:5px;font-size:12px">Mobile-money number<input name="payer_phone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX or +2567XXXXXXXX" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label><label style="display:grid;gap:5px;font-size:12px">Quantity<input name="quantity" type="number" min="1" max="20" step="1" value="1" required style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;color:#171717"></label>'+shippingFields+'<button class="market-button" type="submit">Continue</button><div class="market-muted" data-market-checkout-status role="status">Payment is confirmed only after provider verification. Do not retry an unconfirmed request.</div><button class="market-button" type="button" data-market-check hidden>Check payment status</button>';
+ if(pendingCheckout?.orderId){
+  form.querySelector('[data-market-check]').hidden=false;
+  form.querySelector('[data-market-checkout-status]').textContent='An order is already pending. Check its payment status before starting another payment.';
+ }
  card.appendChild(form);button.textContent='Close checkout';
 });
 $('marketListings')?.addEventListener('submit',async e=>{
  const form=e.target.closest('[data-market-checkout-form]');if(!form)return;
  e.preventDefault();
- const button=form.querySelector('button[type="submit"]'),status=form.querySelector('[data-market-checkout-status]');
+ const button=form.querySelector('button[type="submit"]'),status=form.querySelector('[data-market-checkout-status]'),checkButton=form.querySelector('[data-market-check]');
  const phone=form.elements.payer_phone.value.trim(),quantity=Number(form.elements.quantity.value);
  if(!/^(?:\+?256|0)?[0-9]{9,12}$/.test(phone)){status.textContent='Enter a valid mobile-money number.';return;}
  if(!Number.isInteger(quantity)||quantity<1||quantity>20){status.textContent='Quantity must be between 1 and 20.';return;}
@@ -151,17 +183,75 @@ $('marketListings')?.addEventListener('submit',async e=>{
   }
  }
  button.disabled=true;button.textContent='Starting secure checkout…';status.textContent='Creating your order securely…';
+ saveCheckoutState(form);
  try{
   const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{
-   listing_id:form.dataset.marketCheckoutForm,quantity,payer_phone:phone,shipping_details:shipping,idempotency_key:crypto.randomUUID()
+   action:'collect',listing_id:form.dataset.marketCheckoutForm,quantity,payer_phone:phone,shipping_details:shipping,
+   idempotency_key:form.dataset.marketIdempotencyKey||crypto.randomUUID()
   }});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Checkout could not be started.');
-  status.textContent=(data.message||'Check your phone for the payment prompt.')+' Order '+(data.order_number||'pending')+' · '+money(data.amount,data.currency)+' · Reference '+data.reference+'. Your order is confirmed only after payment verification.';
-  button.textContent=data.status==='verified'?'Payment verified':'Payment pending';await loadMine();
+  if(data.order_id){form.dataset.marketOrderId=data.order_id;saveCheckoutState(form);}
+  status.textContent=(data.message||'Check your phone for the payment prompt.')+' Order '+(data.order_number||'pending')+' · '+money(data.amount,data.currency)+' · Reference '+data.reference+'.';
+  if(data.status==='verified'){
+   button.disabled=true;button.textContent='Payment verified';
+   if(checkButton)checkButton.hidden=true;
+   clearCheckoutState(form);
+   await loadMine();
+  }else if(data.status==='failed'){
+   button.disabled=false;button.textContent='Try again';
+   form.dataset.marketIdempotencyKey=crypto.randomUUID();form.dataset.marketOrderId='';
+   clearCheckoutState(form);
+   if(checkButton)checkButton.hidden=true;
+   await loadMine();
+  }else{
+   button.disabled=true;button.textContent='Payment pending';
+   if(checkButton&&form.dataset.marketOrderId)checkButton.hidden=false;
+  }
  }catch(error){
   status.textContent=error.message||'Checkout could not be completed. Please try again.';
   button.disabled=false;button.textContent='Try again';
+ }
+});
+
+$('marketListings')?.addEventListener('click',async e=>{
+ const checkButton=e.target.closest('[data-market-check]');if(!checkButton)return;
+ const form=checkButton.closest('[data-market-checkout-form]');
+ const status=form?.querySelector('[data-market-checkout-status]');
+ if(!form||!status||!form.dataset.marketOrderId)return;
+ const lastCheck=Number(form.dataset.marketCheckAt||0);
+ if(Date.now()-lastCheck<5000)return;
+ form.dataset.marketCheckAt=String(Date.now());
+ checkButton.disabled=true;checkButton.textContent='Checking…';
+ try{
+  const {data,error}=await sb.functions.invoke('marketplace-checkout',{body:{action:'check',order_id:form.dataset.marketOrderId}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'Payment status could not be checked.');
+  if(data.status==='verified'){
+   status.textContent='Payment verified for order '+(data.order_number||'')+'. Your order is now being processed.';
+   checkButton.hidden=true;
+   clearCheckoutState(form);
+   const submitButton=form.querySelector('button[type="submit"]');
+   submitButton.disabled=true;submitButton.textContent='Payment verified';
+   await loadMine();
+  }else if(data.status==='failed'){
+   status.textContent='The provider reports this request failed. You can safely try again.';
+   form.dataset.marketIdempotencyKey=crypto.randomUUID();form.dataset.marketOrderId='';
+   clearCheckoutState(form);
+   checkButton.hidden=true;
+   const submitButton=form.querySelector('button[type="submit"]');
+   submitButton.disabled=false;submitButton.textContent='Try again';
+   await loadMine();
+  }else if(['disputed','refunded'].includes(data.status)){
+   status.textContent='This payment needs support review. Do not submit another payment.';
+   checkButton.hidden=true;
+  }else{
+   status.textContent=data.message||'Payment is not confirmed yet. Check again shortly.';
+   checkButton.disabled=false;checkButton.textContent='Check payment status';
+  }
+ }catch(error){
+  status.textContent=error.message||'Payment status could not be checked. Try again shortly.';
+  checkButton.disabled=false;checkButton.textContent='Check payment status';
  }
 });
 
