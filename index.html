@@ -10511,9 +10511,15 @@ function renderDashboardActivationStatus(record,error,country,pricing){
  const status=String(record?.status||'not_submitted').toLowerCase();
  if(status==='verified'){
   const amount=Number(record?.amount),currency=String(record?.currency||'');
+  const activationPackage=Array.isArray(pricing?.packages)
+   ?pricing.packages.find(item=>String(item?.package_code||'').toLowerCase()==='activation')
+   :null;
+  const currentFee=Number(activationPackage?.fee_amount),currentCurrency=String(activationPackage?.fee_currency||'');
   element.textContent=Number.isFinite(amount)&&amount>0&&currency
    ?'ACTIVATION · '+formatActivationPrice(amount,currency)
-   :'ACTIVATION · Amount unavailable';
+   :Number.isFinite(currentFee)&&currentFee>0&&currentCurrency
+    ?'ACTIVATION · Current fee '+formatActivationPrice(currentFee,currentCurrency)
+    :'ACTIVATION · Verified';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
