@@ -10518,7 +10518,7 @@ function renderDashboardActivationStatus(record,error,country,pricing){
   element.textContent=Number.isFinite(amount)&&amount>0&&currency
    ?'ACTIVATION · '+formatActivationPrice(amount,currency)
    :Number.isFinite(currentFee)&&currentFee>0&&currentCurrency
-    ?'ACTIVATION · Current fee '+formatActivationPrice(currentFee,currentCurrency)
+    ?'ACTIVATION · Fee '+formatActivationPrice(currentFee,currentCurrency)
     :'ACTIVATION · Verified';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
