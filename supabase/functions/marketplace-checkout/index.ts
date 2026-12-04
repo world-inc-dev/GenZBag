@@ -73,6 +73,7 @@ Deno.serve(async (req: Request) => {
   const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
   const caller = callerData?.user;
   if (callerError || !caller) return json({ error: "Your session is invalid. Sign in again." }, 401);
+  const callerId = caller.id;
 
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -152,7 +153,7 @@ Deno.serve(async (req: Request) => {
     const { data: order, error: orderError } = await admin.from("marketplace_orders")
       .select("id,buyer_id,transaction_reference,gross_amount,currency,payment_status,fulfillment_status")
       .eq("id", orderId)
-      .eq("buyer_id", caller.id)
+      .eq("buyer_id", callerId)
       .maybeSingle();
     if (orderError) {
       console.error("Marketplace order lookup failed:", orderError.message);
