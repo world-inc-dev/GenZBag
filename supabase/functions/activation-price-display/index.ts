@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
     const { data: packages, error: packageError } = await admin.from("activation_package_prices")
       .select("package_code,fee_amount,fee_currency")
       .eq("country_group", countryGroup)
-      .eq("package_code", "basic")
+      .eq("package_code", "activation")
       .order("fee_amount", { ascending: true });
     if (packageError || !packages?.length) return json({ error: "Membership prices are temporarily unavailable." }, 503);
 

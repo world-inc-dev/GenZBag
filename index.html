@@ -8968,7 +8968,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    </div>
    <ol class="landing-steps">
     <li><span>01</span><div><h3>Create your account</h3><p>Register with your username, email address and phone number. Keep your details accurate and secure.</p></div></li>
-    <li><span>02</span><div><h3>Review and complete activation</h3><p>For Uganda, the one-time activation fee is UGX 18,000. Review the amount and payment instructions before you choose to proceed.</p></div></li>
+    <li><span>02</span><div><h3>Review and complete activation</h3><p>Your country’s current activation fee is loaded from GenZBag’s database and shown before you choose a payment method.</p></div></li>
     <li><span>03</span><div><h3>Explore GenZBag</h3><p>Browse marketplace listings, check seller opportunities and explore the digital activities available to your account.</p></div></li>
    </ol>
   </section>
@@ -9064,7 +9064,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 <small>Use 4–20 letters or numbers.</small><span class="field-availability" id="usernameAvailability" aria-live="polite"></span></label>
 <div class="auth-field auth-hidden-field" id="signupExtra">
 <div class="genz-signup-group"><label for="authEmail" class="auth-field-label">Email address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"><span class="field-availability" id="emailAvailability" aria-live="polite"></span></div>
-<div class="genz-signup-group"><label for="authCountry" class="auth-field-label">Country</label><select id="authCountry" aria-label="Country" required><option value="Uganda" selected>Uganda</option></select><small id="signupActivationFee">Activation fee: UGX 18,000</small></div>
+<div class="genz-signup-group"><label for="authCountry" class="auth-field-label">Country</label><select id="authCountry" aria-label="Country" required><option value="Uganda" selected>Uganda</option></select><small id="signupActivationFee">Your activation fee will be confirmed before payment.</small></div>
 <div class="genz-signup-group"><label for="authPhone" class="auth-field-label">Phone number</label><div class="auth-phone-row"><select id="authPhoneCode" aria-label="Country calling code"><option value="+256" selected>🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+257">🇧🇮 +257</option><option value="+243">🇨🇩 +243</option><option value="+211">🇸🇸 +211</option><option value="+252">🇸🇴 +252</option><option value="+251">🇪🇹 +251</option><option value="+253">🇩🇯 +253</option><option value="+291">🇪🇷 +291</option><option value="+249">🇸🇩 +249</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option><option value="+233">🇬🇭 +233</option></select><input id="authPhone" type="tel" autocomplete="tel-national" placeholder="712 345 678" inputmode="tel"></div><span class="field-availability" id="phoneAvailability" aria-live="polite"></span></div>
 </div>
 <label class="auth-field auth-hidden-field" id="loginIdentifierWrap" for="authLoginEmail">Email address or username<input id="authLoginEmail" type="text" autocomplete="username" placeholder="Email address or username"></label>
@@ -9298,7 +9298,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
 
     <div class="welcome-financials">
       <div class="profit-box"><small>NET PROFITS</small><strong id="dashboardNetProfitsValue">—</strong></div>
-      <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">BASIC · UGX 18,000</strong></div>
+      <div class="expenses-card" aria-live="polite"><small class="expenses-title">ACTIVATION</small><strong class="expenses-value" id="dashboardActivationStatusValue">Not activated</strong></div>
     </div>
 
   </section>
@@ -9899,7 +9899,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     </div>
     <div id="withdrawalRulesPanel" class="withdrawal-page" hidden>
       <header class="withdraw-page-heading"><div><span class="withdraw-page-kicker">GENZBAG WALLET</span><h2>Withdraw Funds</h2><p>Request a secure mobile-money payout.</p></div><span class="withdraw-heading-icon">↗</span></header>
-       <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your Available Balance of <strong id="withdrawWarningBalance">UGX 0</strong> must cover the minimum payout of <strong>UGX 21,000</strong> plus its 2.5% service fee (minimum total UGX 21,525). Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
+       <div class="withdraw-warning" id="withdrawBalanceWarning" role="status"><span class="withdraw-warning-icon">!</span><p>Your Available Balance of <strong id="withdrawWarningBalance">UGX 0</strong> must cover a gross withdrawal request of at least <strong>UGX 21,000</strong>. The 2.5% fee is taken from that request; the remaining 97.5% is sent to you. Spend-only wallet top-ups do not qualify for withdrawal.</p></div>
       <div class="withdraw-form-card">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">MOBILE MONEY</span><h3>Amount to Withdraw (UGX)</h3></div><span class="withdraw-live-pill">SECURE</span></div>
         <label class="withdraw-amount-field"><span class="withdraw-currency-label">UGX</span><input id="withdrawAmountInput" type="number" min="21000" step="1" inputmode="numeric" placeholder="Enter amount.."></label>
@@ -9917,7 +9917,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <p id="withdrawEligibilityStatus" class="withdraw-status-line">Sign in to check eligibility.</p>
         <div class="withdraw-qualification"><span>Active direct referrals</span><strong id="withdrawDirectActiveCount">0 / 3</strong><small>3 active direct referrals are required.</small></div>
         <button class="activity-btn" id="withdrawRequestButton" type="button" disabled>➤ &nbsp; Submit Withdrawal Request</button>
-        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">The 2.5% GenZBag service fee is charged separately from Available Balance, so it does not reduce the requested payout amount. Any ObPay provider fee is separate and may affect the final amount received. Requests remain under manual review until automatic payouts are enabled.</p>
+        <p id="withdrawRequestMessage" class="withdraw-small-note" role="status">The 2.5% GenZBag fee is calculated from your gross request and deducted from it. The net amount is sent to you; no extra service fee is deducted from your balance. Any ObPay provider fee is separate. Requests remain under manual review until automatic payouts are enabled.</p>
       </div>
       <section class="withdraw-form-card" id="taskWithdrawalPanel" style="margin-top:18px">
         <div class="withdraw-section-title"><div><span class="withdraw-eyebrow">TASK EARNINGS · SEPARATE PAYOUTS</span><h3>Withdraw by Task</h3></div><span class="withdraw-live-pill">UGX 230,000 MINIMUM</span></div>
@@ -9925,7 +9925,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
         <div id="taskWithdrawalBalances" aria-live="polite"><p class="withdraw-status-line">Loading your task earnings…</p></div>
       </section>
       <div class="withdraw-info-card"><span>WALLET BALANCE</span><strong id="withdrawAvailableBalance">UGX 0</strong></div>
-      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM WITHDRAWAL</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>WITHDRAWAL FEE</span><strong>2.5%</strong></div></div>
+      <div class="withdraw-info-grid"><div class="withdraw-info-card"><span>MINIMUM GROSS REQUEST</span><strong>UGX 21,000</strong></div><div class="withdraw-info-card"><span>FEE FROM GROSS REQUEST</span><strong>2.5%</strong></div></div>
       <div class="withdraw-safety-card"><span class="withdraw-safety-icon">🔒</span><div><h3>Safety Note</h3><p>Funds will be sent to <strong id="withdrawSafetyPhone">the mobile-money number you enter above</strong>. Ensure this number is correct — payments to the wrong number cannot be reversed.</p></div></div>
       <section id="withdrawSuccessCard" class="withdraw-success-card" role="status" aria-live="polite" hidden>
         <div class="withdraw-success-heading"><span class="withdraw-success-check">✓</span><h3>Withdrawal Initiated Successfully</h3></div>
@@ -9939,11 +9939,11 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
     <div id="payClientPanel" class="feature-detail-panel" hidden>
       <div class="feature-stat-grid">
         <div><small>AVAILABLE BALANCE</small><strong id="clientAccountBalance">UGX 0</strong></div>
-        <div><small>ACTIVATION FEE</small><strong>UGX 18,000</strong></div>
+        <div><small>ACTIVATION FEE</small><strong id="clientActivationFee">Loading database price…</strong></div>
         <div><small>COUNTRY</small><strong>Uganda</strong></div>
       </div>
       <h3>Pay for a Downline Client</h3>
-      <p>Enter any amount toward your direct downline member’s UGX 18,000 activation fee. You can pay in instalments. The account activates automatically when the full fee is covered.</p>
+      <p>Enter any amount toward your direct downline member’s database-configured Uganda activation fee. You can pay in instalments. The account activates automatically when the full fee is covered.</p>
       <label class="feature-field">Client Username<input id="payClientUsername" type="text" maxlength="60" autocomplete="off" placeholder="Enter direct downline username"></label>
       <label class="feature-field">Amount to Pay (UGX)<input id="payClientAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter any amount"></label>
       <div class="feature-calculated" id="payClientBalanceHint">Available balance: UGX 0 · Maximum payment depends on the client's remaining fee.</div>
@@ -9953,10 +9953,10 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
       <div class="table-responsive"><table class="feature-table"><thead><tr><th>#</th><th>Username</th><th>Paid</th><th>Remaining</th><th>Status</th></tr></thead><tbody id="payClientHistoryRows"><tr><td colspan="5">No client payments yet.</td></tr></tbody></table></div>
     </div>
     <div id="voucherBuyPanel" class="feature-detail-panel" hidden>
-      <div class="feature-stat-grid"><div><small>ACCOUNT BALANCE</small><strong id="voucherAccountBalance">UGX 0</strong></div><div><small>VOUCHER BALANCE</small><strong id="voucherAvailableCount">0 vouchers</strong></div><div><small>REFERENCE COST PER VOUCHER</small><strong>UGX 18,000</strong></div></div>
-      <h3>Purchase Vouchers</h3><p>Activation Country: Uganda. Each voucher costs UGX 18,000 and is deducted from your available wallet balance.</p>
+      <div class="feature-stat-grid"><div><small>ACCOUNT BALANCE</small><strong id="voucherAccountBalance">UGX 0</strong></div><div><small>VOUCHER BALANCE</small><strong id="voucherAvailableCount">0 vouchers</strong></div><div><small>COST PER VOUCHER</small><strong id="voucherUnitFee">Loading database price…</strong></div></div>
+      <h3>Purchase Vouchers</h3><p>Activation Country: Uganda. The database-configured Uganda activation fee is deducted from your available wallet balance.</p>
       <label class="feature-field">Number of Vouchers<input id="voucherQuantity" type="number" min="1" max="20" step="1" value="1"></label>
-      <p id="voucherPurchaseTotal" class="feature-calculated">Total: UGX 18,000</p>
+      <p id="voucherPurchaseTotal" class="feature-calculated">Total: loading database price…</p>
       <button class="activity-btn" id="voucherPurchaseButton" type="button">Purchase Vouchers</button><p id="voucherPurchaseMessage" class="activity-note" role="status">Vouchers are issued instantly after a successful wallet deduction. Maximum 20 per purchase.</p>
     </div>
     <div id="voucherActivatePanel" class="feature-detail-panel" hidden>
@@ -10135,7 +10135,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   <h2 id="voucherCelebrationTitle">Congratulations!</h2>
   <p>You have successfully activated</p>
   <div class="voucher-celebration-user" id="voucherCelebrationUsername">@username</div>
-  <div class="voucher-celebration-amount"><small>ACTIVATION AMOUNT</small><strong id="voucherCelebrationAmount">UGX 18,000</strong></div>
+  <div class="voucher-celebration-amount"><small>ACTIVATION AMOUNT</small><strong id="voucherCelebrationAmount">—</strong></div>
   <p>Your voucher has been redeemed successfully.</p>
   <button type="button" class="voucher-celebration-close" id="voucherCelebrationClose">Continue</button>
  </div>
@@ -10244,12 +10244,48 @@ async function showDashboard(){
  finally{dashboardEntryPromise=null;}
 }
 function requireAuth(){const dashboard=document.getElementById('dashboard');if(dashboard)dashboard.hidden=true;if(publicLanding)publicLanding.hidden=true;setPublicShellInert(true);hideActivationGate();document.documentElement.classList.remove('genz-app-booting');authGate.style.visibility='';authGate.classList.remove('hidden');}
-const ACTIVATION_FEE_UGANDA=18000;
 function normalizeCountryName(country){return String(country||'').trim().toLowerCase();}
 function updateSignupActivationFee(){
  const feeLabel=document.getElementById('signupActivationFee');
  if(!feeLabel)return;
- feeLabel.textContent='One-time activation fee: UGX 18,000. Your secure server quote confirms the amount for your country.';
+ feeLabel.textContent='Your country’s activation fee will be confirmed from the database before payment.';
+}
+let ugandaActivationConfig=null,ugandaActivationConfigPromise=null;
+async function loadUgandaActivationConfig(forceRefresh=false){
+ if(forceRefresh)ugandaActivationConfig=null;
+ if(!forceRefresh&&ugandaActivationConfig)return ugandaActivationConfig;
+ if(ugandaActivationConfigPromise)return ugandaActivationConfigPromise;
+ if(!supabaseClient)throw Error('Activation pricing is unavailable until you sign in.');
+ ugandaActivationConfigPromise=(async()=>{
+  const {data,error}=await supabaseClient.rpc('resolve_activation_config',{p_country_code:'UG'});
+  if(error)throw Error('Uganda activation pricing could not be loaded: '+error.message);
+  const config=Array.isArray(data)?data[0]:data;
+  const fee=Number(config?.fee_amount);
+  if(!config?.package_code||!Number.isFinite(fee)||fee<=0||config.fee_currency!=='UGX')
+   throw Error('Uganda activation pricing is unavailable.');
+  ugandaActivationConfig=config;
+  return config;
+ })().finally(()=>{ugandaActivationConfigPromise=null;});
+ return ugandaActivationConfigPromise;
+}
+function renderVoucherPurchaseTotal(){
+ const quantity=Math.max(1,Math.min(20,Math.floor(Number(document.getElementById('voucherQuantity')?.value||1))));
+ const total=document.getElementById('voucherPurchaseTotal'),unit=document.getElementById('voucherUnitFee');
+ if(!ugandaActivationConfig){
+  if(total)total.textContent='Total: database price unavailable';
+  if(unit)unit.textContent='Database price unavailable';
+  return;
+ }
+ const fee=Number(ugandaActivationConfig.fee_amount),currency=String(ugandaActivationConfig.fee_currency);
+ if(unit)unit.textContent=currency+' '+fee.toLocaleString();
+ if(total)total.textContent='Total: '+currency+' '+(quantity*fee).toLocaleString();
+}
+async function dispatchActivationEmails(activationId){
+ if(!activationId||!supabaseClient)return;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('activation-checkout',{body:{action:'dispatch_emails',activation_id:activationId}});
+  if(error||data?.error)console.warn('Activation notifications were not sent:',data?.error||error?.message||'Unknown error');
+ }catch(error){console.warn('Activation notifications were not sent:',error);}
 }
 const activationGate=document.getElementById('genzActivationGate'),activationStatusEl=document.getElementById('genzActivationStatus'),activationForm=document.getElementById('genzActivationForm'),activationSubmit=document.getElementById('genzActivationSubmit');
 let activationCountry='',activationOptions=null,activationOptionsUserId='',selectedActivationPackage='',activationQuote=null,activationPendingAttempt=null,activationAttemptCheckUserId='',activationAttemptNotice='';
@@ -10282,19 +10318,19 @@ function renderActivationPackages(){
  const host=document.getElementById('genzActivationPackages');
  if(!host)return;
  host.replaceChildren();
- const item=(activationOptions?.packages||[]).find(option=>option.package_code==='basic');
+ const item=(activationOptions?.packages||[]).find(option=>option.package_code==='activation');
  if(!item){
   const message=document.createElement('p');message.className='genz-activation-empty';message.textContent='Activation is temporarily unavailable for your country.';host.appendChild(message);return;
  }
  const button=document.createElement('button');
  button.type='button';button.className='genz-activation-package selected';
- button.dataset.activationPackage='basic';button.setAttribute('aria-pressed','true');
+ button.dataset.activationPackage='activation';button.setAttribute('aria-pressed','true');
  const name=document.createElement('strong');name.textContent='ACTIVATION';
  const amount=document.createElement('span');amount.textContent=formatActivationPrice(item.fee_amount,item.fee_currency);
  const detail=document.createElement('small');detail.textContent='One-time activation';
  const priceNote=document.createElement('em');priceNote.textContent='Single activation option';
  button.append(name,amount,detail,priceNote);host.appendChild(button);
- selectedActivationPackage='basic';
+ selectedActivationPackage='activation';
  const title=document.getElementById('genzActivationSelectedPrice');
  if(title)title.textContent='One-time activation fee: '+formatActivationPrice(item.fee_amount,item.fee_currency)+'.';
  renderActivationChannels();
@@ -10383,7 +10419,7 @@ function renderActivationInstructions(quote){
 }async function loadActivationOptions(force=false){
  const member=currentMember;
  if(!member?.id)return;
- if(!force&&activationOptions&&activationOptionsUserId===member.id){renderActivationPackages();if(!activationQuote&&!activationPendingAttempt)document.querySelector('[data-activation-package="basic"]')?.click();return;}
+ if(!force&&activationOptions&&activationOptionsUserId===member.id){renderActivationPackages();if(!activationQuote&&!activationPendingAttempt)document.querySelector('[data-activation-package="activation"]')?.click();return;}
  const host=document.getElementById('genzActivationPackages');
  const unavailable=document.getElementById('genzActivationPaymentUnavailable');
  if(host){
@@ -10396,12 +10432,12 @@ function renderActivationInstructions(quote){
  try{
   const result=await callActivationCheckout({action:'get_options'});
   if(currentMember?.id!==member.id)return;
-  if(!Array.isArray(result.packages)||!result.packages.some(item=>item.package_code==='basic'))throw Error('Activation is temporarily unavailable for your country. Please try again shortly.');
+  if(!Array.isArray(result.packages)||!result.packages.some(item=>item.package_code==='activation'))throw Error('Activation is temporarily unavailable for your country. Please try again shortly.');
   activationOptions=result;activationOptionsUserId=member.id;
   updateActivationCountry(result.country);
-  selectedActivationPackage='basic';
+  selectedActivationPackage='activation';
   renderActivationPackages();
-  if(!activationQuote&&!activationPendingAttempt)host?.querySelector('[data-activation-package="basic"]')?.click();
+  if(!activationQuote&&!activationPendingAttempt)host?.querySelector('[data-activation-package="activation"]')?.click();
  }catch(error){
   if(currentMember?.id!==member.id)return;
   activationOptions=null;activationOptionsUserId='';
@@ -10541,10 +10577,6 @@ function setActivationStep(step){
  if(activationGate)activationGate.scrollTo({top:0,behavior:'auto'});
 }
 function hideActivationGate(){document.body.classList.remove('activation-screen-open');activationGate?.classList.remove('visible');activationGate?.setAttribute('aria-hidden','true');unlockActivationBody();if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}stopActivationRealtime();}function lockActivationGate(message){document.body.classList.add('activation-screen-open');lockActivationBody();setActivationStep('packages');if(activationGate){activationGate.classList.add('visible');activationGate.setAttribute('aria-hidden','false');}updateActivationUsername(currentMember);startActivationRealtime(currentMember);if(activationStatusEl)activationStatusEl.textContent=message||'Activation required.';}
-function getActivationPackageCode(record){
- const requested=String(record?.package_code||'basic').toLowerCase();
- return ['basic','standard','premium'].includes(requested)?requested:'basic';
-}
 async function loadMemberActivationPricing(member=currentMember){
  if(!member?.id||!supabaseClient)return null;
  if(activationOptions&&activationOptionsUserId===member.id&&Array.isArray(activationOptions.packages)&&activationOptions.packages.length&&Array.isArray(activationOptions.channels))return activationOptions;
@@ -10559,37 +10591,16 @@ async function loadMemberActivationPricing(member=currentMember){
 function renderDashboardActivationStatus(record,error,country,pricing){
  const element=document.getElementById('dashboardActivationStatusValue');
  if(!element)return;
- // Keep the pre-launch dashboard visually clean without changing real activation fees or payment status.
- if(typeof GENZBAG_PRELAUNCH_ZERO_DASHBOARD!=='undefined'&&GENZBAG_PRELAUNCH_ZERO_DASHBOARD){
-  element.textContent='ACTIVATION · UGX 0';
-  return;
- }
- // This dashboard field is the package activation fee, not the payment-verification status.
- // Uganda Basic is configured in activation_package_prices as UGX 18,000.
  if(error){
-  element.textContent='ACTIVATION · UGX 18,000';
+  element.textContent='Activation status unavailable';
   return;
  }
  const status=String(record?.status||'not_submitted').toLowerCase();
  if(status==='verified'){
-  const packageCode=getActivationPackageCode(record);
-  const packagePrice=(pricing?.packages||[]).find(item=>String(item.package_code||'').toLowerCase()===packageCode);
-  if(packagePrice){
-   element.textContent='ACTIVATION · '+formatActivationPrice(packagePrice.fee_amount,packagePrice.fee_currency);
-  }else if(currentMember?.id){
-   const memberIdForPrice=currentMember.id;
-   element.textContent='ACTIVATION · UGX 18,000';
-   loadMemberActivationPricing(currentMember).then(result=>{
-    if(currentMember?.id!==memberIdForPrice)return;
-    const fresh=(result?.packages||[]).find(item=>String(item.package_code||'').toLowerCase()===packageCode);
-    element.textContent=fresh
-     ?'ACTIVATION · '+formatActivationPrice(fresh.fee_amount,fresh.fee_currency)
-     :'ACTIVATION · UGX 18,000';
-   }).catch(priceError=>{
-    console.warn('Dashboard activation amount lookup failed:',priceError);
-    if(currentMember?.id===memberIdForPrice)element.textContent='ACTIVATION · UGX 18,000';
-   });
-  }else element.textContent='ACTIVATION · UGX 18,000';
+  const amount=Number(record?.amount),currency=String(record?.currency||'');
+  element.textContent=Number.isFinite(amount)&&amount>0&&currency
+   ?'ACTIVATION · '+formatActivationPrice(amount,currency)
+   :'ACTIVATION · Amount unavailable';
  }else if(status==='pending')element.textContent='Payment under review';
  else if(status==='rejected')element.textContent='Resubmission needed';
  else if(status==='refunded')element.textContent='Refunded';
@@ -11041,7 +11052,7 @@ menuButton.addEventListener('click',()=>sidebar.classList.contains('open')?close
 const featureContent={
  leaderboard:{icon:'🏆',title:'E-Tournament Leaderboard',description:'Weekly ranking of the top 20 GenZBag recruiters, refreshed from verified referral registration records.',notice:'Your weekly direct-referral count and the top 20 recruiters are shown below. The tournament week runs Monday to Sunday in East Africa Time.'},
  voucher:{icon:'🎟️',title:'Voucher',description:'A place to view and redeem official GenZBag vouchers when voucher campaigns are available.',notice:'Voucher issuance and redemption are not enabled yet. Do not pay anyone for a voucher code or share your account password.'},
- 'pay-client':{icon:'🤝',title:'Pay for Client',description:'Pay any amount toward a direct downline member’s activation fee. Instalments are supported.',notice:'Secure wallet payments are processed server-side. A client is activated automatically after the full UGX 18,000 fee is paid.'},
+ 'pay-client':{icon:'🤝',title:'Pay for Client',description:'Pay any amount toward a direct downline member’s activation fee. Instalments are supported.',notice:'The current Uganda activation fee is loaded from the database. Secure wallet payments are processed server-side.'},
  deposit:{icon:'➕',title:'Add Funds',description:'Add spend-only funds to your GenZBag wallet using a verified MTN or Airtel mobile-money collection.',notice:'Top-ups are credited only after ObPay confirms payment and its fee. The net credit is spendable in GenZBag but cannot be withdrawn. Do not share your mobile-money PIN.'},
  'withdraw-balance':{icon:'💰',title:'Withdraw balance',description:'Request a mobile-money payout from your eligible referral balance.',notice:'Minimum UGX 21,000 and 3 active direct referrals. Requests are reviewed by the GenZBag team; approval is not an instant payout.'},
  'withdraw-chat':{icon:'💬',title:'Withdraw chat with foreigners',description:'Request payouts from approved and funded Chat with Foreigners tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded tasks appear below; each task keeps a separate balance.'},
@@ -11050,7 +11061,7 @@ const featureContent={
  'withdraw-spotify':{icon:'🎵',title:'Withdraw music tasks',description:'Request payouts from approved and funded music-related tasks.',notice:'Connected to the task withdrawal system. Only completed, admin-approved and funded music tasks appear below. Activities must follow platform rules and must not rely on artificial streams.'},
  'welcome-bonus':{icon:'🎁',title:'Claim Bonus',description:'Earn a one-time UGX 10,500 reward when you build a network of 30 direct referrals.',notice:'Your direct referral count is checked securely. Once you reach 30 direct referrals and your own account is activated, claim UGX 10,500 into Net Profits.'},
  'chat-claim-bonus':{icon:'🎁',title:'Chat Bonus',description:'Check official bonus campaigns related to Chat with Foreigners.',notice:'No chat bonus campaign is currently active. This page does not award or credit money. Only verified, funded campaigns approved by GenZBag will appear here.'},
- 'voucher-buy':{icon:'🎟️',title:'Buy Voucher',description:'Purchase activation vouchers for eligible downline members.',notice:'Each voucher costs UGX 18,000 and is deducted securely from your available wallet balance.'},
+ 'voucher-buy':{icon:'🎟️',title:'Buy Voucher',description:'Purchase activation vouchers for eligible downline members.',notice:'The current Uganda activation fee is loaded from the database and deducted securely from your available wallet balance.'},
  'voucher-activate':{icon:'🔑',title:'Activate User',description:'Use a voucher to activate a direct downline account.',notice:'Activations are verified on the server. Only direct downline members in Uganda qualify; maximum two per day.'},
  'voucher-history':{icon:'📜',title:'Voucher History',description:'View accounts activated using your vouchers.',notice:'Your completed voucher activations are loaded from verified records.'},
  'withdraw-history':{icon:'📜',title:'Withdrawal History',description:'Track your mobile-money withdrawal requests.',notice:'View request status, payout destination and administrator notes.'},
@@ -11084,7 +11095,7 @@ async function loadPayClientHistory(){
  try{
   const {data,error}=await supabaseClient.rpc('get_my_client_activation_history');if(error)throw error;
   const rows=Array.isArray(data)?data:[];
-  body.innerHTML=rows.length?rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeText(x.username||'Client')+'</td><td>UGX '+Number(x.paid||0).toLocaleString()+'</td><td>UGX '+Number(x.remaining||0).toLocaleString()+'</td><td>'+(x.activated?'<span class="status-pill success">Activated</span>':'<span class="status-pill pending">Part-paid</span>')+'</td></tr>').join(''):'<tr><td colspan="5">No client payments yet.</td></tr>';
+  body.innerHTML=rows.length?rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeText(x.username||'Client')+'</td><td>'+escapeText(x.currency||'UGX')+' '+Number(x.paid||0).toLocaleString()+'</td><td>'+escapeText(x.currency||'UGX')+' '+Number(x.remaining||0).toLocaleString()+'</td><td>'+(x.activated?'<span class="status-pill success">Activated</span>':'<span class="status-pill pending">Part-paid</span>')+'</td></tr>').join(''):'<tr><td colspan="5">No client payments yet.</td></tr>';
  }catch(err){body.innerHTML='<tr><td colspan="5">Could not load payment history.</td></tr>';console.warn('Client payment history:',err);}
 }
 document.getElementById('payClientAmount')?.addEventListener('input',()=>{
@@ -11100,12 +11111,18 @@ document.getElementById('payClientButton')?.addEventListener('click',async()=>{
  if(!username){msg.textContent='Enter the username of your direct downline client.';return;}
  if(!Number.isSafeInteger(amount)||amount<1){msg.textContent='Enter a whole-number amount greater than UGX 0.';return;}
  if(amount>currentAvailableBalance){msg.textContent='Insufficient available balance. Your balance is UGX '+Math.max(0,currentAvailableBalance).toLocaleString()+'.';return;}
- if(!confirm('Pay UGX '+amount.toLocaleString()+' toward @'+username+'’s UGX 18,000 activation fee? This wallet payment cannot be reversed.'))return;
+ let activationConfig;
+ try{activationConfig=await loadUgandaActivationConfig(true);}catch(error){msg.textContent=error.message||'Uganda activation pricing is unavailable.';return;}
+ if(!confirm('Pay UGX '+amount.toLocaleString()+' toward @'+username+'’s database-configured '+activationConfig.fee_currency+' '+Number(activationConfig.fee_amount).toLocaleString()+' activation fee? This wallet payment cannot be reversed.'))return;
  button.disabled=true;button.textContent='Processing…';msg.textContent='Verifying your balance and the client’s eligibility…';
  try{
   const {data,error}=await supabaseClient.rpc('pay_for_downline_client',{p_username:username,p_amount:amount});if(error)throw error;
+  const fee=Number(data.activation_fee||activationConfig.fee_amount),currency=String(data.currency||activationConfig.fee_currency);
+  const feeLabel=currency+' '+fee.toLocaleString();
+  const feeNode=document.getElementById('clientActivationFee');if(feeNode)feeNode.textContent=feeLabel;
   if(data.activated){
    msg.textContent='🎉 Success! @'+data.username+' has been fully paid and activated. Total paid: UGX '+Number(data.total_paid).toLocaleString()+'.';
+   void dispatchActivationEmails(data.activation_submission_id);
   }else{
    msg.textContent='Payment successful. UGX '+Number(data.amount_paid_now).toLocaleString()+' paid for @'+data.username+'. Total paid: UGX '+Number(data.total_paid).toLocaleString()+'. Remaining to activate: UGX '+Number(data.remaining).toLocaleString()+'.';
   }
@@ -11118,6 +11135,16 @@ document.getElementById('payClientButton')?.addEventListener('click',async()=>{
 
 async function loadVoucherSummary(){
  if(!supabaseClient||!currentMember)return;
+ try{
+  const config=await loadUgandaActivationConfig();
+  const feeNode=document.getElementById('clientActivationFee');
+  if(feeNode)feeNode.textContent=config.fee_currency+' '+Number(config.fee_amount).toLocaleString();
+  renderVoucherPurchaseTotal();
+ }catch(priceError){
+  console.warn('Uganda activation price lookup:',priceError);
+  const feeNode=document.getElementById('clientActivationFee');if(feeNode)feeNode.textContent='Database price unavailable';
+  renderVoucherPurchaseTotal();
+ }
  const {data,error}=await supabaseClient.rpc('get_my_voucher_summary');
  if(error){console.warn('Voucher summary:',error);return;}
  const d=data||{},available=Number(d.available||0),today=Number(d.today||0),history=Array.isArray(d.activations)?d.activations:[];
@@ -11130,17 +11157,21 @@ document.getElementById('voucherPurchaseButton')?.addEventListener('click',async
  const button=document.getElementById('voucherPurchaseButton'),msg=document.getElementById('voucherPurchaseMessage'),qty=Math.floor(Number(document.getElementById('voucherQuantity')?.value||1));
  if(!currentMember){msg.textContent='Please sign in to purchase vouchers.';return;}
  if(!Number.isInteger(qty)||qty<1||qty>20){msg.textContent='Choose between 1 and 20 vouchers.';return;}
- const total=qty*ACTIVATION_FEE_UGANDA;if(currentAvailableBalance<total){msg.textContent='Insufficient available balance. You need UGX '+total.toLocaleString()+'.';return;}
- if(!confirm('Purchase '+qty+' voucher(s) for UGX '+total.toLocaleString()+' from your available wallet balance?'))return;
+ let config;
+ try{config=await loadUgandaActivationConfig(true);}catch(error){msg.textContent=error.message||'Uganda activation pricing is unavailable.';return;}
+ const unitFee=Number(config.fee_amount),total=qty*unitFee;
+ if(currentAvailableBalance<total){msg.textContent='Insufficient available balance. You need '+config.fee_currency+' '+total.toLocaleString()+'.';return;}
+ if(!confirm('Purchase '+qty+' voucher(s) for '+config.fee_currency+' '+total.toLocaleString()+' from your available wallet balance?'))return;
  button.disabled=true;button.textContent='Processing…';msg.textContent='Securing your voucher purchase…';
- try{const {data,error}=await supabaseClient.rpc('buy_member_vouchers',{p_quantity:qty});if(error)throw error;msg.textContent='Success! '+data.quantity+' voucher(s) purchased for UGX '+Number(data.total).toLocaleString()+'.';await loadMemberWallet();await loadVoucherSummary();}
+ try{const {data,error}=await supabaseClient.rpc('buy_member_vouchers',{p_quantity:qty});if(error)throw error;msg.textContent='Success! '+data.quantity+' voucher(s) purchased for '+String(data.currency||config.fee_currency)+' '+Number(data.total).toLocaleString()+'.';await loadMemberWallet();await loadVoucherSummary();}
  catch(err){msg.textContent=err.message||'Voucher purchase failed. No voucher was issued.';}
  finally{button.disabled=false;button.textContent='Purchase Vouchers';}
 });
-function showVoucherActivationCelebration(username,amount){
+function showVoucherActivationCelebration(username,amount,currency='UGX'){
  const modal=document.getElementById('voucherCelebration');if(!modal)return;
  document.getElementById('voucherCelebrationUsername').textContent='@'+String(username||'member').replace(/^@/,'');
- document.getElementById('voucherCelebrationAmount').textContent='UGX '+Number(amount||ACTIVATION_FEE_UGANDA).toLocaleString();
+ const fee=Number(amount);
+ document.getElementById('voucherCelebrationAmount').textContent=Number.isFinite(fee)&&fee>0?String(currency)+' '+fee.toLocaleString():'Activation amount unavailable';
  const confetti=document.getElementById('voucherConfetti');confetti.innerHTML='';
  const colors=['#5eead4','#fbbf24','#60a5fa','#f472b6','#a78bfa'];
  for(let i=0;i<34;i++){const bit=document.createElement('i');bit.className='voucher-confetti';bit.style.left=(Math.random()*100)+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=(Math.random()*.65)+'s';bit.style.transform='rotate('+(Math.random()*180)+'deg)';confetti.appendChild(bit);}
@@ -11156,12 +11187,12 @@ document.getElementById('voucherActivateButton')?.addEventListener('click',async
  if(!username){msg.textContent='Enter the username of your direct downline member.';return;}
  if(!confirm('Use one voucher to activate @'+username+'? This action cannot be reversed.'))return;
  button.disabled=true;button.textContent='Activating…';msg.textContent='Checking voucher ownership, downline relationship and daily limit…';
- try{const {data,error}=await supabaseClient.rpc('redeem_member_voucher',{p_username:username});if(error)throw error;msg.textContent='Success! @'+data.username+' has been activated. '+data.activations_today+' of 2 daily activations used.';showVoucherActivationCelebration(data.username||username,ACTIVATION_FEE_UGANDA);document.getElementById('voucherActivateUsername').value='';await loadVoucherSummary();await loadMemberWallet();}
+ try{const {data,error}=await supabaseClient.rpc('redeem_member_voucher',{p_username:username});if(error)throw error;msg.textContent='Success! @'+data.username+' has been activated. '+data.activations_today+' of 2 daily activations used.';void dispatchActivationEmails(data.activation_submission_id);showVoucherActivationCelebration(data.username||username,data.activation_fee,data.currency);document.getElementById('voucherActivateUsername').value='';await loadVoucherSummary();await loadMemberWallet();}
  catch(err){msg.textContent=err.message||'Activation failed. Your voucher was not used.';}
  finally{button.disabled=false;button.textContent='Activate User';}
 });
 
-document.getElementById('voucherQuantity')?.addEventListener('input',()=>{const el=document.getElementById('voucherQuantity'),n=Math.max(1,Math.min(20,Math.floor(Number(el.value||1))));el.value=n;document.getElementById('voucherPurchaseTotal').textContent='Total: UGX '+(n*ACTIVATION_FEE_UGANDA).toLocaleString();});
+document.getElementById('voucherQuantity')?.addEventListener('input',renderVoucherPurchaseTotal);
 function bindDropdown(toggleId,submenuId){const b=document.getElementById(toggleId),m=document.getElementById(submenuId);if(!b||!m)return;b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));m.classList.toggle('open',!open);});}
 bindDropdown('chatMenuToggle','chatSubmenu');
 bindDropdown('voucherMenuToggle','voucherSubmenu');
@@ -12118,16 +12149,16 @@ async function loadAllSignupCountries(){
  if(signupCountriesLoadPromise)return signupCountriesLoadPromise;
  signupCountriesLoadPromise=(async()=>{
   try{
-   const response=await fetch('https://countriesnow.space/api/v0.1/countries/codes',{cache:'force-cache'});
+   const response=await fetch(new URL('data/countries.json',document.baseURI),{cache:'force-cache'});
    if(!response.ok)throw Error('Country list unavailable');
    const result=await response.json();
-   if(result.error||!Array.isArray(result.data))throw Error('Country list response was not usable');
-   const list=result.data.map(item=>({name:item.name||'',code:item.code||'',dial:String(item.dial_code||'').replace(/[^\d+]/g,'')})).filter(item=>item.name&&item.dial.startsWith('+'));
+   if(!Array.isArray(result))throw Error('Country list response was not usable');
+   const list=result.map(item=>({name:item.name||'',code:item.code||'',dial:String(item.dial||'').replace(/[^\d+]/g,'')})).filter(item=>item.name&&item.dial.startsWith('+'));
    if(!list.length)throw Error('Country list contained no usable entries');
    const selectedCountry=select.value,selectedCode=window.genzbagCountries?.find(item=>item.name===selectedCountry)?.code||COUNTRY_FALLBACK.find(item=>item[0]===selectedCountry)?.[1];
    window.genzbagCountries=list;populateSignupCountries(list,select,selectedCode);signupCountriesLoaded=true;
   }catch(error){
-   console.warn('Could not load the full country list; using regional choices.',error);
+   console.warn('Could not load the packaged country list; using regional choices.',error);
    const fallback=COUNTRY_FALLBACK.map(([name,code,dial])=>({name,code,dial}));
    window.genzbagCountries=fallback;populateSignupCountries(fallback,select);
   }
@@ -12793,7 +12824,7 @@ activityListEl.addEventListener('submit',async e=>{
  form.reset();form.classList.remove('open');await loadActivities();await loadMemberWallet();
 });
 function renderWithdrawalQuote(){
- const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.025):0,total=amount+fee,net=amount,minimumTotal=21000+Math.round(21000*0.025),valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
+ const amount=Number(document.getElementById('withdrawAmountInput')?.value||0),balance=Number(currentWithdrawableBalance||0),fee=amount>0?Math.round(amount*0.025):0,total=amount,net=amount-fee,minimumTotal=21000,valid=Number.isSafeInteger(amount)&&amount>=21000&&total<=balance;
  const money=n=>'UGX '+Math.max(0,n).toLocaleString();
  const fields={withdrawQuoteBalance:money(balance),withdrawRequestedAmount:amount>0?money(amount):'—',withdrawServiceFee:amount>0?money(fee):'—',withdrawTotalDeducted:amount>0?money(total):'—',withdrawNetReceive:amount>0?money(net):'—',withdrawWarningBalance:money(balance)};
  Object.entries(fields).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
@@ -12803,10 +12834,10 @@ function renderWithdrawalQuote(){
  const mobile=String(document.getElementById('withdrawMobileNumber')?.value||'').replace(/[^0-9+]/g,'');
  let message='Enter an amount to continue.';
  if(currentDirectActiveReferrals<3)message='You need '+(3-currentDirectActiveReferrals)+' more active direct referral(s).';
- else if(balance<minimumTotal)message='Available Balance must cover the UGX 21,000 minimum payout plus its 2.5% fee (UGX '+minimumTotal.toLocaleString()+').';
- else if(amount>0&&!valid)message='Available Balance must cover the requested payout plus its separate service fee: UGX '+total.toLocaleString()+'.';
+ else if(balance<minimumTotal)message='Available Balance must cover a gross withdrawal request of at least UGX 21,000.';
+ else if(amount>0&&!valid)message='Available Balance must cover the gross withdrawal request: UGX '+total.toLocaleString()+'.';
  else if(mobile.length<9||mobile.length>16)message='Enter a valid MTN or Airtel number.';
- else if(valid)message='Eligible. The full requested amount is reserved for payout; the service fee is charged separately from Available Balance.';
+ else if(valid)message='Eligible. UGX '+total.toLocaleString()+' gross will be deducted; UGX '+net.toLocaleString()+' is sent after the 2.5% fee.';
  if(status)status.textContent=message;
  if(button)button.disabled=!(!!currentMember&&valid&&mobile.length>=9&&mobile.length<=16);
 }
@@ -12921,9 +12952,9 @@ document.getElementById('withdrawRequestButton')?.addEventListener('click',async
  renderWithdrawalQuote();
  if(!Number.isSafeInteger(amount)||amount<21000){msg.textContent='Enter a whole amount of at least UGX 21,000.';return;}
  if(!['mtn','airtel'].includes(network)||mobile.replace(/[^0-9]/g,'').length<9||mobile.replace(/[^0-9]/g,'').length>12){msg.textContent='Enter a valid MTN or Airtel mobile money number.';return;}
- const fee=Math.round(amount*0.025),net=amount,total=amount+fee;
- if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Available Balance must cover the requested payout plus the separate service fee (UGX '+total.toLocaleString()+').';return;}
- if(!confirm('Submit a full UGX '+amount.toLocaleString()+' payout request to '+network.toUpperCase()+' '+mobile+'? GenZBag service fee (2.5%) is charged separately from Available Balance: UGX '+fee.toLocaleString()+'. Total Available Balance deduction: UGX '+total.toLocaleString()+'. Any ObPay provider fee is separate and may affect the final amount received.'))return;
+ const fee=Math.round(amount*0.025),net=amount-fee,total=amount;
+ if(total>Number(currentWithdrawableBalance||0)){msg.textContent='Available Balance must cover the gross withdrawal request of UGX '+total.toLocaleString()+'.';return;}
+ if(!confirm('Submit a gross withdrawal request of UGX '+amount.toLocaleString()+' to '+network.toUpperCase()+' '+mobile+'? The 2.5% GenZBag fee is UGX '+fee.toLocaleString()+', so UGX '+net.toLocaleString()+' will be sent before any separate ObPay provider fee. Total Available Balance deduction: UGX '+total.toLocaleString()+'.'))return;
  button.disabled=true;button.textContent='Submitting…';msg.textContent='Securing your request…';
  try{
   const {data,error}=await supabaseClient.functions.invoke('withdrawal-payout',{body:{action:'submit',amount,network,mobile_number:mobile}});

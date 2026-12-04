@@ -23,6 +23,21 @@ async function sha256Hex(value: string) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<{ response: Response; bodyText: string }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    return { response, bodyText: await response.text() };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function readBoundedBody(req: Request, maxBytes: number): Promise<string> {
   const reader = req.body?.getReader();
   if (!reader) return "";
@@ -174,11 +189,13 @@ Deno.serve(async (req: Request) => {
     let response: Response;
     let responseText: string;
     try {
-      response = await fetch(
+      const lookup = await fetchWithTimeout(
         "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(order.transaction_reference),
         { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
+        8000,
       );
-      responseText = await response.text();
+      response = lookup.response;
+      responseText = lookup.bodyText;
     } catch (error) {
       console.warn("Marketplace provider status check failed:", error instanceof Error ? error.message : "Provider unavailable.");
       return json({ ok: true, order_id: order.id, reference: order.transaction_reference, status: "pending" });

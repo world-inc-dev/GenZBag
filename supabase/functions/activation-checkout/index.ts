@@ -165,8 +165,35 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const action = String(body?.action || "");
-    if (!["get_options", "quote", "collect", "check"].includes(action)) {
+    if (!["get_options", "quote", "collect", "check", "dispatch_emails"].includes(action)) {
       return json({ error: "Unsupported activation action." }, 400);
+    }
+
+    if (action === "dispatch_emails") {
+      const activationId = String(body?.activation_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(activationId)) {
+        return json({ error: "A valid activation reference is required." }, 400);
+      }
+      const { data: activation, error: activationError } = await admin.from("activation_payment_submissions")
+        .select("id,user_id,status")
+        .eq("id", activationId)
+        .maybeSingle();
+      if (activationError) return json({ error: "Activation notifications could not be verified." }, 503);
+      if (!activation || activation.status !== "verified") {
+        return json({ error: "Only a verified activation can send notifications." }, 403);
+      }
+      if (activation.user_id !== caller.id) {
+        const { data: target, error: targetError } = await admin.from("profiles")
+          .select("referred_by")
+          .eq("id", activation.user_id)
+          .maybeSingle();
+        if (targetError) return json({ error: "Activation notifications could not be verified." }, 503);
+        if (target?.referred_by !== caller.id) {
+          return json({ error: "You cannot send notifications for this activation." }, 403);
+        }
+      }
+      await dispatchOutboxEmails(admin, activation.id);
+      return json({ ok: true });
     }
 
     if (action === "check") {
@@ -237,6 +264,9 @@ Deno.serve(async (req: Request) => {
         p_currency: String(lookupBody.data.currency || attempt.currency),
       });
       if (result.error) return json({ error: "Verified payment could not be activated." }, 503);
+      if (result.data?.activation_submission_id) {
+        await dispatchOutboxEmails(admin, String(result.data.activation_submission_id));
+      }
       return json({ ok: true, status: "verified", result: result.data });
     }
 
@@ -404,7 +434,7 @@ Deno.serve(async (req: Request) => {
     const { data: packages, error: packageError } = await admin.from("activation_package_prices")
       .select("country_group,package_code,fee_amount,fee_currency,commission_l1_ugx,commission_l2_ugx,commission_l3_ugx")
       .eq("country_group", countryGroup)
-      .eq("package_code", "basic")
+      .eq("package_code", "activation")
       .order("fee_amount", { ascending: true });
     if (packageError || !packages?.length) {
       console.error("Activation package lookup failed:", packageError?.message || "no packages configured");
@@ -442,7 +472,7 @@ Deno.serve(async (req: Request) => {
 
     const packageCode = String(body?.package_code || "").toLowerCase();
     const paymentMethod = String(body?.payment_method || "");
-    if (packageCode !== "basic" ||
+    if (packageCode !== "activation" ||
         !["mobile_money", "mtn_mobile_money", "airtel_money", "bank_transfer"].includes(paymentMethod) ||
         !/^[a-z][a-z0-9_]{2,31}$/.test(paymentMethod)) {
       return json({ error: "Select account activation and a valid payment method." }, 400);
