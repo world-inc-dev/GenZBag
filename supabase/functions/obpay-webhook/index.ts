@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
   const isMarketplaceCollection = data.reference.toUpperCase().startsWith("GB-MP-");
   if (isPayout && !isAutomaticPayout) return json({ received: true, ignored: true });
   let lookupData: Record<string, unknown> | null = null;
-  const requiresLookup = payload.event === "collection.success" || isPayout;
+  const requiresLookup = isCollection || isPayout;
   if (requiresLookup) {
     const lookupController = new AbortController();
     const lookupTimeout = setTimeout(() => lookupController.abort(), 8000);

@@ -59,7 +59,7 @@ class MockVerifier:
 def run_tests():
     expected = ExpectedPayment(
         reference="GB-MOCK-001",
-        amount=18500,
+        amount=18000,
         currency="UGX",
     )
     verifier = MockVerifier()
@@ -67,13 +67,13 @@ def run_tests():
     cases = [
         (
             "Valid payment",
-            MockProviderResult("GB-MOCK-001", 18500, "UGX", "success", True),
+            MockProviderResult("GB-MOCK-001", 18000, "UGX", "success", True),
             "event-001",
             "ELIGIBLE IN SIMULATION ONLY: would activate",
         ),
         (
             "Wrong reference",
-            MockProviderResult("GB-WRONG", 18500, "UGX", "success", True),
+            MockProviderResult("GB-WRONG", 18000, "UGX", "success", True),
             "event-002",
             "REJECTED: reference mismatch",
         ),
@@ -85,25 +85,25 @@ def run_tests():
         ),
         (
             "Wrong currency",
-            MockProviderResult("GB-MOCK-001", 18500, "USD", "success", True),
+            MockProviderResult("GB-MOCK-001", 18000, "USD", "success", True),
             "event-004",
             "REJECTED: currency mismatch",
         ),
         (
             "Failed payment",
-            MockProviderResult("GB-MOCK-001", 18500, "UGX", "failed", True),
+            MockProviderResult("GB-MOCK-001", 18000, "UGX", "failed", True),
             "event-005",
             "REJECTED: payment not successful",
         ),
         (
             "Invalid signature fixture",
-            MockProviderResult("GB-MOCK-001", 18500, "UGX", "success", False),
+            MockProviderResult("GB-MOCK-001", 18000, "UGX", "success", False),
             "event-006",
             "REJECTED: invalid signature",
         ),
         (
             "Duplicate notification",
-            MockProviderResult("GB-MOCK-001", 18500, "UGX", "success", True),
+            MockProviderResult("GB-MOCK-001", 18000, "UGX", "success", True),
             "event-001",
             "IGNORED: duplicate event",
         ),

@@ -21,7 +21,7 @@ Deno.test("accepts a correctly signed ObPay webhook", async () => {
       reference: "GB-OBP-123",
       type: "collection",
       status: "success",
-      amount: 18500,
+      amount: 18000,
       currency: "UGX",
     },
   });
@@ -36,10 +36,10 @@ Deno.test("accepts a correctly signed ObPay webhook", async () => {
 });
 
 Deno.test("rejects altered ObPay webhook payloads", async () => {
-  const body = '{"event":"collection.success","data":{"reference":"GB-OBP-123","amount":18500}}';
+  const body = '{"event":"collection.success","data":{"reference":"GB-OBP-123","amount":18000}}';
   const secret = "whsec_test_only";
   const signature = await sign(body, secret);
-  const altered = body.replace("18500", "1");
+  const altered = body.replace("18000", "1");
   if (await verifyObPaySignature(altered, signature, secret)) {
     throw new Error("An altered payload must not verify.");
   }
@@ -81,7 +81,7 @@ Deno.test("does not coerce malformed payment fields into trusted values", () => 
       reference: 123,
       type: false,
       status: "success",
-      amount: "18500",
+      amount: "18000",
       currency: 10,
       fee_amount: "5",
     },

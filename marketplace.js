@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const SUPABASE_URL='https://pihesnxftmrzmsoikvfz.supabase.co';
 const SUPABASE_KEY='sb_publishable_r14npkqDg7b8nthhvljX3A_HugjXL1S';
-const sb=window.__genzbagClient||(window.__genzbagClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})||null);
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(v,c)=>new Intl.NumberFormat('en-UG',{maximumFractionDigits:0}).format(Number(v||0))+' '+(c||'UGX');
@@ -157,19 +157,7 @@ $('marketListings')?.addEventListener('submit',async e=>{
   }});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Checkout could not be started.');
-  let checkoutUrl=null;
-  if(typeof data.checkout_url==='string'){
-   try{const parsed=new URL(data.checkout_url);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)checkoutUrl=parsed.href;}catch(_){}
-  }
-  const promptMessage=data.prompt_sent===true
-   ?(data.message||'ObPay confirmed that the payment prompt was sent. Approve it on your phone.')
-   :checkoutUrl
-    ?'No phone prompt was confirmed. Use the secure checkout link or check the order status; do not make a second payment.'
-    :'ObPay has not confirmed a phone prompt. Check the order status; do not make a second payment.';
-  status.textContent=promptMessage+' Order '+(data.order_number||'pending')+' · '+money(data.amount,data.currency)+' · Reference '+data.reference+'. Your order is confirmed only after payment verification.';
-  if(checkoutUrl&&data.prompt_sent!==true){
-   const link=document.createElement('a');link.href=checkoutUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open ObPay secure checkout';link.style.display='inline-block';link.style.marginTop='8px';status.append(document.createElement('br'),link);
-  }
+  status.textContent=(data.message||'Check your phone for the payment prompt.')+' Order '+(data.order_number||'pending')+' · '+money(data.amount,data.currency)+' · Reference '+data.reference+'. Your order is confirmed only after payment verification.';
   button.textContent=data.status==='verified'?'Payment verified':'Payment pending';await loadMine();
  }catch(error){
   status.textContent=error.message||'Checkout could not be completed. Please try again.';

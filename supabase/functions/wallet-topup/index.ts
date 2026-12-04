@@ -27,33 +27,6 @@ function isAmount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= 10_000_000;
 }
 
-function getSecureCheckoutUrl(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 2048) return null;
-  try {
-    const checkoutUrl = new URL(value);
-    if (checkoutUrl.protocol !== "https:" || !checkoutUrl.hostname ||
-        checkoutUrl.username || checkoutUrl.password) return null;
-    return checkoutUrl.href;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchWithTimeout(
-  input: string,
-  init: RequestInit,
-  timeoutMs: number,
-): Promise<{ response: Response; bodyText: string }> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(input, { ...init, signal: controller.signal });
-    return { response, bodyText: await response.text() };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -110,20 +83,11 @@ Deno.serve(async (req: Request) => {
   if (!["collect", "check"].includes(action)) return json({ error: "Unsupported wallet top-up action." }, 400);
 
   async function checkReference(reference: string, event: string) {
-    let lookupResponse: Response;
-    let lookupText: string;
-    try {
-      const lookup = await fetchWithTimeout(
-        "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(reference),
-        { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
-        8000,
-      );
-      lookupResponse = lookup.response;
-      lookupText = lookup.bodyText;
-    } catch (error) {
-      console.warn("ObPay wallet top-up status lookup is delayed:", error instanceof Error ? error.message : "Unknown network error");
-      return { status: "pending" as const };
-    }
+    const lookupResponse = await fetch(
+      "https://obpay.online/api/public/v1/transactions/" + encodeURIComponent(reference),
+      { headers: { Authorization: "Bearer " + obpaySecret, Accept: "application/json" } },
+    );
+    const lookupText = await lookupResponse.text();
     let lookupBody: JsonRecord = {};
     try {
       const parsed: unknown = JSON.parse(lookupText);
@@ -263,7 +227,7 @@ Deno.serve(async (req: Request) => {
   let response: Response;
   let result: JsonRecord = {};
   try {
-    const collection = await fetchWithTimeout("https://obpay.online/api/public/v1/collect", {
+    response = await fetch("https://obpay.online/api/public/v1/collect", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + obpaySecret,
@@ -281,11 +245,9 @@ Deno.serve(async (req: Request) => {
         description: "GenZBag wallet top-up",
         metadata: { wallet_topup_id: intent.topup_id, user_id: caller.id },
       }),
-    }, 20_000);
-    response = collection.response;
-    const parsed: unknown = JSON.parse(collection.bodyText);
+    });
+    const parsed: unknown = await response.json().catch(() => ({}));
     if (isRecord(parsed)) result = parsed;
-    else result = {};
   } catch (error) {
     const message = error instanceof Error ? error.message : "The provider response was not received.";
     const { error: recordError } = await admin.rpc("record_obpay_wallet_topup_response", {
@@ -336,11 +298,7 @@ Deno.serve(async (req: Request) => {
     status: "pending",
     reference: intent.reference,
     prompt_sent: isRecord(result.data) && result.data.prompt_sent === true,
-    checkout_url: isRecord(result.data) ? getSecureCheckoutUrl(result.data.checkout_url) : null,
-    message: String(isRecord(result.data) && result.data.message || (
-      isRecord(result.data) && result.data.prompt_sent === true
-        ? "Approve the payment on your phone."
-        : "ObPay has not confirmed a phone prompt. Check the payment status before trying again."
-    )),
+    checkout_url: isRecord(result.data) ? result.data.checkout_url || null : null,
+    message: String(isRecord(result.data) ? result.data.message || "Approve the payment on your phone." : "Approve the payment on your phone."),
   });
 });
