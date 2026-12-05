@@ -18855,5 +18855,506 @@ html body #genzActivationGate .genz-activation-secondary{min-height:34px!importa
 }
 </style>
 
+<style id="genzbag-activation-original-layout-v1">
+html body #genzActivationGate{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:clamp(12px,3vw,34px)!important;
+  background:#10231f!important;
+  background-image:none!important;
+}
+html body #genzActivationGate::before{display:none!important}
+html body #genzActivationGate .genz-activation-card{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:min(100%,1040px)!important;
+  max-width:1040px!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid #dfe7df!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.28)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html body #genzActivationGate .genz-fast-topbar{
+  min-height:72px!important;
+  margin:0!important;
+  padding:14px clamp(18px,3vw,32px)!important;
+  border:0!important;
+  border-bottom:1px solid #e8eee8!important;
+  background:#fff!important;
+}
+html body #genzActivationGate .genz-fast-logo{
+  width:40px!important;
+  height:40px!important;
+  border-radius:12px!important;
+  background:#174b3a!important;
+  color:#d5f36a!important;
+  -webkit-text-fill-color:#d5f36a!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate .genz-fast-brand-copy strong{color:#19392e!important;-webkit-text-fill-color:#19392e!important}
+html body #genzActivationGate .genz-fast-brand-copy strong span{color:#247254!important;-webkit-text-fill-color:#247254!important}
+html body #genzActivationGate .genz-fast-brand-copy small{color:#728177!important;-webkit-text-fill-color:#728177!important}
+html body #genzActivationGate .genz-fast-user{color:#476254!important;-webkit-text-fill-color:#476254!important}
+html body #genzActivationGate .genz-fast-logout{
+  border:1px solid #dce5dc!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+  color:#315344!important;
+  -webkit-text-fill-color:#315344!important;
+}
+html body #genzActivationGate #genzActivationHome{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:minmax(240px,.78fr) minmax(0,1.22fr)!important;
+  grid-template-areas:
+    "fee status"
+    "fee content"
+    "progress content"
+    "actions actions"
+    "footer footer"!important;
+  align-items:start!important;
+  gap:16px 24px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:clamp(18px,3vw,34px)!important;
+}
+html body #genzActivationGate:is([data-activation-step="packages"],[data-activation-step="methods"],[data-activation-step="instructions"]) .genz-activation-card{
+  width:min(100%,1040px)!important;
+  max-width:1040px!important;
+  padding:0!important;
+}
+html body #genzActivationGate:is([data-activation-step="packages"],[data-activation-step="methods"],[data-activation-step="instructions"]) #genzActivationHome{
+  width:100%!important;
+  max-width:none!important;
+  padding:clamp(18px,3vw,34px)!important;
+}
+html body #genzActivationGate .genz-activation-fee-hero{
+  grid-area:fee!important;
+  align-content:start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:245px!important;
+  margin:0!important;
+  padding:26px!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:#174b3a!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate .genz-activation-fee-hero::after{display:none!important}
+html body #genzActivationGate .genz-activation-fee-kicker{
+  width:max-content!important;
+  max-width:100%!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#d5f36a!important;
+  -webkit-text-fill-color:#d5f36a!important;
+  font-size:10px!important;
+  letter-spacing:1.2px!important;
+}
+html body #genzActivationGate .genz-activation-fee-hero h1{
+  margin:0!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:20px!important;
+  letter-spacing:-.3px!important;
+}
+html body #genzActivationGate .genz-activation-fee{
+  gap:5px!important;
+  margin:10px 0 0!important;
+}
+html body #genzActivationGate .genz-activation-fee>span{
+  color:#c1d6c9!important;
+  -webkit-text-fill-color:#c1d6c9!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  letter-spacing:.8px!important;
+}
+html body #genzActivationGate .genz-activation-fee>strong{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(27px,4vw,36px)!important;
+  letter-spacing:-1px!important;
+}
+html body #genzActivationGate .genz-fast-country{
+  width:max-content!important;
+  max-width:100%!important;
+  padding:7px 10px!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  border-radius:7px!important;
+  background:rgba(255,255,255,.08)!important;
+  color:#e4efe8!important;
+  -webkit-text-fill-color:#e4efe8!important;
+}
+html body #genzActivationGate .genz-activation-checklist{
+  grid-area:progress!important;
+  width:100%!important;
+  margin:0!important;
+  padding:16px 4px 4px!important;
+  border:0!important;
+  border-top:1px solid #e5ece5!important;
+  background:transparent!important;
+}
+html body #genzActivationGate .genz-activation-checklist h2{
+  margin:0 0 14px!important;
+  color:#203b30!important;
+  -webkit-text-fill-color:#203b30!important;
+  font-size:15px!important;
+}
+html body #genzActivationGate #genzActivationProgress{
+  display:grid!important;
+  gap:12px!important;
+  margin:0!important;
+  padding:0!important;
+  list-style:none!important;
+}
+html body #genzActivationGate #genzActivationProgress li{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-height:35px!important;
+  padding:0!important;
+  background:transparent!important;
+}
+html body #genzActivationGate #genzActivationProgress li:not(:last-child)::after{display:none!important}
+html body #genzActivationGate #genzActivationProgress li>b{
+  display:grid!important;
+  flex:0 0 27px!important;
+  place-items:center!important;
+  width:27px!important;
+  height:27px!important;
+  border:1px solid #dce5dc!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  color:#6f8175!important;
+  -webkit-text-fill-color:#6f8175!important;
+  font-size:11px!important;
+}
+html body #genzActivationGate #genzActivationProgress li.genZ-progress-complete>b{
+  border-color:#247254!important;
+  background:#247254!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body #genzActivationGate #genzActivationProgress li.genZ-progress-active>b{
+  border-color:#174b3a!important;
+  background:#174b3a!important;
+  color:#d5f36a!important;
+  -webkit-text-fill-color:#d5f36a!important;
+  box-shadow:0 0 0 3px rgba(36,114,84,.12)!important;
+}
+html body #genzActivationGate #genzActivationProgress li>span{display:grid!important;gap:2px!important}
+html body #genzActivationGate #genzActivationProgress li strong{color:#294637!important;-webkit-text-fill-color:#294637!important;font-size:11px!important}
+html body #genzActivationGate #genzActivationProgress li small{color:#748579!important;-webkit-text-fill-color:#748579!important;font-size:9px!important}
+html body #genzActivationGate .genz-activation-status{
+  grid-area:status!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:10px 13px!important;
+  border:1px solid #dce9df!important;
+  border-radius:9px!important;
+  background:#f3f8f3!important;
+  color:#315b43!important;
+  -webkit-text-fill-color:#315b43!important;
+  font-size:11px!important;
+  line-height:1.5!important;
+}
+html body #genzActivationGate .genz-activation-status.pending{border-color:#f0d992!important;background:#fff8e4!important;color:#795800!important;-webkit-text-fill-color:#795800!important}
+html body #genzActivationGate .genz-activation-status.rejected{border-color:#f1bdc6!important;background:#fff1f3!important;color:#9c283c!important;-webkit-text-fill-color:#9c283c!important}
+html body #genzActivationGate .genz-fast-pay-section:not(.genz-activation-fee-hero),
+html body #genzActivationGate .genz-fast-instructions,
+html body #genzActivationGate .genz-fast-checkout{
+  grid-area:content!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:clamp(18px,2.5vw,28px)!important;
+  border:1px solid #e3eae3!important;
+  border-radius:15px!important;
+  background:#f8faf7!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading{margin:0!important}
+html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading>span,
+html body #genzActivationGate #genzActivationInstructions .genz-fast-section-heading>span{
+  display:block!important;
+  margin-bottom:7px!important;
+  color:#527e67!important;
+  -webkit-text-fill-color:#527e67!important;
+  font-size:9px!important;
+  font-weight:900!important;
+  letter-spacing:1.1px!important;
+}
+html body #genzActivationGate .genz-fast-section-heading h2{
+  margin:0!important;
+  color:#203b30!important;
+  -webkit-text-fill-color:#203b30!important;
+  font-size:clamp(20px,2.5vw,26px)!important;
+  font-weight:900!important;
+  letter-spacing:-.5px!important;
+  line-height:1.2!important;
+}
+html body #genzActivationGate .genz-fast-section-heading p{
+  margin:8px 0 0!important;
+  color:#697a6e!important;
+  -webkit-text-fill-color:#697a6e!important;
+  font-size:12px!important;
+  line-height:1.55!important;
+}
+html body #genzActivationGate #genzActivationMethods{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  margin:20px 0 0!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr)!important;
+  align-content:center!important;
+  align-items:center!important;
+  gap:4px 12px!important;
+  width:100%!important;
+  min-height:92px!important;
+  box-sizing:border-box!important;
+  padding:14px!important;
+  border:1px solid #dfe7df!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#203b30!important;
+  text-align:left!important;
+  box-shadow:none!important;
+  transition:border-color .15s ease,background-color .15s ease,transform .15s ease!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]{border-left:4px solid #f3c400!important}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"]{border-left:4px solid #e6293d!important}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method:hover:not(:disabled),
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[aria-pressed="true"]{
+  border-color:#247254!important;
+  background:#f4f9f4!important;
+  transform:translateY(-1px)!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-fast-network-mark{
+  display:grid!important;
+  grid-row:1/3!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  border-radius:10px!important;
+  background:#f3c400!important;
+  color:#1e261d!important;
+  -webkit-text-fill-color:#1e261d!important;
+  font-size:10px!important;
+  font-weight:950!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
+  background:#e6293d!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method strong{
+  grid-column:2!important;
+  color:#203b30!important;
+  -webkit-text-fill-color:#203b30!important;
+  font-size:12px!important;
+  font-weight:900!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method>span:not(.genz-fast-network-mark){
+  grid-column:2!important;
+  color:#748579!important;
+  -webkit-text-fill-color:#748579!important;
+  font-size:10px!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method::after{
+  content:"→"!important;
+  position:absolute!important;
+  right:13px!important;
+  color:#738779!important;
+  font-size:16px!important;
+}
+html body #genzActivationGate #genzActivationInstructions[hidden],
+html body #genzActivationGate #genzActivationPaymentMethods[hidden],
+html body #genzActivationGate #genzActivationHostedCheckout[hidden],
+html body #genzActivationGate #genzActivationForm[hidden],
+html body #genzActivationGate #genzActivationPhoneEntry[hidden],
+html body #genzActivationGate [hidden]{display:none!important}
+html body #genzActivationGate #genzActivationInstructionBody{
+  margin:14px 0!important;
+  padding:14px!important;
+  border:1px solid #e1e9e1!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#415b4a!important;
+  font-size:12px!important;
+  line-height:1.55!important;
+}
+html body #genzActivationGate #genzActivationInstructionBody .genz-activation-instruction-row{
+  display:flex!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  padding:0 0 9px!important;
+  border:0!important;
+}
+html body #genzActivationGate #genzActivationInstructionBody .genz-activation-instruction-row strong{color:#294637!important;-webkit-text-fill-color:#294637!important}
+html body #genzActivationGate #genzActivationInstructionBody .genz-activation-instruction-row span{color:#247254!important;-webkit-text-fill-color:#247254!important;text-align:right!important;font-weight:850!important}
+html body #genzActivationGate #genzActivationInstructionBody p{margin:5px 0 0!important;color:#5f7465!important;-webkit-text-fill-color:#5f7465!important}
+html body #genzActivationGate .genz-fast-phone-entry{
+  display:grid!important;
+  gap:9px!important;
+  margin:14px 0!important;
+  padding:15px!important;
+  border:1px solid #dce7dc!important;
+  border-radius:11px!important;
+  background:#fff!important;
+}
+html body #genzActivationGate .genz-fast-phone-kicker{color:#527e67!important;-webkit-text-fill-color:#527e67!important;font-size:9px!important;font-weight:900!important;letter-spacing:1px!important}
+html body #genzActivationGate .genz-fast-phone-entry label{display:grid!important;gap:7px!important;color:#294637!important;-webkit-text-fill-color:#294637!important;font-size:11px!important;font-weight:800!important}
+html body #genzActivationGate .genz-fast-phone-entry input{
+  width:100%!important;
+  min-height:48px!important;
+  box-sizing:border-box!important;
+  padding:12px!important;
+  border:1px solid #cbd9ce!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  color:#203b30!important;
+  -webkit-text-fill-color:#203b30!important;
+  font-size:15px!important;
+}
+html body #genzActivationGate .genz-fast-phone-entry input:focus{border-color:#247254!important;box-shadow:0 0 0 3px rgba(36,114,84,.13)!important;outline:none!important}
+html body #genzActivationGate .genz-fast-phone-help{margin:0!important;color:#697a6e!important;-webkit-text-fill-color:#697a6e!important;font-size:10px!important;line-height:1.55!important}
+html body #genzActivationGate #genzActivationForm{
+  display:grid!important;
+  gap:9px!important;
+  margin:14px 0 0!important;
+  padding:14px 0 0!important;
+  border:0!important;
+  border-top:1px solid #e1e9e1!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate #genzActivationForm h2{margin:0!important;color:#203b30!important;-webkit-text-fill-color:#203b30!important;font-size:16px!important}
+html body #genzActivationGate #genzActivationForm p{margin:0!important;color:#697a6e!important;-webkit-text-fill-color:#697a6e!important;font-size:11px!important;line-height:1.5!important}
+html body #genzActivationGate .genz-activation-submit{
+  width:100%!important;
+  min-height:49px!important;
+  margin:2px 0 0!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:#174b3a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate .genz-activation-submit:hover:not(:disabled){background:#216148!important;transform:translateY(-1px)!important}
+html body #genzActivationGate .genz-fast-choose-another{
+  display:inline-flex!important;
+  min-height:36px!important;
+  margin:8px 0 0!important;
+  padding:7px 10px!important;
+  border:1px solid #dce5dc!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#315b43!important;
+  -webkit-text-fill-color:#315b43!important;
+  font-size:10px!important;
+  font-weight:800!important;
+}
+html body #genzActivationGate .genz-fast-checkout-link{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:46px!important;
+  border-radius:9px!important;
+  background:#174b3a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:12px!important;
+  font-weight:900!important;
+}
+html body #genzActivationGate .genz-activation-actions{
+  grid-area:actions!important;
+  display:flex!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  margin:0!important;
+  padding-top:12px!important;
+  border-top:1px solid #e8eee8!important;
+}
+html body #genzActivationGate .genz-activation-secondary{
+  width:auto!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:8px 12px!important;
+  border:1px solid #dce5dc!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#476254!important;
+  -webkit-text-fill-color:#476254!important;
+  font-size:10px!important;
+}
+html body #genzActivationGate .genz-fast-footer{
+  grid-area:footer!important;
+  margin:0!important;
+  padding:0!important;
+  color:#77877c!important;
+  -webkit-text-fill-color:#77877c!important;
+  font-size:10px!important;
+  text-align:left!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method:focus-visible,
+html body #genzActivationGate .genz-fast-choose-another:focus-visible,
+html body #genzActivationGate .genz-activation-submit:focus-visible,
+html body #genzActivationGate .genz-activation-secondary:focus-visible{
+  outline:3px solid rgba(36,114,84,.4)!important;
+  outline-offset:2px!important;
+}
+@media(max-width:720px){
+  html body #genzActivationGate{align-items:flex-start!important;padding:10px!important}
+  html body #genzActivationGate .genz-activation-card{width:100%!important;border-radius:14px!important}
+  html body #genzActivationGate #genzActivationHome{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"fee" "status" "content" "progress" "actions" "footer"!important;
+    gap:12px!important;
+    padding:14px!important;
+  }
+  html body #genzActivationGate .genz-activation-fee-hero{min-height:0!important;padding:20px!important}
+  html body #genzActivationGate .genz-activation-checklist{padding-top:12px!important}
+  html body #genzActivationGate #genzActivationMethods{grid-template-columns:1fr!important}
+}
+@media(max-width:420px){
+  html body #genzActivationGate .genz-fast-topbar{min-height:60px!important;padding:9px 12px!important}
+  html body #genzActivationGate .genz-fast-account{gap:7px!important}
+  html body #genzActivationGate .genz-fast-user{max-width:100px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  html body #genzActivationGate .genz-fast-logout{padding:7px 9px!important;font-size:10px!important}
+  html body #genzActivationGate .genz-fast-pay-section:not(.genz-activation-fee-hero),
+  html body #genzActivationGate .genz-fast-instructions,
+  html body #genzActivationGate .genz-fast-checkout{padding:15px!important}
+  html body #genzActivationGate #genzActivationInstructionBody .genz-activation-instruction-row{align-items:flex-start!important;flex-direction:column!important;gap:3px!important}
+  html body #genzActivationGate .genz-activation-actions{flex-wrap:wrap!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #genzActivationGate *,
+  html body #genzActivationGate *::before,
+  html body #genzActivationGate *::after{transition:none!important;animation:none!important}
+}
+</style>
+
 </body>
 </html>
