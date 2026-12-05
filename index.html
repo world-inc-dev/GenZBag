@@ -11165,7 +11165,7 @@ function showActivationPhoneEntry(method){
  if(fxNote){fxNote.hidden=false;fxNote.textContent='Preparing your secure payment quote…';}
  phone.focus({preventScroll:true});
 }
-activationGate?.addEventListener('click',async event=>{
+document.addEventListener('click',async event=>{
  const retryButton=event.target.closest('[data-activation-retry]');
  if(retryButton){retryButton.disabled=true;retryButton.textContent='Checking…';await loadActivationOptions(true);return;}
  const methodButton=event.target.closest('[data-activation-method]');
@@ -11177,7 +11177,7 @@ activationGate?.addEventListener('click',async event=>{
   return;
  }
  if(!selectedActivationPackage||!method)return;
- const methodButtons=[...activationGate.querySelectorAll('[data-activation-method]')];
+ const methodButtons=[...document.querySelectorAll('#genzActivationMethods [data-activation-method]')];
  const quoteUserId=currentMember?.id;
  methodButtons.forEach(button=>{button.disabled=true;});
  clearActivationQuote();
