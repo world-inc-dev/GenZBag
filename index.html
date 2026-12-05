@@ -10547,7 +10547,7 @@ async function dispatchActivationEmails(activationId){
  }catch(error){console.warn('Activation notifications were not sent:',error);}
 }
 const activationGate=document.getElementById('genzActivationGate'),activationStatusEl=document.getElementById('genzActivationStatus'),activationForm=document.getElementById('genzActivationForm'),activationSubmit=document.getElementById('genzActivationSubmit');
-let activationCountry='',activationOptions=null,activationOptionsUserId='',selectedActivationPackage='',activationQuote=null,activationPendingAttempt=null,activationAttemptCheckUserId='',activationAttemptNotice='';
+let activationCountry='',activationOptions=null,activationOptionsUserId='',selectedActivationPackage='',activationQuote=null,activationPendingAttempt=null,activationAttemptCheckUserId='',activationAttemptNotice='',activationPhoneEntryActive=false;
 function updateActivationCountry(country){activationCountry=String(country||'').trim();const label=document.getElementById('genzActivationCountry');if(label)label.textContent=activationCountry||'Country not confirmed';}
 function formatActivationPrice(amount,currency){return String(currency||'')+' '+Number(amount||0).toLocaleString('en-US',{maximumFractionDigits:2});}
 async function callActivationCheckout(payload){
@@ -10694,7 +10694,7 @@ function renderActivationInstructions(quote){
  if(!member?.id)return;
  if(!force&&activationOptions&&activationOptionsUserId===member.id){
   renderActivationPackages();
-  if(!activationQuote&&!activationPendingAttempt)setActivationStep('methods');
+  if(!activationQuote&&!activationPendingAttempt&&!activationPhoneEntryActive)setActivationStep('methods');
   return;
  }
  const host=document.getElementById('genzActivationPackages');
@@ -10715,7 +10715,7 @@ function renderActivationInstructions(quote){
   updateActivationCountry(result.country);
   selectedActivationPackage='activation';
   renderActivationPackages();
-  if(!activationQuote&&!activationPendingAttempt)setActivationStep('methods');
+  if(!activationQuote&&!activationPendingAttempt&&!activationPhoneEntryActive)setActivationStep('methods');
  }catch(error){
   if(currentMember?.id!==member.id)return;
   activationOptions=null;activationOptionsUserId='';
@@ -10932,9 +10932,15 @@ function renderActivationGate(record,error,country){
   return;
  }
  if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}
- document.getElementById('genzActivationInstructions').hidden=true;
- document.getElementById('genzActivationPaymentMethods').hidden=true;
- activationForm.hidden=true;
+ if(!activationPhoneEntryActive){
+
+  document.getElementById('genzActivationInstructions').hidden=true;
+
+  document.getElementById('genzActivationPaymentMethods').hidden=true;
+
+  activationForm.hidden=true;
+
+ }
  if(status==='pending'){
   document.getElementById('genzActivationHome')?.classList.add('activation-pending');
   activationPendingAttempt=null;
@@ -11069,6 +11075,7 @@ function showActivationPhoneEntry(method){
  const fxNote=document.getElementById('genzActivationFxNote');
  if(!section||!methods||!title||!body||!phoneEntry||!phone||!phoneLabel||!form)return;
  const network=method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
+ activationPhoneEntryActive=true;
  setActivationStep('instructions');
  methods.hidden=true;
  section.hidden=false;
@@ -11152,6 +11159,8 @@ document.getElementById('genzActivationNetworkSelect')?.addEventListener('change
 document.getElementById('genzActivationChooseAnother')?.addEventListener('click',()=>{
  const networkSelect=document.getElementById('genzActivationNetworkSelect');
  if(networkSelect)networkSelect.value='';
+
+ activationPhoneEntryActive=false;
 
  clearActivationQuote();
  setActivationStep('methods');
