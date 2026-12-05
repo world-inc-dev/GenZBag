@@ -64,11 +64,10 @@ html.genz-app-booting:before {
   z-index:1000000;
   display:grid;
   place-items:center;
-  background:#f3f6fb;
-  color:#34415a;
-  font:700 14px Inter,"Segoe UI",Arial,sans-serif;
+  background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%);
+  color:#111827;
+  font:800 14px Inter,"Segoe UI",Arial,sans-serif;
   pointer-events:none;
-  animation:genzBootDismiss .2s ease .12s forwards;
 }
 @keyframes genzBootDismiss {
   to { opacity:0; visibility:hidden; }
@@ -10351,6 +10350,78 @@ html body #genzActivationGate .gb-activate-header{position:relative!important;to
  html body #genzActivationGate .gb-activate{width:100%!important;max-width:460px!important;padding:19px!important;border-radius:16px!important}
  html body #genzActivationGate .gb-activate-header{margin-bottom:23px!important}
 }
+
+/* Final activation theme: use the platform's four-colour palette, not legacy white/blue themes. */
+html body #genzActivationGate{
+ background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;
+ color:#111827!important;
+}
+html body #genzActivationGate .gb-activate{
+ border:1px solid rgba(255,255,255,.72)!important;
+ background:rgba(255,255,255,.72)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+ box-shadow:0 22px 60px rgba(31,41,55,.16),inset 0 1px 0 rgba(255,255,255,.85)!important;
+ color:#111827!important;
+}
+html body #genzActivationGate .gb-activate-header{
+ border-bottom:1px solid rgba(17,24,39,.10)!important;
+ padding-bottom:14px!important;
+}
+html body #genzActivationGate .gb-activate-brand,
+html body #genzActivationGate #genzActivationTitle,
+html body #genzActivationGate .gb-activate-label,
+html body #genzActivationGate .gb-activate-fee strong,
+html body #genzActivationGate #genzActivationInstructionTitle{
+ color:#111827!important;
+}
+html body #genzActivationGate .gb-activate-brand span{
+ background:linear-gradient(135deg,#111827,#374151)!important;
+ color:#fff!important;
+}
+html body #genzActivationGate .gb-activate-user,
+html body #genzActivationGate .gb-activate-kicker,
+html body #genzActivationGate .gb-activate-intro,
+html body #genzActivationGate .gb-activate-help,
+html body #genzActivationGate .gb-activate-note,
+html body #genzActivationGate #genzActivationInstructionBody{
+ color:#374151!important;
+}
+html body #genzActivationGate .gb-activate-logout,
+html body #genzActivationGate .gb-activate-refresh{
+ border:1px solid rgba(17,24,39,.18)!important;
+ background:rgba(255,255,255,.72)!important;
+ color:#111827!important;
+}
+html body #genzActivationGate .gb-activate-fee{
+ border:1px solid rgba(17,24,39,.10)!important;
+ background:linear-gradient(110deg,rgba(201,198,255,.48),rgba(255,201,232,.48),rgba(255,243,176,.48),rgba(200,247,212,.48))!important;
+}
+html body #genzActivationGate .gb-activate-status{
+ border:1px solid rgba(17,24,39,.10)!important;
+ background:rgba(255,255,255,.58)!important;
+ color:#1f2937!important;
+}
+html body #genzActivationGate .gb-activate-select,
+html body #genzActivationGate #genzActivationPayerPhone{
+ border:1px solid rgba(17,24,39,.24)!important;
+ background:rgba(255,255,255,.88)!important;
+ color:#111827!important;
+}
+html body #genzActivationGate .gb-activate-select:focus,
+html body #genzActivationGate #genzActivationPayerPhone:focus{
+ border-color:#111827!important;
+ box-shadow:0 0 0 3px rgba(17,24,39,.12)!important;
+}
+html body #genzActivationGate #genzActivationSubmit{
+ background:#111827!important;
+ border:1px solid #111827!important;
+ color:#fff!important;
+ box-shadow:0 8px 18px rgba(17,24,39,.18)!important;
+}
+html body #genzActivationGate #genzActivationSubmit:hover{
+ background:#263244!important;
+}
 </style>
 
 
@@ -14090,15 +14161,16 @@ authGate.style.visibility='hidden';
 setAuthMode('login');
 renderNetwork(0,0);
 if(supabaseClient){
-  /* Never hold the entire app behind a slow auth/network request. Show the public shell
-     promptly; the session check continues and will switch to the verified dashboard. */
+  /* Keep the branded boot screen visible until the saved session is resolved.
+     This prevents the public landing page flashing before an authenticated member's
+     dashboard or activation screen is ready. A bounded fallback avoids an endless wait. */
   let startupSessionResolved=false;
   const startupFallbackTimer=window.setTimeout(()=>{
     if(!startupSessionResolved&&!currentMember?.id&&!intentionalSignOut){
       showPublicLanding();
       document.documentElement.classList.remove('genz-app-booting');
     }
-  },350);
+  },8000);
   supabaseClient.auth.getSession().then(async({data,error})=>{
     startupSessionResolved=true;
     window.clearTimeout(startupFallbackTimer);
