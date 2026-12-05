@@ -11135,10 +11135,19 @@ activationGate?.addEventListener('click',async event=>{
   activationStatusEl.className='genz-activation-status';
   activationStatusEl.textContent='Your quote is ready. Enter the phone number registered to your Mobile Money account.';
  }catch(error){
-  clearActivationQuote();
+  // Keep the phone entry usable if quote preparation fails. clearActivationQuote()
+  // disables this field and hides its parent, which made the visible input untappable.
+  activationQuote=null;
   setActivationStep('instructions');
+  const instructions=document.getElementById('genzActivationInstructions');
+  const phoneEntry=document.getElementById('genzActivationPhoneEntry');
+  const payerPhone=document.getElementById('genzActivationPayerPhone');
   const fxNote=document.getElementById('genzActivationFxNote');
-  if(fxNote){fxNote.hidden=false;fxNote.textContent='We could not prepare the payment quote. Check your connection and choose another network or try again.';}
+  if(instructions)instructions.hidden=false;
+  if(phoneEntry)phoneEntry.hidden=false;
+  if(payerPhone){payerPhone.disabled=false;payerPhone.readOnly=false;payerPhone.required=true;}
+  if(activationForm)activationForm.hidden=true;
+  if(fxNote){fxNote.hidden=false;fxNote.textContent='The secure quote could not be prepared. Your number can still be entered, but payment cannot start until a valid quote is available. Please choose the network again to retry.';}
   activationStatusEl.className='genz-activation-status rejected';
   activationStatusEl.textContent=error.message||'A payment quote could not be created. Your account has not been charged.';
  }finally{methodButtons.forEach(button=>{button.disabled=false;});}
