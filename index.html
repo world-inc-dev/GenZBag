@@ -10225,44 +10225,45 @@ html body #genzActivationGate #genzActivationFxNote[hidden]{display:none!importa
 
 
 <div class="genz-activation-gate" id="genzActivationGate" role="dialog" aria-modal="true" aria-labelledby="genzActivationTitle" aria-hidden="true" data-activation-step="methods">
- <section class="genz-activation-card genz-activation-new-card">
-  <header class="genz-new-header">
-   <a class="genz-new-brand" href="#" aria-label="GenZBag"><span class="genz-new-logo">G</span><strong>GenZBag</strong></a>
-   <span class="genz-fast-user" id="genzActivationUsername" aria-live="polite"></span>
-   <button type="button" class="genz-fast-logout" id="genzActivationLogout">Sign out</button>
+ <section class="gb-activate" aria-label="Account activation">
+  <header class="gb-activate-header">
+   <a class="gb-activate-brand" href="#" aria-label="GenZBag home"><span>G</span> GenZBag</a>
+   <span id="genzActivationUsername" class="gb-activate-user" aria-live="polite"></span>
+   <button type="button" id="genzActivationLogout" class="gb-activate-logout">Sign out</button>
   </header>
-  <main id="genzActivationHome" class="genz-activation-new-content">
-   <section class="genz-new-fee">
-    <span class="genz-new-eyebrow">ACCOUNT ACTIVATION</span>
-    <h1 id="genzActivationTitle">Activate your account</h1>
-    <p>Activate your account by paying a one-time, lifetime activation fee of UGX 18,000.</p>
-    <div class="genz-new-amount"><span>ACTIVATION FEE</span><strong id="genzActivationSelectedPrice" aria-live="polite">UGX 18,000</strong></div>
+  <main id="genzActivationHome" class="gb-activate-main">
+   <div class="gb-activate-kicker">ACCOUNT ACTIVATION</div>
+   <h1 id="genzActivationTitle">Activate your account</h1>
+   <p class="gb-activate-intro">Make a one-time, lifetime activation payment to unlock your GenZBag account.</p>
+   <section class="gb-activate-fee" aria-label="Activation fee">
+    <span>ONE-TIME ACTIVATION FEE</span>
+    <strong id="genzActivationSelectedPrice">UGX 18,000</strong>
    </section>
-   <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
-   <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
-   <section class="genz-new-form-area">
-    <label class="genz-new-label" for="genzActivationNetworkSelect">Mobile money network</label>
-    <select id="genzActivationNetworkSelect" class="genz-activation-network-select" aria-label="Choose MTN or Airtel">
-     <option value="">Select MTN or Airtel</option>
+   <div id="genzActivationStatus" class="gb-activate-status" role="status" aria-live="polite">Checking your account status…</div>
+   <div id="genzActivationPaymentUnavailable" class="gb-activate-unavailable" role="status" hidden></div>
+   <section class="gb-activate-form-area">
+    <label class="gb-activate-label" for="genzActivationNetworkSelect">Choose your Mobile Money network</label>
+    <select id="genzActivationNetworkSelect" class="gb-activate-select" aria-label="Choose MTN or Airtel">
+     <option value="">Select a network</option>
      <option value="mtn_mobile_money">MTN Mobile Money</option>
      <option value="airtel_money">Airtel Money</option>
     </select>
-    <section id="genzActivationInstructions" hidden>
+    <section id="genzActivationInstructions" class="gb-activate-payment" hidden>
      <div id="genzActivationInstructionBody" hidden></div>
-     <h2 id="genzActivationInstructionTitle" class="genz-new-phone-heading">Payment details</h2>
-     <div id="genzActivationPhoneEntry" class="genz-fast-phone-entry" hidden>
-      <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">
+     <h2 id="genzActivationInstructionTitle">Enter your Mobile Money number</h2>
+     <div id="genzActivationPhoneEntry" hidden>
+      <label id="genzActivationPayerPhoneField" class="gb-activate-label" for="genzActivationPayerPhone">
        <span id="genzActivationPayerPhoneLabel">Mobile Money number</span>
        <input id="genzActivationPayerPhone" name="payer_phone" form="genzActivationForm" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="e.g. 256 700 000 000" required disabled>
       </label>
-      <p class="genz-fast-phone-help">Enter the number registered to your selected wallet. Approve the payment using the official prompt on your phone. Never enter your Mobile Money PIN on this page.</p>
+      <p class="gb-activate-help">Use the number registered to your selected wallet. Approve the payment through the official prompt on your phone. Never enter your Mobile Money PIN on this page.</p>
      </div>
-     <p id="genzActivationFxNote" class="genz-activation-small"></p>
-     <form class="genz-activation-form" id="genzActivationForm" hidden novalidate>
+     <p id="genzActivationFxNote" class="gb-activate-note"></p>
+     <form id="genzActivationForm" class="gb-activate-form" hidden novalidate>
       <h2 id="genzActivationFormTitle" hidden>Confirm payment</h2>
       <p id="genzActivationFormHint" hidden></p>
       <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>Payment reference<input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off"></label>
-      <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Activate Account</button>
+      <button id="genzActivationSubmit" class="gb-activate-submit" type="submit">Activate Account</button>
      </form>
     </section>
    </section>
@@ -10271,93 +10272,80 @@ html body #genzActivationGate #genzActivationFxNote[hidden]{display:none!importa
    <div id="genzActivationMethodPackageSummary" hidden></div><div id="genzActivationPackages" hidden></div>
    <div id="genzActivationHostedCheckout" hidden><a id="genzActivationHostedCheckoutLink" href="#" target="_blank" rel="noopener noreferrer">Continue to secure checkout</a></div>
    <button type="button" id="genzActivationChooseAnother" hidden>Change network</button>
-   <button type="button" id="genzActivationRefresh" class="genz-new-secondary">Check payment status</button>
+   <button type="button" id="genzActivationRefresh" class="gb-activate-refresh">Check payment status</button>
    <button type="button" id="genzActivationInstall" hidden>Install app</button>
   </main>
  </section>
 </div>
 
-<style id="genzbag-activation-submit-visibility">
-/* Keep the real payment form visible whenever the activation flow enables it. */
-html body #genzActivationGate #genzActivationForm:not([hidden]){
-  display:grid!important;
-  visibility:visible!important;
-  opacity:1!important;
-  position:relative!important;
-  width:100%!important;
-  min-width:0!important;
-  height:auto!important;
-  max-height:none!important;
-  overflow:visible!important;
-  margin:12px 0 0!important;
-  padding:0!important;
+<style id="genzbag-activation-fresh-v1">
+html body #genzActivationGate{
+ position:fixed!important;inset:0!important;z-index:99999!important;
+ display:none;align-items:center!important;justify-content:center!important;
+ overflow-y:auto!important;padding:20px 14px!important;
+ background:#f3f5f8!important;color:#111827!important;
+ font-family:Inter,"Segoe UI",Arial,sans-serif!important;
 }
-html body #genzActivationGate #genzActivationForm[hidden]{display:none!important}
+html body #genzActivationGate.visible{display:flex!important}
+html body #genzActivationGate .gb-activate{
+ width:min(100%,460px)!important;min-width:0!important;margin:auto!important;
+ padding:24px!important;border:1px solid #e5e7eb!important;border-radius:20px!important;
+ background:#fff!important;color:#111827!important;box-shadow:0 18px 55px rgba(15,23,42,.12)!important;
+}
+html body #genzActivationGate .gb-activate-header{display:flex!important;align-items:center!important;gap:10px!important;margin-bottom:28px!important;min-width:0!important}
+html body #genzActivationGate .gb-activate-brand{display:flex!important;align-items:center!important;gap:9px!important;color:#111827!important;font-size:16px!important;font-weight:900!important}
+html body #genzActivationGate .gb-activate-brand span{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:10px!important;background:#111827!important;color:#fff!important}
+html body #genzActivationGate .gb-activate-user{min-width:0!important;margin-left:auto!important;color:#475569!important;font-size:11px!important;overflow-wrap:anywhere!important}
+html body #genzActivationGate .gb-activate-logout{padding:8px 10px!important;border:1px solid #d1d5db!important;border-radius:9px!important;background:#fff!important;color:#111827!important;font-size:11px!important;font-weight:750!important}
+html body #genzActivationGate .gb-activate-main{width:100%!important;min-width:0!important}
+html body #genzActivationGate .gb-activate-kicker{margin-bottom:9px!important;color:#64748b!important;font-size:10px!important;font-weight:900!important;letter-spacing:1.6px!important}
+html body #genzActivationGate #genzActivationTitle{margin:0 0 9px!important;color:#111827!important;font-size:clamp(25px,6vw,32px)!important;font-weight:850!important;line-height:1.15!important;overflow-wrap:normal!important}
+html body #genzActivationGate .gb-activate-intro{margin:0!important;color:#475569!important;font-size:13px!important;line-height:1.6!important}
+html body #genzActivationGate .gb-activate-fee{display:flex!important;flex-direction:column!important;gap:8px!important;margin:22px 0!important;padding:17px!important;border:1px solid #e5e7eb!important;border-radius:13px!important;background:#f8fafc!important}
+html body #genzActivationGate .gb-activate-fee span{color:#64748b!important;font-size:10px!important;font-weight:850!important;letter-spacing:1px!important}
+html body #genzActivationGate .gb-activate-fee strong{color:#111827!important;font-size:27px!important;font-weight:900!important;line-height:1.2!important}
+html body #genzActivationGate .gb-activate-status{margin:0 0 17px!important;padding:11px 12px!important;border-radius:10px!important;background:#f1f5f9!important;color:#334155!important;font-size:12px!important;line-height:1.5!important;overflow-wrap:anywhere!important}
+html body #genzActivationGate .gb-activate-unavailable{margin:0 0 16px!important;padding:12px!important;border:1px solid #f3d28a!important;border-radius:10px!important;background:#fffbeb!important;color:#854d0e!important;font-size:12px!important;line-height:1.5!important}
+html body #genzActivationGate .gb-activate-label{display:grid!important;gap:8px!important;margin:0 0 10px!important;color:#1f2937!important;font-size:12px!important;font-weight:800!important}
+html body #genzActivationGate .gb-activate-select,
+html body #genzActivationGate #genzActivationPayerPhone{
+ display:block!important;width:100%!important;min-width:0!important;min-height:50px!important;
+ padding:12px 13px!important;border:1px solid #cbd5e1!important;border-radius:11px!important;
+ background:#fff!important;color:#111827!important;font-size:15px!important;font-weight:600!important;
+ outline:none!important;box-shadow:none!important;
+}
+html body #genzActivationGate .gb-activate-select:focus,
+html body #genzActivationGate #genzActivationPayerPhone:focus{border-color:#111827!important;box-shadow:0 0 0 3px rgba(17,24,39,.1)!important}
+html body #genzActivationGate .gb-activate-payment{margin-top:18px!important;padding-top:17px!important;border-top:1px solid #e5e7eb!important}
+html body #genzActivationGate #genzActivationInstructionTitle{margin:0 0 14px!important;color:#111827!important;font-size:16px!important;font-weight:850!important;line-height:1.35!important}
+html body #genzActivationGate .gb-activate-help{margin:8px 0 0!important;color:#64748b!important;font-size:11px!important;line-height:1.55!important}
+html body #genzActivationGate .gb-activate-note{margin:10px 0!important;color:#475569!important;font-size:11px!important;line-height:1.5!important}
+html body #genzActivationGate .gb-activate-form{display:grid!important;gap:10px!important;margin-top:12px!important}
+html body #genzActivationGate .gb-activate-form[hidden],
+html body #genzActivationGate #genzActivationInstructions[hidden],
+html body #genzActivationGate #genzActivationPhoneEntry[hidden]{display:none!important}
+html body #genzActivationGate #genzActivationForm:not([hidden]){display:grid!important;width:100%!important}
 html body #genzActivationGate #genzActivationSubmit{
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  width:100%!important;
-  min-height:54px!important;
-  height:auto!important;
-  margin:10px 0 0!important;
-  padding:14px 18px!important;
-  border:0!important;
-  border-radius:12px!important;
-  background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;
-  color:#20202b!important;
-  font-size:15px!important;
-  font-weight:950!important;
-  line-height:1.25!important;
-  cursor:pointer!important;
-  pointer-events:auto!important;
-  position:relative!important;
-  z-index:2!important;
+ display:block!important;width:100%!important;min-height:52px!important;padding:14px 18px!important;
+ border:0!important;border-radius:11px!important;background:#111827!important;color:#fff!important;
+ font-size:14px!important;font-weight:900!important;line-height:1.3!important;cursor:pointer!important;
 }
-html body #genzActivationGate #genzActivationSubmit:disabled{opacity:.65!important;cursor:wait!important}
+html body #genzActivationGate #genzActivationSubmit:disabled{opacity:.55!important;cursor:wait!important}
+html body #genzActivationGate .gb-activate-refresh{display:block!important;width:100%!important;min-height:44px!important;margin-top:12px!important;padding:11px!important;border:1px solid #d1d5db!important;border-radius:10px!important;background:#fff!important;color:#111827!important;font-size:12px!important;font-weight:800!important}
+html body #genzActivationGate #genzActivationInstructionBody{margin:0 0 12px!important;color:#334155!important;font-size:12px!important;line-height:1.5!important}
+html body #genzActivationGate #genzActivationInstructionBody .genz-activation-instruction-row{display:flex!important;justify-content:space-between!important;gap:10px!important;padding:9px 0!important;border-bottom:1px solid #e5e7eb!important;color:#334155!important}
+@media(max-width:520px){
+ html body #genzActivationGate{align-items:flex-start!important;padding:12px 10px!important}
+ html body #genzActivationGate .gb-activate{width:100%!important;max-width:460px!important;padding:19px!important;border-radius:16px!important}
+ html body #genzActivationGate .gb-activate-header{margin-bottom:23px!important}
+}
 </style>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0">
 </script>
 
-<style id="genzbag-activation-single-layout-v3">
-html body #genzActivationGate{position:fixed!important;inset:0!important;z-index:99999!important;display:none;align-items:center!important;justify-content:center!important;width:100vw!important;max-width:100vw!important;min-width:0!important;height:100vh!important;height:100dvh!important;padding:20px 14px max(20px,env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;background:#08090b!important;color:#f5f6f7!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
-html body #genzActivationGate.visible{display:flex!important}
-html body #genzActivationGate,html body #genzActivationGate *{box-sizing:border-box!important;min-width:0!important;filter:none!important;text-shadow:none!important}
-html body #genzActivationGate .genz-activation-card.genz-activation-new-card{display:block!important;flex:0 1 560px!important;width:100%!important;max-width:560px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:auto!important;padding:0 24px 24px!important;overflow:visible!important;border:1px solid #30343a!important;border-radius:20px!important;background:#111316!important;color:#f5f6f7!important;box-shadow:0 18px 60px rgba(0,0,0,.42)!important}
-html body #genzActivationGate .genz-new-header{display:flex!important;align-items:center!important;gap:10px!important;width:auto!important;min-height:68px!important;margin:0 -24px 22px!important;padding:12px 20px!important;border:0!important;border-bottom:1px solid #30343a!important;border-radius:20px 20px 0 0!important;background:#0c0e11!important}
-html body #genzActivationGate .genz-new-brand{display:flex!important;align-items:center!important;gap:9px!important;margin-right:auto!important;color:#f7f7f8!important;font-size:15px!important;font-weight:850!important}
-html body #genzActivationGate .genz-new-logo{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border-radius:10px!important;background:#fff!important;color:#08090b!important;font-weight:950!important}
-html body #genzActivationGate .genz-fast-user{max-width:120px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#c4c8ce!important;font-size:12px!important}
-html body #genzActivationGate .genz-fast-logout{padding:9px 12px!important;border:1px solid #383d45!important;border-radius:10px!important;background:#191c21!important;color:#f3f4f6!important;font-size:12px!important;font-weight:750!important}
-html body #genzActivationGate #genzActivationHome{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-auto-flow:row!important;align-items:stretch!important;align-content:start!important;gap:16px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
-html body #genzActivationGate #genzActivationHome>*{grid-area:auto!important;grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important}
-html body #genzActivationGate .genz-new-fee{display:grid!important;gap:11px!important;width:100%!important;margin:0!important;padding:22px!important;border:1px solid #343941!important;border-radius:16px!important;background:#1a1d22!important}
-html body #genzActivationGate .genz-new-eyebrow{color:#c1c6ce!important;font-size:10px!important;font-weight:850!important;letter-spacing:1.4px!important}
-html body #genzActivationGate #genzActivationTitle{margin:0!important;color:#fff!important;font-size:clamp(26px,5vw,34px)!important;font-weight:900!important;line-height:1.15!important;letter-spacing:-.7px!important;overflow-wrap:normal!important}
-html body #genzActivationGate .genz-new-fee>p{margin:0!important;color:#d2d6dc!important;font-size:14px!important;line-height:1.6!important}
-html body #genzActivationGate .genz-new-amount{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;margin:4px 0 0!important;padding:16px!important;border:1px solid #3a4048!important;border-radius:13px!important;background:#101216!important}
-html body #genzActivationGate .genz-new-amount span{color:#b9c0ca!important;font-size:11px!important;font-weight:800!important;letter-spacing:.7px!important}
-html body #genzActivationGate .genz-new-amount strong{color:#fff!important;font-size:clamp(20px,4vw,25px)!important;font-weight:900!important}
-html body #genzActivationGate #genzActivationStatus,html body #genzActivationGate #genzActivationPaymentUnavailable{display:block!important;width:100%!important;margin:0!important;padding:14px 16px!important;border:1px solid #3b414b!important;border-radius:12px!important;background:#191d23!important;color:#e8ebef!important;font-size:13px!important;line-height:1.55!important;overflow-wrap:anywhere!important}
-html body #genzActivationGate #genzActivationStatus.pending{border-color:#8a6b26!important;background:#292316!important;color:#ffe2a0!important}
-html body #genzActivationGate .genz-new-form-area{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;width:100%!important;margin:0!important;padding:0!important}
-html body #genzActivationGate .genz-new-label{display:block!important;color:#e7e9ed!important;font-size:13px!important;font-weight:800!important}
-html body #genzActivationGate .genz-activation-network-select,html body #genzActivationGate #genzActivationPayerPhone{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:52px!important;padding:13px 14px!important;border:1px solid #cfd3da!important;border-radius:12px!important;background:#fff!important;color:#15171b!important;font-size:15px!important;font-weight:650!important}
-html body #genzActivationGate #genzActivationInstructions{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-html body #genzActivationGate #genzActivationInstructions[hidden],html body #genzActivationGate #genzActivationPhoneEntry[hidden],html body #genzActivationGate #genzActivationForm[hidden],html body #genzActivationGate #genzActivationPaymentUnavailable[hidden],html body #genzActivationGate #genzActivationRefresh[hidden]{display:none!important}
-html body #genzActivationGate .genz-fast-phone-entry{display:grid!important;gap:9px!important;width:100%!important;margin:14px 0 0!important;padding:0!important}
-html body #genzActivationGate .genz-fast-phone-entry label{display:grid!important;gap:8px!important;color:#e7e9ed!important;font-size:13px!important;font-weight:800!important}
-html body #genzActivationGate .genz-fast-phone-help{margin:8px 0 0!important;color:#c3c8d0!important;font-size:12px!important;line-height:1.55!important}
-html body #genzActivationGate #genzActivationFxNote{margin:10px 0 0!important;color:#c8cdd5!important;font-size:12px!important;line-height:1.5!important}
-html body #genzActivationGate #genzActivationForm:not([hidden]){display:grid!important;gap:10px!important;width:100%!important;margin:14px 0 0!important;padding:0!important}
-html body #genzActivationGate #genzActivationSubmit{display:block!important;width:100%!important;min-height:54px!important;margin:0!important;padding:15px 18px!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#111318!important;font-size:15px!important;font-weight:900!important;line-height:1.2!important;cursor:pointer!important}
-html body #genzActivationGate #genzActivationSubmit:disabled{opacity:.58!important;cursor:wait!important}
-html body #genzActivationGate #genzActivationRefresh{display:block!important;width:100%!important;min-height:48px!important;margin:0!important;padding:12px 16px!important;border:1px solid #454b55!important;border-radius:12px!important;background:#1a1d22!important;color:#f5f6f7!important;font-size:13px!important;font-weight:800!important}
-html body #genzActivationGate #genzActivationHome.activation-pending .genz-new-form-area{display:none!important}
-html body #genzActivationGate [hidden]{display:none!important}
-@media(max-width:600px){html body #genzActivationGate{align-items:flex-start!important;padding:10px 10px max(16px,env(safe-area-inset-bottom))!important}html body #genzActivationGate .genz-activation-card.genz-activation-new-card{flex:0 1 100%!important;width:100%!important;max-width:480px!important;margin:0 auto!important;padding:0 16px 18px!important;border-radius:16px!important}html body #genzActivationGate .genz-new-header{min-height:60px!important;margin:0 -16px 16px!important;padding:10px 14px!important}html body #genzActivationGate .genz-new-fee{padding:17px!important}html body #genzActivationGate #genzActivationTitle{font-size:27px!important}}
-</style>
+
 <div class="voucher-celebration" id="voucherCelebration" role="dialog" aria-modal="true" aria-labelledby="voucherCelebrationTitle" hidden>
  <div class="voucher-celebration-card">
   <div id="voucherConfetti" aria-hidden="true"></div>
@@ -15297,532 +15285,39 @@ html body #featureWorkspace.withdraw-mode #withdrawalRulesPanel > #taskWithdrawa
 
 
 
-<style id="activation-payment-notice-black-final">
-html body #genzActivationGate #genzActivationPaymentUnavailable,
-html body #genzActivationGate #genzActivationPaymentUnavailable.genz-activation-status,
-html body #genzActivationGate #genzActivationPaymentUnavailable:where(*) {
-  color: #000 !important;
-  -webkit-text-fill-color: #000 !important;
-  text-shadow: none !important;
-  font-weight: 750 !important;
-}
-</style>
-
-<style id="activation-payment-notice-solid-green">
-html body #genzActivationGate #genzActivationPaymentUnavailable,
-html body #genzActivationGate #genzActivationPaymentUnavailable.genz-activation-status {
-  background: #16a34a !important;
-  background-image: none !important;
-  border: 1px solid #15803d !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-}
-html body #genzActivationGate #genzActivationPaymentUnavailable * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-</style>
-
-<style id="activation-plan-prompt-solid-green">
-html body #genzActivationGate #genzActivationStatus,
-html body #genzActivationGate #genzActivationStatus.genz-activation-status {
-  background: #16a34a !important;
-  background-image: none !important;
-  border: 1px solid #15803d !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-}
-html body #genzActivationGate #genzActivationStatus * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-</style>
-
-<style id="genzbag-activation-checklist-contrast-fix">
-/* Final contrast correction for the activation checklist */
-html body #genzActivationGate .genz-fast-progress-section .genz-fast-section-heading>span{
-  color:#526b35!important;-webkit-text-fill-color:#526b35!important;
-}
-html body #genzActivationGate .genz-fast-progress-section .genz-fast-section-heading h2{
-  color:#172b1e!important;-webkit-text-fill-color:#172b1e!important;
-}
-html body #genzActivationGate .genz-fast-progress-section .genz-fast-section-heading p{
-  color:#435447!important;-webkit-text-fill-color:#435447!important;
-}
-html body #genzActivationGate .genz-fast-progress>div{
-  color:#26382b!important;-webkit-text-fill-color:#26382b!important;
-}
-html body #genzActivationGate .genz-fast-progress>div>b{
-  background:#e4edda!important;color:#29451f!important;
-  -webkit-text-fill-color:#29451f!important;border:1px solid #d0dfc2!important;
-}
-html body #genzActivationGate .genz-fast-progress>.genz-fast-step-current>b{
-  background:#c8f169!important;color:#18351f!important;
-  -webkit-text-fill-color:#18351f!important;border:1px solid #a8ce4d!important;
-}
-html body #genzActivationGate .genz-fast-progress>div>span,
-html body #genzActivationGate .genz-fast-progress>div>span strong{
-  color:#24392a!important;-webkit-text-fill-color:#24392a!important;
-}
-html body #genzActivationGate .genz-fast-progress>div>span small{
-  color:#526354!important;-webkit-text-fill-color:#526354!important;
-}
-html body #genzActivationGate .genz-fast-progress-section,
-html body #genzActivationGate .genz-fast-progress-section *{
-  text-shadow:none!important;
-}
-</style>
-<style id="activation-step-status-contrast">
-html body #genzActivationGate[data-activation-step="methods"] #genzActivationStatus,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationStatus{
-  background:#f7f9fc!important;
-  background-image:none!important;
-  border:1px solid #dfe7f1!important;
-  color:#46566f!important;
-  -webkit-text-fill-color:#46566f!important;
-  box-shadow:none!important;
-}
-</style>
-<style id="activation-network-name-contrast">
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method .genz-fast-network-mark,
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method strong{
-  color:#111!important;
-  -webkit-text-fill-color:#111!important;
-  text-shadow:none!important;
-  opacity:1!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
-  background:#fff!important;
-  border:2px solid #e61e32!important;
-}
-</style>
-
-
-<style id="genzbag-activation-requested-black-text">
-/* Black text for the activation header, payment selection and footer */
-html body #genzActivationGate .genz-fast-brand-copy,
-html body #genzActivationGate .genz-fast-brand-copy strong,
-html body #genzActivationGate .genz-fast-brand-copy small,
-html body #genzActivationGate .genz-activation-live-pill,
-html body #genzActivationGate .genz-fast-user,
-html body #genzActivationGate .genz-fast-logout,
-html body #genzActivationGate .genz-activation-status,
-html body #genzActivationGate .genz-activation-back-button,
-html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading,
-html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading span,
-html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading h2,
-html body #genzActivationGate #genzActivationPaymentMethods .genz-fast-section-heading p,
-html body #genzActivationGate #genzActivationMethodPackageSummary,
-html body #genzActivationGate #genzActivationMethods,
-html body #genzActivationGate #genzActivationMethods *,
-html body #genzActivationGate .genz-activation-actions button,
-html body #genzActivationGate .genz-fast-footer {
-  color:#111!important;-webkit-text-fill-color:#111!important;text-shadow:none!important;
-}
-html body #genzActivationGate .genz-fast-brand-copy strong,
-html body #genzActivationGate .genz-fast-brand-copy small,
-html body #genzActivationGate .genz-activation-live-pill,
-html body #genzActivationGate .genz-fast-user,
-html body #genzActivationGate .genz-fast-logout,
-html body #genzActivationGate .genz-activation-status,
-html body #genzActivationGate .genz-activation-back-button,
-html body #genzActivationGate #genzActivationMethodPackageSummary,
-html body #genzActivationGate .genz-fast-footer {font-weight:750!important}
-html body #genzActivationGate .genz-fast-logout,
-html body #genzActivationGate .genz-activation-back-button,
-html body #genzActivationGate .genz-activation-actions button {
-  background:#f4f6f1!important;border:1px solid #dce4d8!important;
-}
-html body #genzActivationGate .genz-activation-status {
-  background:#f3f6ef!important;border-color:#dce5d6!important;
-}
-html body #genzActivationGate #genzActivationMethods .genz-activation-method {
-  background:#fff!important;border-color:#dce8df!important;
-}
-html body #genzActivationGate #genzActivationMethods .genz-activation-method strong,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method span {
-  color:#111!important;-webkit-text-fill-color:#111!important;
-}
-html body #genzActivationGate .genz-fast-footer {
-  background:#f7f8f5!important;padding:12px 14px!important;
-  border-radius:10px!important;line-height:1.6!important;
-}
-</style>
-
-
-<style id="genzbag-mobile-activation-layout-v2">
-/* Compact phone-first activation flow */
-html,body{max-width:100%;overflow-x:hidden}
-html body #genzActivationGate{
-  align-items:flex-start!important;
-  justify-content:center!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  padding: max(8px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))!important;
-}
-html body #genzActivationGate .genz-activation-card{
-  width:100%!important;
-  max-width:560px!important;
-  min-width:0!important;
-  margin:0 auto!important;
-  padding:clamp(12px,3.5vw,22px)!important;
-  border-radius:18px!important;
-  box-sizing:border-box!important;
-}
-html body #genzActivationGate #genzActivationHome{
-  width:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  margin:0 auto!important;
-}
-html body #genzActivationGate .genz-fast-topbar{
-  min-width:0!important;
-  gap:8px!important;
-  flex-wrap:wrap!important;
-  margin-bottom:12px!important;
-}
-html body #genzActivationGate .genz-fast-brand-copy strong{font-size:14px!important}
-html body #genzActivationGate .genz-fast-brand-copy small{font-size:8px!important}
-html body #genzActivationGate .genz-activation-live-pill{
-  font-size:8px!important;
-  letter-spacing:.5px!important;
-  padding:5px 7px!important;
-}
-html body #genzActivationGate .genz-fast-account{gap:6px!important;min-width:0!important}
-html body #genzActivationGate .genz-fast-user{font-size:10px!important;max-width:70px!important;overflow:hidden!important;text-overflow:ellipsis!important}
-html body #genzActivationGate .genz-fast-logout{font-size:10px!important;padding:7px 9px!important}
-html body #genzActivationGate .genz-fast-pay-section{
-  width:100%!important;
-  min-width:0!important;
-  margin:0 auto 12px!important;
-  padding:14px!important;
-  border-radius:15px!important;
-  box-sizing:border-box!important;
-}
-html body #genzActivationGate .genz-fast-section-heading h2{
-  font-size:clamp(18px,5vw,23px)!important;
-  line-height:1.2!important;
-  letter-spacing:-.45px!important;
-  overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate .genz-fast-section-heading p{
-  font-size:11px!important;
-  line-height:1.5!important;
-  overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate .genz-activation-package-list{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  gap:9px!important;
-  width:100%!important;
-  margin:12px 0!important;
-}
-html body #genzActivationGate .genz-activation-package{
-  width:100%!important;
-  min-width:0!important;
-  padding:12px 13px!important;
-  gap:4px!important;
-  border-radius:12px!important;
-}
-html body #genzActivationGate .genz-activation-package strong{font-size:11px!important}
-html body #genzActivationGate .genz-activation-package span{font-size:18px!important}
-html body #genzActivationGate .genz-activation-package small,
-html body #genzActivationGate .genz-activation-package em{font-size:10px!important}
-html body #genzActivationGate .genz-activation-selected-price{
-  margin:8px 0 0!important;
-  padding:9px 10px!important;
-  font-size:10px!important;
-  line-height:1.45!important;
-  overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate .genz-activation-methods{
-  grid-template-columns:minmax(0,1fr)!important;
-  gap:9px!important;
-  margin:12px 0 0!important;
-}
-html body #genzActivationGate .genz-activation-method{
-  width:100%!important;
-  min-width:0!important;
-  min-height:72px!important;
-  padding:12px!important;
-}
-html body #genzActivationGate .genz-activation-actions{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:7px!important;
-  margin-top:10px!important;
-}
-html body #genzActivationGate .genz-activation-actions button{
-  min-width:0!important;
-  padding:10px 7px!important;
-  font-size:10px!important;
-  line-height:1.3!important;
-  white-space:normal!important;
-}
-html body #genzActivationGate .genz-fast-footer{
-  margin-top:10px!important;
-  padding:10px!important;
-  font-size:10px!important;
-  line-height:1.5!important;
-  overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate[data-activation-step="packages"] .genz-fast-hero,
-html body #genzActivationGate[data-activation-step="packages"] .genz-fast-progress-section{
-  display:none!important;
-}
-html body #genzActivationGate[data-activation-step="packages"] .genz-fast-package-section{
-  display:block!important;
-}
-html body #genzActivationGate[data-activation-step="packages"] #genzActivationPaymentMethods,
-html body #genzActivationGate[data-activation-step="packages"] #genzActivationInstructions,
-html body #genzActivationGate[data-activation-step="packages"] #genzActivationForm{
-  display:none!important;
-}
-@media(max-width:360px){
-  html body #genzActivationGate{padding-left:7px!important;padding-right:7px!important}
-  html body #genzActivationGate .genz-activation-card{padding:11px!important}
-  html body #genzActivationGate .genz-fast-topbar{gap:5px!important}
-  html body #genzActivationGate .genz-activation-actions{grid-template-columns:1fr!important}
-}
-</style>
-
-
-<style id="genzbag-activation-all-steps-fit-v3">
-/* Keep every activation step inside the available phone viewport. */
-html body #genzActivationGate{
- box-sizing:border-box!important;
- width:100%!important;
- max-width:100vw!important;
- min-width:0!important;
- overflow-x:hidden!important;
- overflow-y:auto!important;
-}
-html body #genzActivationGate[data-activation-step="packages"] #genzActivationHome,
-html body #genzActivationGate[data-activation-step="methods"] #genzActivationHome,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationHome{
- width:100%!important;
- max-width:560px!important;
- min-width:0!important;
- margin:0 auto!important;
- padding:0!important;
- box-sizing:border-box!important;
-}
-html body #genzActivationGate[data-activation-step="packages"] .genz-activation-card,
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-card,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-card{
- width:100%!important;
- max-width:560px!important;
- min-width:0!important;
- min-height:0!important;
- height:auto!important;
- margin:0 auto!important;
- padding:clamp(10px,3vw,18px)!important;
- box-sizing:border-box!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-fast-pay-section,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-instructions,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-confirm{
- width:100%!important;
- max-width:100%!important;
- min-width:0!important;
- min-height:0!important;
- height:auto!important;
- margin:0 auto 10px!important;
- padding:14px!important;
- box-sizing:border-box!important;
- border-radius:14px!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-fast-section-heading h2,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading h2,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm h2{
- font-size:clamp(18px,5vw,22px)!important;
- line-height:1.2!important;
- overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-fast-section-heading p,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading p,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm p{
- font-size:11px!important;
- line-height:1.45!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] #genzActivationMethods,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationInstructionBody{
- width:100%!important;
- min-width:0!important;
- box-sizing:border-box!important;
- overflow-wrap:anywhere!important;
-}
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm{
- display:grid!important;
- gap:9px!important;
- margin:0 auto 10px!important;
- padding:14px!important;
- width:100%!important;
- max-width:100%!important;
- min-width:0!important;
- box-sizing:border-box!important;
-}
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm label,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm input,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationForm button{
- min-width:0!important;
- max-width:100%!important;
- box-sizing:border-box!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-actions,
-html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-actions{
- width:100%!important;
- max-width:100%!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:7px!important;
-}
-@media(max-width:520px){
- html body #genzActivationGate[data-activation-step="packages"] #genzActivationHome,
- html body #genzActivationGate[data-activation-step="methods"] #genzActivationHome,
- html body #genzActivationGate[data-activation-step="instructions"] #genzActivationHome,
- html body #genzActivationGate[data-activation-step="packages"] .genz-activation-card,
- html body #genzActivationGate[data-activation-step="methods"] .genz-activation-card,
- html body #genzActivationGate[data-activation-step="instructions"] .genz-activation-card{
-  max-width:100%!important;
-  padding:10px!important;
- }
- html body #genzActivationGate[data-activation-step="methods"] .genz-fast-pay-section,
- html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-instructions,
- html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-confirm{
-  padding:12px!important;
-  margin-bottom:8px!important;
- }
-}
-</style>
-
-
-<style id="genzbag-airtel-card-match-mtn-v2">
-/* Keep both network cards identical; brand red is confined to the Airtel mark. */
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"]{
-  background:#fffdf2!important;
-  background-image:none!important;
-  border:1px solid #f2c600!important;
-  color:#171717!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"] strong{
-  color:#171717!important;-webkit-text-fill-color:#171717!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"] span{
-  color:#64736a!important;-webkit-text-fill-color:#64736a!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
-  display:inline-grid!important;place-items:center!important;
-  width:max-content!important;min-width:42px!important;
-  padding:6px 10px!important;border:0!important;border-radius:8px!important;
-  background:#e61e32!important;color:#fff!important;
-  -webkit-text-fill-color:#fff!important;font-weight:800!important;
-}
-</style>
-
-
-<style id="genzbag-mtn-full-yellow-v1">
-/* MTN card uses a full yellow brand fill; Airtel retains its white card and red logo mark. */
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="mtn_mobile_money"]{
-  background:#ffcc00!important;
-  background-image:none!important;
-  border:1px solid #e3b600!important;
-  color:#171717!important;
-  box-shadow:0 7px 18px rgba(227,182,0,.18)!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="mtn_mobile_money"] strong,
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="mtn_mobile_money"] span,
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="mtn_mobile_money"] .genz-fast-network-mark{
-  color:#171717!important;
-  -webkit-text-fill-color:#171717!important;
-}
-html body #genzActivationGate[data-activation-step="methods"] .genz-activation-method[data-network="mtn_mobile_money"] .genz-fast-network-mark{
-  background:transparent!important;border:0!important;
-}
-</style>
-
-<style id="genzbag-mtn-yellow-specificity-fix-v2">
-/* Outrank the older two-ID white-card rule, including hover/focus states. */
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"],
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]:hover,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]:focus,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]:focus-visible,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]:disabled {
-  background:#ffcc00!important;
-  background-color:#ffcc00!important;
-  background-image:none!important;
-  border:1px solid #e3b600!important;
-  color:#171717!important;
-  opacity:1!important;
-  filter:none!important;
-  box-shadow:0 7px 18px rgba(227,182,0,.18)!important;
-}
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"] strong,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"] span,
-html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"] .genz-fast-network-mark {
-  background:transparent!important;
-  color:#171717!important;
-  -webkit-text-fill-color:#171717!important;
-}
-</style>
 
 
 
 
-<style id="genzbag-final-payment-text-black-v2">
-/* Force every visible label and word on the final payment step to solid black. */
-html body #genzActivationGate[data-activation-step="instructions"],
-html body #genzActivationGate[data-activation-step="instructions"] *,
-html body #genzActivationGate[data-activation-step="instructions"] *::before,
-html body #genzActivationGate[data-activation-step="instructions"] *::after {
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  font-weight:700!important;
-  text-shadow:none!important;
-}
-html body #genzActivationGate[data-activation-step="instructions"] input,
-html body #genzActivationGate[data-activation-step="instructions"] input::placeholder {
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  font-weight:700!important;
-  opacity:1!important;
-}
-</style>
-<style id="genzbag-activation-simplified-payment-v1">
-/* Keep the final Mobile Money step focused on the phone number and approval. */
-html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-section-heading>span,
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFxNote{
- display:none!important;
-}
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationFormHint{
- margin:0!important;
-}
-html body #genzActivationGate[data-activation-step="instructions"] #genzActivationPaymentReferenceField{
- display:none!important;
-}
-</style>
-<style id="genzbag-activation-all-black-bold-v1">
-/* Make every visible word in the activation flow black and bold. */
-html body #genzActivationGate,
-html body #genzActivationGate :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon) {
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  font-weight:700!important;
-  text-shadow:none!important;
-}
-html body #genzActivationGate input,
-html body #genzActivationGate input::placeholder {
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  font-weight:700!important;
-}
-html body #genzActivationGate svg {
-  color:#000!important;
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <style id="genzbag-live-theme-override-v2">
@@ -18318,15 +17813,7 @@ html body #publicLanding .landing-marketplace-section .landing-market-product im
 }
 </style>
 
-<style id="genzbag-single-activation-screen">
-html body #genzActivationGate .genz-fast-package-section{display:block!important}
-html body #genzActivationGate #genzActivationPackages{display:none!important}
-html body #genzActivationGate .genz-fast-package-section .genz-fast-section-heading span{font-size:10px!important;letter-spacing:1.2px!important}
-html body #genzActivationGate .genz-activation-selected-price{display:block!important;margin:12px 0 0!important;padding:14px!important;border:1px solid #dfe9dc!important;border-radius:12px!important;background:#f5f8f2!important;color:#285039!important;font-size:15px!important;font-weight:850!important}
-html body #genzActivationGate #genzActivationMethodPackageSummary[hidden]{display:none!important}
-#signupSuccessModal[aria-hidden="true"]{display:none!important}
-#signupSuccessCountdown{display:inline-block;min-width:1.3em;font-variant-numeric:tabular-nums}
-</style>
+
 
 <style id="genzbag-landing-activity-art">
 html body #publicLanding .landing-activity-summary{
