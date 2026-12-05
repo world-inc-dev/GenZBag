@@ -10262,7 +10262,6 @@ html body #genzActivationGate #genzActivationFxNote[hidden]{display:none!importa
      <form id="genzActivationForm" class="gb-activate-form" hidden novalidate>
       <h2 id="genzActivationFormTitle" hidden>Confirm payment</h2>
       <p id="genzActivationFormHint" hidden></p>
-      <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>Payment reference<input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off"></label>
       <button id="genzActivationSubmit" class="gb-activate-submit" type="submit">Activate Account</button>
      </form>
     </section>
@@ -10574,7 +10573,6 @@ function clearActivationQuote(clearPayerPhone=false){
  payerPhone.disabled=true;
  if(clearPayerPhone)payerPhone.value='';
  activationGate?.querySelectorAll('[data-activation-method]').forEach(button=>button.setAttribute('aria-pressed','false'));
- document.getElementById('genzActivationPaymentReference').value='';
  const hostedCheckout=document.getElementById('genzActivationHostedCheckout');
  const hostedCheckoutLink=document.getElementById('genzActivationHostedCheckoutLink');
  if(hostedCheckout)hostedCheckout.hidden=true;
@@ -10647,12 +10645,10 @@ function renderActivationInstructions(quote){
  const body=document.getElementById('genzActivationInstructionBody');
  const fxNote=document.getElementById('genzActivationFxNote');
  const payerPhone=document.getElementById('genzActivationPayerPhone');
- const paymentReference=document.getElementById('genzActivationPaymentReference');
  const payerPhoneField=document.getElementById('genzActivationPayerPhoneField');
- const paymentReferenceField=document.getElementById('genzActivationPaymentReferenceField');
  const formTitle=document.getElementById('genzActivationFormTitle');
  const formHint=document.getElementById('genzActivationFormHint');
- if(!section||!title||!body||!fxNote||!payerPhone||!paymentReference||!payerPhoneField||!paymentReferenceField||!formTitle||!formHint||!quote?.quote_id)return;
+ if(!section||!title||!body||!fxNote||!payerPhone||!payerPhoneField||!formTitle||!formHint||!quote?.quote_id)return;
  const mobileMoney=['mobile_money','mtn_mobile_money','airtel_money'].includes(quote.payment_method);
  const network=quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':
   quote.payment_method==='airtel_money'?'Airtel Mobile Money':
@@ -10674,13 +10670,11 @@ function renderActivationInstructions(quote){
  fxNote.textContent='';fxNote.hidden=true;
  payerPhoneField.hidden=!mobileMoney;
  document.getElementById('genzActivationPhoneEntry').hidden=!mobileMoney;
- paymentReferenceField.hidden=true;
  payerPhone.required=mobileMoney;
  payerPhone.disabled=!mobileMoney;
  document.getElementById('genzActivationPayerPhoneLabel').textContent=network+' number registered to your wallet';
- paymentReference.required=false;
  formTitle.textContent='Activate your GenZBag account';
- formHint.textContent='ObPay will send a secure approval prompt to this number. Approve it on your phone to complete payment. Never share your PIN on this page.';
+ formHint.textContent='A secure payment approval prompt will be sent to this number. Approve it on your phone to complete payment. Never share your PIN on this page.';
  activationSubmit.textContent='Activate Account';
  activationForm.hidden=false;
  if(supabaseClient&&currentMember?.id&&!payerPhone.value.trim()){
@@ -10898,6 +10892,18 @@ function renderDashboardActivationStatus(record,error,country,pricing){
  else if(status==='refunded')element.textContent='Refunded';
  else element.textContent='Not activated';
 }
+function restoreActivationPhoneEntry(){
+ if(!activationPhoneEntryActive)return false;
+ setActivationStep('instructions');
+ const instructions=document.getElementById('genzActivationInstructions');
+ const phoneEntry=document.getElementById('genzActivationPhoneEntry');
+ const payerPhone=document.getElementById('genzActivationPayerPhone');
+ if(instructions)instructions.hidden=false;
+ if(phoneEntry)phoneEntry.hidden=false;
+ if(payerPhone){payerPhone.disabled=false;payerPhone.readOnly=false;}
+ if(activationForm)activationForm.hidden=false;
+ return true;
+}
 function renderActivationGate(record,error,country){
  const member=currentMember;
  const status=String(record?.status||'not_submitted').toLowerCase();
@@ -10914,7 +10920,7 @@ function renderActivationGate(record,error,country){
  updateActivationCountry(country);
  if(error){
   lockActivationGate('We could not verify your activation status. Your dashboard remains locked for your security. Check again when your connection is stable.');
-  if(!activationPhoneEntryActive)activationForm.hidden=true;
+  if(!restoreActivationPhoneEntry())activationForm.hidden=true;
   document.getElementById('genzActivationPaymentMethods').hidden=true;
   if(activationPendingAttempt?.userId===currentMember?.id&&activationPendingAttempt.status!=='disputed'&&!activationStatusTimer){
    activationStatusTimer=setInterval(refreshActivationGate,10000);
@@ -10965,13 +10971,22 @@ function renderActivationGate(record,error,country){
   lockActivationGate(disputed
    ?'Your payment needs a support review. Your account will remain locked until the transaction is resolved.'
    :checkoutReady
-    ?'Your secure ObPay checkout is ready. Continue below, then return here to check your activation status.'
+    ?'Your secure payment checkout is ready. Continue below, then return here to check your activation status.'
     :'Approve the payment prompt on your phone. We are checking the payment and will open your dashboard after it is verified.');
   activationStatusEl.className='genz-activation-status pending';
   document.getElementById('genzActivationPaymentMethods').hidden=true;
   if(attempt.packageCode)document.getElementById('genzActivationSelectedPrice').textContent=formatActivationPrice(attempt.amount,attempt.currency);
   updateActivationProgress(3);
   if(!disputed&&!activationStatusTimer)activationStatusTimer=setInterval(refreshActivationGate,10000);
+  return;
+ }
+ if(status==='not_submitted'&&activationPhoneEntryActive){
+  document.getElementById('genzActivationHome')?.classList.remove('activation-pending');
+  lockActivationGate(activationQuote?.quote_id
+   ?'Your activation quote is ready. Enter your Mobile Money number to continue.'
+   :'Enter your Mobile Money number. Your secure payment quote is being prepared.');
+  restoreActivationPhoneEntry();
+  activationStatusEl.className='genz-activation-status';
   return;
  }
  document.getElementById('genzActivationHome')?.classList.remove('activation-pending');
@@ -11202,8 +11217,7 @@ activationForm?.addEventListener('submit',async e=>{
   return;
  }
  if(!activationQuote?.quote_id){ activationStatusEl.textContent='Choose an available payment method to request a secure quote first.';return;}
- const bankTransfer=activationQuote.payment_method==='bank_transfer';
- if(!bankTransfer&&!['mtn_mobile_money','airtel_money'].includes(activationQuote.payment_method)){
+ if(!['mtn_mobile_money','airtel_money'].includes(activationQuote.payment_method)){
   activationStatusEl.className='genz-activation-status rejected';
   activationStatusEl.textContent='Choose MTN Mobile Money or Airtel Money before continuing.';
   setActivationStep('methods');
@@ -11211,33 +11225,16 @@ activationForm?.addEventListener('submit',async e=>{
  }
  const quote=activationQuote;
  const payerPhone=document.getElementById('genzActivationPayerPhone').value.trim();
- const paymentReference=document.getElementById('genzActivationPaymentReference').value.trim();
- if(bankTransfer&&paymentReference.length<5){activationStatusEl.textContent='Enter the bank transaction reference shown on your transfer.';return;}
- if(!bankTransfer){
-  const phoneDigits=payerPhone.replace(/[^0-9]/g,'');
-  if(phoneDigits.length<7||phoneDigits.length>15){
-   activationStatusEl.textContent='Enter a valid registered Mobile Money phone number (7 to 15 digits).';
-   activationStatusEl.className='genz-activation-status rejected';
-   document.getElementById('genzActivationPayerPhone').focus();
-   return;
-  }
+ const phoneDigits=payerPhone.replace(/[^0-9]/g,'');
+ if(phoneDigits.length<7||phoneDigits.length>15){
+  activationStatusEl.textContent='Enter a valid registered Mobile Money phone number (7 to 15 digits).';
+  activationStatusEl.className='genz-activation-status rejected';
+  document.getElementById('genzActivationPayerPhone').focus();
+  return;
  }
  activationSubmit.disabled=true;activationSubmit.textContent='Submitting…';
  let activationWaitTimer=null;
  try{
-  if(bankTransfer){
-   const {data,error}=await supabaseClient.rpc('submit_activation_quote',{
-    p_quote_id:activationQuote.quote_id,
-    p_payment_reference:paymentReference,
-    p_payer_phone:null
-   });
-   if(error)throw error;
-   if(!data?.success||data.status!=='pending')throw Error('The transfer reference was not submitted for review.');
-   clearActivationQuote(true);
-   activationStatusEl.textContent='Transfer reference submitted. Your account will activate only after an administrator confirms the funds.';
-   await refreshActivationGate();
-   return;
-  }
   activationStatusEl.textContent='Sending a secure Mobile Money prompt…';
   activationWaitTimer=window.setTimeout(()=>{
    if(activationSubmit.disabled)activationStatusEl.textContent='This is taking longer than usual. Leave this page open; we are checking the request. Do not submit again.';
@@ -11288,7 +11285,7 @@ activationForm?.addEventListener('submit',async e=>{
  finally{
   if(activationWaitTimer)window.clearTimeout(activationWaitTimer);
   activationSubmit.disabled=false;
-  activationSubmit.textContent=bankTransfer?'Submit transfer reference for review':'Activate Account';
+  activationSubmit.textContent='Activate Account';
  }
 });
 document.getElementById('genzActivationRefresh')?.addEventListener('click',()=>{activationAttemptCheckUserId='';void refreshActivationGate();});
