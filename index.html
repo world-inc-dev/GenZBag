@@ -10278,6 +10278,13 @@ html body #genzActivationGate #genzActivationFxNote[hidden]{display:none!importa
  </section>
 </div>
 
+<style id="genzbag-activation-isolation-v2">
+/* Activation is a standalone screen, not a dialog over another card/page. */
+html body.activation-screen-open{overflow:hidden!important;background:#f3f5f8!important}
+html body.activation-screen-open>:not(#genzActivationGate):not(script):not(style){display:none!important;visibility:hidden!important}
+html body.activation-screen-open #genzActivationGate{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;visibility:visible!important;opacity:1!important;background:#f3f5f8!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.activation-screen-open #genzActivationGate>.gb-activate{position:relative!important;z-index:1!important}
+</style>
 <style id="genzbag-activation-fresh-v1">
 html body #genzActivationGate{
  position:fixed!important;inset:0!important;z-index:99999!important;
@@ -10779,7 +10786,7 @@ function setActivationStep(step){
  const methodsSection=document.getElementById('genzActivationPaymentMethods');
  const instructions=document.getElementById('genzActivationInstructions');
  const home=document.getElementById('genzActivationHome');
- const card=activationGate?.querySelector('.genz-activation-card');
+ const card=activationGate?.querySelector('.gb-activate');
  const progress=home?.querySelector('.genz-activation-checklist');
  if(activationGate){
   activationGate.dataset.activationStep=step;
