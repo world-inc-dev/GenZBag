@@ -10629,14 +10629,14 @@ function renderActivationChannels(){
  const methods=document.getElementById('genzActivationMethods');
  const unavailable=document.getElementById('genzActivationPaymentUnavailable');
  const summary=document.getElementById('genzActivationMethodPackageSummary');
- if(!methodsSection||!methods||!unavailable||!summary)return;
+ if(!methodsSection||!methods||!unavailable)return;
  methods.replaceChildren();
  const packageItem=(activationOptions?.packages||[]).find(item=>item.package_code===selectedActivationPackage);
  const enabledChannels=(activationOptions?.channels||[]).filter(item=>packageItem&&item.currency===packageItem.fee_currency&&['mtn_mobile_money','airtel_money'].includes(item.payment_method));
  const enabledMethods=new Set(enabledChannels.map(item=>item.payment_method));
  methodsSection.hidden=!packageItem;
  unavailable.hidden=true;
- summary.hidden=!packageItem;
+ if(summary)summary.hidden=!packageItem;
  if(!packageItem){unavailable.hidden=false;unavailable.textContent='Activation is not available for your country right now.';return;}
  const options=[
   {payment_method:'mtn_mobile_money',title:'MTN Mobile Money',enabled:enabledMethods.has('mtn_mobile_money')},
@@ -18668,6 +18668,30 @@ html body #genzActivationGate #genzActivationMethods .genz-activation-method[ari
  background:#fff!important;
  box-shadow:0 0 0 3px rgba(63,129,223,.12),0 7px 18px rgba(35,58,91,.07)!important;
  transform:translateY(-1px)!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"],
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]:hover:not(:disabled),
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"][aria-pressed="true"]{
+  background:#ffcc00!important;border-color:#e5b800!important;color:#171717!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"],
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"]:hover:not(:disabled),
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"][aria-pressed="true"]{
+  background:#e52432!important;border-color:#c91d2a!important;color:#fff!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"] strong,
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"]>span:not(.genz-fast-network-mark){
+  color:#171717!important;-webkit-text-fill-color:#171717!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] strong,
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"]>span:not(.genz-fast-network-mark){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="mtn_mobile_money"] .genz-fast-network-mark{
+  background:rgba(255,255,255,.48)!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+}
+html body #genzActivationGate #genzActivationMethods .genz-activation-method[data-network="airtel_money"] .genz-fast-network-mark{
+  background:rgba(255,255,255,.2)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
 html body #genzActivationGate #genzActivationMethods .genz-fast-network-mark{
  display:grid!important;
