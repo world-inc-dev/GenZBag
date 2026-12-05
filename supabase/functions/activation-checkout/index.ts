@@ -247,12 +247,22 @@ Deno.serve(async (req: Request) => {
       }
       if (!lookupBody?.success || lookupBody?.data?.status !== "success") {
         if (lookupBody?.data?.status === "failed") {
-          await admin.rpc("process_obpay_activation_status", {
+          const failedResult = await admin.rpc("process_obpay_activation_status", {
             p_reference: attempt.transaction_reference,
             p_status: "failed",
             p_amount: Number(lookupBody.data.amount),
             p_currency: String(lookupBody.data.currency || attempt.currency),
           });
+          if (failedResult.error) {
+            console.error("ObPay failed-payment status could not be recorded:", failedResult.error.message);
+            return json({ error: "The failed payment status could not be safely recorded. Please refresh and check again." }, 503);
+          }
+          if (failedResult.data?.outcome === "amount_or_currency_mismatch") {
+            return json({ ok: true, status: "disputed", ...attemptDetails });
+          }
+          if (failedResult.data?.outcome !== "collection_failed") {
+            return json({ error: "The payment status could not be confirmed. Please check again." }, 503);
+          }
           return json({ ok: true, status: "failed", ...attemptDetails });
         }
         return json({ ok: true, status: "pending", pending: true, ...attemptDetails });
@@ -263,11 +273,29 @@ Deno.serve(async (req: Request) => {
         p_amount: Number(lookupBody.data.amount),
         p_currency: String(lookupBody.data.currency || attempt.currency),
       });
-      if (result.error) return json({ error: "Verified payment could not be activated." }, 503);
-      if (result.data?.activation_submission_id) {
-        await dispatchOutboxEmails(admin, String(result.data.activation_submission_id));
+      if (result.error) {
+        console.error("Verified ObPay payment could not be finalized:", result.error.message);
+        return json({ error: "Verified payment could not be activated yet. Refresh and check again; do not pay again." }, 503);
       }
-      return json({ ok: true, status: "verified", result: result.data });
+      const outcome = String(result.data?.outcome || "");
+      const activationId = String(result.data?.activation_submission_id || "");
+      if (["activated", "duplicate_completed_transaction"].includes(outcome) &&
+          /^[0-9a-f-]{36}$/i.test(activationId)) {
+        await dispatchOutboxEmails(admin, activationId);
+        return json({ ok: true, status: "verified", result: result.data });
+      }
+      if (["amount_or_currency_mismatch", "member_already_has_activation"].includes(outcome)) {
+        return json({ ok: true, status: "disputed", result: result.data, ...attemptDetails });
+      }
+      if (outcome === "still_pending") {
+        return json({ ok: true, status: "pending", pending: true, ...attemptDetails });
+      }
+      if (outcome === "unmatched_reference") {
+        console.error("ObPay returned success for an unmatched activation reference.");
+        return json({ error: "The payment reference could not be matched to this account. Contact support before retrying." }, 409);
+      }
+      console.error("Unexpected ObPay activation processing outcome:", outcome);
+      return json({ error: "The payment could not be confirmed as activated. Refresh and check again; do not pay again." }, 503);
     }
 
     if (action === "collect") {
