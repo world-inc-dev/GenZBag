@@ -12205,6 +12205,13 @@ async function submitAuth(e){
    }else{
     const result=await supabaseClient.functions.invoke('username-signin',{body:{username:identifier.toLowerCase(),password}});
     error=result.error;data=result.data;
+    if(error?.context&&typeof error.context.clone==='function'){
+     try{
+      const details=await error.context.clone().json();
+      const serverMessage=typeof details?.error==='string'?details.error.trim():'';
+      if(serverMessage)error=new Error(serverMessage);
+     }catch(parseError){console.warn('Username sign-in error details could not be read:',parseError);}
+    }
     if(!error&&data?.session){
      const restored=await supabaseClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
      error=restored.error;data=restored.data;
