@@ -10991,7 +10991,7 @@ function renderActivationGate(record,error,country){
  }
  document.getElementById('genzActivationHome')?.classList.remove('activation-pending');
  if(status==='rejected'){
-  lockActivationGate('Your previous payment was rejected. '+(record.admin_note||'Review your transaction details and submit a new payment reference.'));
+  lockActivationGate('Your previous payment was rejected. '+(record.admin_note||'Review the payment status and choose MTN or Airtel to try again.'));
   activationStatusEl.className='genz-activation-status rejected';
   activationQuote=null;
  }else if(status==='refunded'){
@@ -11921,7 +11921,7 @@ function renderAccountActivationStatus(record,error,country){
   return;
  }
  setStatus('Not activated','status-inactive');
- if(note){note.classList.add('visible');title.textContent='Activation required';message.textContent='Your account is created, but the dashboard is locked until your activation payment is approved.';detail.textContent='Submit your mobile money transaction reference on the activation page.';}
+ if(note){note.classList.add('visible');title.textContent='Activation required';message.textContent='Your account is created, but the dashboard is locked until your activation payment is approved.';detail.textContent='Enter your MTN or Airtel Mobile Money number on the activation page and approve the payment prompt on your phone.';}
  setProfileState('inactive','Activation required','Your account is registered, but no verified activation is recorded yet.','○',submittedAt);
 }
 function setMemberName(name){const first=(name||'Member').split(/[._\\s-]/)[0],initial=first.charAt(0).toUpperCase();const w=document.querySelector('.welcome-info h2'),p=document.querySelector('#profile .profile-header h2'),a=document.querySelector('.welcome-top .avatar'),b=document.querySelector('#profile .profile-header .avatar'),dn=document.getElementById('dashboardProfileName'),da=document.getElementById('dashboardProfileAvatar');if(w)w.textContent='Hi '+first;if(p)p.textContent=name||'Member';if(a)a.textContent=initial;if(b)b.textContent=initial;if(dn)dn.textContent=name||'Member';if(da)da.textContent=initial;}
