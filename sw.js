@@ -1,4 +1,4 @@
-const CACHE_NAME = 'genzbag-shell-v53';
+const CACHE_NAME = 'genzbag-shell-v54';
 const BASE_URL = new URL('./', self.location.href);
 const SHELL_URLS = [
   BASE_URL.href,
@@ -18,7 +18,10 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('genzbag-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith('genzbag-shell-') && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -28,34 +31,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  const refresh = fetch(request, { cache: 'no-store' }).then(response => {
-    if (response && response.ok) {
-      return caches.open(CACHE_NAME)
-        .then(cache => cache.put(request, response.clone()))
-        .catch(error => {
+  // Prefer the deployed site so phones do not keep displaying an older cached page.
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request, { cache: 'no-store' });
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone()).catch(error => {
           console.warn('[GenZBag] Cache write failed.', error);
-        })
-        .then(() => response);
-    }
-    return response;
-  });
-  event.waitUntil(refresh.then(() => undefined).catch(error => {
-    console.warn('[GenZBag] Cache refresh failed.', error);
-  }));
-  event.respondWith(
-    (async () => {
+        });
+      }
+      return response;
+    } catch (error) {
       const cached = await caches.match(request);
       if (cached) return cached;
-      try {
-        return await refresh;
-      } catch {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-          return (await caches.match(BASE_URL.href)) || Response.error();
-        }
-        return Response.error();
+      if (request.mode === 'navigate') {
+        const shell = await caches.match(BASE_URL.href);
+        if (shell) return shell;
       }
-    })()
-  );
+      return Response.error();
+    }
+  })());
 });
