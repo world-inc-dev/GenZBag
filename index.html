@@ -11070,6 +11070,34 @@ function renderActivationGate(record,error,country){
  }
  return String(initialActivationResult.data?.status||'').toLowerCase()==='verified';
 }
+function showActivationPhoneEntry(method){
+ const section=document.getElementById('genzActivationInstructions');
+ const methods=document.getElementById('genzActivationPaymentMethods');
+ const title=document.getElementById('genzActivationInstructionTitle');
+ const body=document.getElementById('genzActivationInstructionBody');
+ const phoneEntry=document.getElementById('genzActivationPhoneEntry');
+ const phone=document.getElementById('genzActivationPayerPhone');
+ const phoneLabel=document.getElementById('genzActivationPayerPhoneLabel');
+ const form=document.getElementById('genzActivationForm');
+ const fxNote=document.getElementById('genzActivationFxNote');
+ if(!section||!methods||!title||!body||!phoneEntry||!phone||!phoneLabel||!form)return;
+ const network=method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
+ setActivationStep('instructions');
+ methods.hidden=true;
+ section.hidden=false;
+ title.textContent='Enter your '+network+' number';
+ body.replaceChildren();
+ const note=document.createElement('p');
+ note.textContent='You selected '+network+'. Enter the phone number registered to this Mobile Money wallet. We are preparing your secure payment details.';
+ body.appendChild(note);
+ phoneEntry.hidden=false;
+ phone.disabled=false;
+ phone.required=true;
+ phoneLabel.textContent=network+' number registered to your wallet';
+ form.hidden=true;
+ if(fxNote){fxNote.hidden=false;fxNote.textContent='Preparing your secure payment quote…';}
+ phone.focus({preventScroll:true});
+}
 activationGate?.addEventListener('click',async event=>{
  const retryButton=event.target.closest('[data-activation-retry]');
  if(retryButton){retryButton.disabled=true;retryButton.textContent='Checking…';await loadActivationOptions(true);return;}
@@ -11087,7 +11115,7 @@ activationGate?.addEventListener('click',async event=>{
  methodButtons.forEach(button=>{button.disabled=true;});
  clearActivationQuote();
  methodButton.setAttribute('aria-pressed','true');
- setActivationStep('methods');
+ showActivationPhoneEntry(method);
  activationStatusEl.className='genz-activation-status';
  activationStatusEl.textContent='Preparing a secure quote for '+(method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money')+'…';
  try{
@@ -11105,9 +11133,11 @@ activationGate?.addEventListener('click',async event=>{
   activationStatusEl.textContent='Your quote is ready. Enter the phone number registered to your Mobile Money account.';
  }catch(error){
   clearActivationQuote();
-  setActivationStep('methods');
+  setActivationStep('instructions');
+  const fxNote=document.getElementById('genzActivationFxNote');
+  if(fxNote){fxNote.hidden=false;fxNote.textContent='We could not prepare the payment quote. Check your connection and choose another network or try again.';}
   activationStatusEl.className='genz-activation-status rejected';
-  activationStatusEl.textContent=error.message||'A payment quote could not be created.';
+  activationStatusEl.textContent=error.message||'A payment quote could not be created. Your account has not been charged.';
  }finally{methodButtons.forEach(button=>{button.disabled=false;});}
 });
 document.getElementById('genzActivationChooseAnother')?.addEventListener('click',()=>{
@@ -19355,6 +19385,41 @@ html body #genzActivationGate .genz-activation-submit:focus-visible,
 html body #genzActivationGate .genz-activation-secondary:focus-visible{
   outline:3px solid rgba(36,114,84,.4)!important;
   outline-offset:2px!important;
+}
+/* Activation gate: strict phone-first responsive layout */
+@media(max-width:720px){
+ html body #genzActivationGate{
+  display:none;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  width:100vw!important;max-width:100vw!important;min-width:0!important;
+  height:100dvh!important;max-height:100dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  padding: max(8px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom))!important;
+ }
+ html body #genzActivationGate.visible{display:flex!important}
+ html body #genzActivationGate .genz-activation-card{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;padding:14px!important;box-sizing:border-box!important;
+ }
+ html body #genzActivationGate #genzActivationHome{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;
+ }
+ html body #genzActivationGate .genz-activation-fee-hero,
+ html body #genzActivationGate .genz-fast-pay-section,
+ html body #genzActivationGate .genz-fast-instructions,
+ html body #genzActivationGate .genz-fast-checkout,
+ html body #genzActivationGate .genz-activation-checklist,
+ html body #genzActivationGate .genz-activation-status,
+ html body #genzActivationGate #genzActivationForm{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+ }
+ html body #genzActivationGate #genzActivationMethods{grid-template-columns:1fr!important}
+ html body #genzActivationGate .genz-fast-phone-entry{width:100%!important;min-width:0!important}
+ html body #genzActivationGate .genz-fast-phone-entry input{width:100%!important;min-width:0!important}
+ html body #genzActivationGate [hidden]{display:none!important}
 }
 @media(max-width:720px){
   html body #genzActivationGate{align-items:flex-start!important;padding:10px!important}
