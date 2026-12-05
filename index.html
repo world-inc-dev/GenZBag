@@ -10932,6 +10932,7 @@ function renderActivationGate(record,error,country){
   return;
  }
  if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}
+ if(error||['pending','verified','rejected','refunded'].includes(status))activationPhoneEntryActive=false;
  if(!activationPhoneEntryActive){
 
   document.getElementById('genzActivationInstructions').hidden=true;
