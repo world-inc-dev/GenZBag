@@ -10903,7 +10903,7 @@ function renderActivationGate(record,error,country){
  const status=String(record?.status||'not_submitted').toLowerCase();
  const paymentNumberEntry=document.getElementById('genzActivationPhoneEntry');
  if(paymentNumberEntry)paymentNumberEntry.hidden=!!error||status==='verified'||status==='pending'||
-  (status==='not_submitted'&&activationPendingAttempt?.userId===member?.id);
+  (!activationPhoneEntryActive&&status==='not_submitted'&&activationPendingAttempt?.userId===member?.id);
  const cachedPricing=member?.id&&activationOptionsUserId===member.id?activationOptions:null;
  renderDashboardActivationStatus(record,error,country,cachedPricing);
  if(!error&&status==='verified'&&member?.id&&!cachedPricing){
