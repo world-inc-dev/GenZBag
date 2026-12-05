@@ -10628,14 +10628,39 @@ function updateActivationCountry(country){activationCountry=String(country||'').
 function formatActivationPrice(amount,currency){return String(currency||'')+' '+Number(amount||0).toLocaleString('en-US',{maximumFractionDigits:2});}
 async function callActivationCheckout(payload){
  if(!supabaseClient)throw Error('The membership service is not ready. Refresh the page and try again.');
- const {data,error}=await supabaseClient.functions.invoke('activation-checkout',{body:payload});
+ const getFreshSession=async()=>{
+  let sessionResult=await supabaseClient.auth.getSession();
+  let session=sessionResult.data?.session||null;
+  const expiresAt=Number(session?.expires_at||0)*1000;
+  if(!session||!session.access_token||!expiresAt||expiresAt<=Date.now()+60000){
+   const refreshed=await supabaseClient.auth.refreshSession();
+   if(refreshed.error)throw Error('Your sign-in session could not be renewed. Please sign in again.');
+   session=refreshed.data?.session||null;
+  }
+  if(!session?.access_token)throw Error('Your sign-in session is missing. Please sign in again.');
+  return session;
+ };
+ const invokeWithSession=async(session)=>await supabaseClient.functions.invoke('activation-checkout',{
+  body:payload,
+  headers:{Authorization:'Bearer '+session.access_token}
+ });
+ let session=await getFreshSession();
+ let result=await invokeWithSession(session);
+ if(result.error&&Number(result.error.context?.status||0)===401){
+  const refreshed=await supabaseClient.auth.refreshSession();
+  if(!refreshed.error&&refreshed.data?.session?.access_token){
+   session=refreshed.data.session;
+   result=await invokeWithSession(session);
+  }
+ }
+ const {data,error}=result;
  if(error){
   let message=data?.error||error.message||'The membership service could not complete your request.';
   if(error.context&&typeof error.context.json==='function'){
    try{const details=await error.context.clone().json();message=details?.error||message;}catch(_){}
   }
   if(/failed to send a request|failed to fetch|networkerror|load failed/i.test(message))message='We could not connect to the membership service. Check your internet connection and try again.';
-  else if(/invalid jwt|jwt expired|unauthorized/i.test(message))message='Your sign-in session has expired. Sign out, sign in again, then retry.';
+  else if(/invalid jwt|jwt expired|unauthorized|session is invalid/i.test(message))message='Your sign-in session could not be verified. Please sign in again, then retry.';
   throw Error(message);
  }
  if(data?.error)throw Error(data.error);
