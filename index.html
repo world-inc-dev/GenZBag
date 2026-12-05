@@ -10820,13 +10820,16 @@ function setActivationStep(step){
   activationGate.style.setProperty('padding','max(8px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))','important');
  }
  if(card){
-  card.style.setProperty('width','100%','important');
-  card.style.setProperty('max-width','500px','important');
+  /* Let the responsive stylesheet own the card width and padding.
+     An old inline max-width:500px!important was overriding every desktop
+     layout rule and forcing the entire activation screen into a narrow column. */
+  card.style.removeProperty('width');
+  card.style.removeProperty('max-width');
+  card.style.removeProperty('padding');
   card.style.setProperty('min-width','0','important');
   card.style.setProperty('min-height','0','important');
   card.style.setProperty('height','auto','important');
   card.style.setProperty('margin','0 auto','important');
-  card.style.setProperty('padding','clamp(18px,4vw,24px)','important');
   card.style.setProperty('box-sizing','border-box','important');
  }
  if(home){
