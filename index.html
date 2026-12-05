@@ -10121,55 +10121,146 @@ html body #genzActivationGate #genzActivationFxNote[hidden]{display:none!importa
 </main>
 
 
-<div class="genz-activation-gate" id="genzActivationGate" role="dialog" aria-modal="true" aria-labelledby="genzActivationTitle" aria-hidden="true">
+<div class="genz-activation-gate" id="genzActivationGate" role="dialog" aria-modal="true" aria-labelledby="genzActivationTitle" aria-hidden="true" data-activation-step="methods">
  <section class="genz-activation-card">
   <header class="genz-fast-topbar">
-  <a class="genz-fast-brand" href="#" aria-label="GenZBag">
-   <span class="genz-fast-logo" aria-hidden="true">G</span>
-   <span class="genz-fast-brand-copy"><strong>GenZ<span>Bag</span></strong><small>MEMBER ACCESS</small></span>
-  </a>
-  <div class="genz-fast-account"><span class="genz-fast-user" id="genzActivationUsername" aria-live="polite"></span><button type="button" class="genz-fast-logout" id="genzActivationLogout">Sign out</button></div>
+   <a class="genz-fast-brand" href="#" aria-label="GenZBag">
+    <span class="genz-fast-logo" aria-hidden="true">G</span>
+    <span class="genz-fast-brand-copy"><strong>GenZ<span>Bag</span></strong><small>MEMBER ACCESS</small></span>
+   </a>
+   <div class="genz-fast-account">
+    <span class="genz-fast-user" id="genzActivationUsername" aria-live="polite"></span>
+    <button type="button" class="genz-fast-logout" id="genzActivationLogout">Sign out</button>
+   </div>
   </header>
   <main id="genzActivationHome" class="genz-activation-page">
-  <section class="genz-activation-intro">
-   <span class="genz-activation-eyebrow">ACCOUNT SETUP</span>
-   <h1 id="genzActivationTitle">Activate your account</h1>
-   <p>Review the one-time fee, choose an available payment method, and approve the secure prompt on your phone.</p>
-   <span class="genz-fast-country" id="genzActivationCountry">Checking your country…</span>
-  </section>
-  <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
+   <section class="genz-activation-intro">
+    <span class="genz-activation-eyebrow">ACCOUNT ACTIVATION</span>
+    <h1 id="genzActivationTitle">Activate your account</h1>
+    <p>Choose a payment method, enter your registered phone number, and approve the secure prompt.</p>
+    <span class="genz-fast-country" id="genzActivationCountry">Checking your country…</span>
+   </section>
+   <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
    <section class="genz-fast-pay-section genz-fast-package-section">
-   <div class="genz-activation-fee">
-    <span>ONE-TIME ACTIVATION FEE</span>
-    <strong class="genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Loading fee…</strong>
-    <small>Price confirmed securely for your account.</small>
-   </div>
-   <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite" hidden></div>
+    <div class="genz-activation-fee">
+     <span>ACTIVATION FEE</span>
+     <strong class="genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Loading fee…</strong>
+    </div>
    </section>
    <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
-  <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods">
-   <div class="genz-fast-section-heading"><span>PAYMENT</span><h2>Choose a payment method</h2><p>Only payment methods enabled for your country are shown.</p></div>
-   <p class="genz-activation-small genz-activation-selected-price" id="genzActivationMethodPackageSummary" hidden></p>
+   <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods">
+    <div class="genz-fast-section-heading">
+     <span>PAYMENT METHOD</span>
+     <h2>Choose how to pay</h2>
+     <p>Select one of the mobile-money methods available in your country.</p>
+    </div>
     <div class="genz-activation-methods genz-fast-methods" id="genzActivationMethods"></div>
    </section>
    <section class="genz-activation-detail genz-fast-instructions" id="genzActivationInstructions" hidden>
-   <div class="genz-fast-section-heading"><span>PAYMENT</span><h2 id="genzActivationInstructionTitle">Payment instructions</h2></div>
+    <div class="genz-fast-section-heading">
+     <span>PAYMENT DETAILS</span>
+     <h2 id="genzActivationInstructionTitle">Phone approval</h2>
+    </div>
     <div id="genzActivationInstructionBody"></div>
     <p id="genzActivationFxNote" class="genz-activation-small"></p>
     <form class="genz-activation-form genz-fast-confirm" id="genzActivationForm" hidden>
-    <h2 id="genzActivationFormTitle">Enter your phone number</h2>
-    <p id="genzActivationFormHint">A secure approval prompt will be sent to this number. Never enter your Mobile Money PIN here.</p>
-    <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">Registered Mobile Money phone number<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="e.g. 07XX XXX XXX"></label>
-    <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>Bank transfer transaction reference<input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off" placeholder="Reference shown by your bank"></label>
-    <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Activate account</button>
-   </form>
-   <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">Choose another payment method</button>
+     <h2 id="genzActivationFormTitle">Enter your phone number</h2>
+     <p id="genzActivationFormHint">A secure approval prompt will be sent to this number. Do not share or enter your PIN here.</p>
+     <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">
+      Registered Mobile Money phone number
+      <input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="e.g. 256 7XX XXX XXX" required>
+     </label>
+     <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>
+      Bank transfer transaction reference
+      <input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off" placeholder="Reference shown by your bank">
+     </label>
+     <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Activate account</button>
+    </form>
+    <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">Choose another method</button>
    </section>
-  <div class="genz-activation-actions"><button class="genz-activation-secondary" id="genzActivationRefresh" type="button">Check status</button><button class="genz-activation-secondary" id="genzActivationInstall" type="button">Install GenZBag</button></div>
-  <p class="genz-fast-footer">Your account unlocks after payment is independently verified. Never share your Mobile Money PIN with anyone.</p>
- </main>
+   <div class="genz-activation-actions">
+    <button class="genz-activation-secondary" id="genzActivationRefresh" type="button">Check status</button>
+    <button class="genz-activation-secondary" id="genzActivationInstall" type="button">Install app</button>
+   </div>
+   <p class="genz-fast-footer">Your account unlocks only after the payment is independently verified.</p>
+  </main>
  </section>
 </div>
+
+<style id="genzActivationCleanLayout">
+html body #genzActivationGate{
+  align-items:flex-start!important;
+  justify-content:center!important;
+  padding:18px 12px!important;
+  background:#eef2f7!important;
+}
+html body #genzActivationGate .genz-activation-card{
+  width:min(100%,520px)!important;
+  max-width:520px!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:16px!important;
+  border:1px solid #dde5ee!important;
+  border-radius:18px!important;
+  background:#fff!important;
+  box-shadow:0 18px 50px rgba(30,55,90,.14)!important;
+  overflow:hidden!important;
+}
+html body #genzActivationGate .genz-fast-topbar{
+  min-height:58px!important;
+  margin:-16px -16px 16px!important;
+  padding:10px 16px!important;
+  background:#fff!important;
+  border-bottom:1px solid #edf1f6!important;
+}
+html body #genzActivationGate .genz-activation-intro{margin-bottom:12px!important}
+html body #genzActivationGate .genz-activation-eyebrow{color:#6b7f9f!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.2px!important}
+html body #genzActivationGate .genz-activation-intro h1{margin:6px 0!important;color:#172033!important;font-size:28px!important}
+html body #genzActivationGate .genz-activation-intro p{margin:0!important;color:#66758a!important;font-size:12px!important}
+html body #genzActivationGate .genz-fast-country{display:inline-block!important;margin-top:8px!important}
+html body #genzActivationGate .genz-fast-package-section,
+html body #genzActivationGate .genz-fast-method-section,
+html body #genzActivationGate .genz-fast-instructions,
+html body #genzActivationGate .genz-fast-confirm{
+  margin:0 0 12px!important;
+  padding:14px!important;
+  border:1px solid #e7edf4!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html body #genzActivationGate .genz-fast-methods{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html body #genzActivationGate .genz-activation-method{
+  width:100%!important;
+  min-height:72px!important;
+  grid-template-columns:40px minmax(0,1fr)!important;
+  padding:12px!important;
+  border:1px solid #dde6ef!important;
+  border-radius:12px!important;
+  background:#f8fafc!important;
+}
+html body #genzActivationGate .genz-fast-network-mark{
+  width:40px!important;
+  height:40px!important;
+  border-radius:10px!important;
+  background:#edf3fb!important;
+  color:#1f4f93!important;
+}
+html body #genzActivationGate .genz-activation-status{display:block!important;margin:0 0 12px!important}
+html body #genzActivationGate #genzActivationPaymentUnavailable{display:block!important}
+html body #genzActivationGate .genz-fast-choose-another{display:block!important}
+html body #genzActivationGate .genz-activation-actions{display:flex!important;margin:8px 0!important}
+html body #genzActivationGate .genz-fast-footer{padding:10px 0 0!important;color:#77859a!important;font-size:10px!important}
+html body #genzActivationGate[data-activation-step="instructions"] .genz-fast-method-section{display:none!important}
+html body #genzActivationGate[data-activation-step="methods"] .genz-fast-instructions{display:none!important}
+@media(max-width:430px){
+ html body #genzActivationGate{padding:8px!important}
+ html body #genzActivationGate .genz-activation-card{padding:12px!important;border-radius:14px!important}
+ html body #genzActivationGate .genz-fast-topbar{margin:-12px -12px 12px!important;padding:9px 12px!important}
+ html body #genzActivationGate .genz-fast-methods{grid-template-columns:1fr!important}
+ html body #genzActivationGate .genz-activation-intro h1{font-size:24px!important}
+}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0">
 </script>
@@ -10476,6 +10567,12 @@ function renderActivationInstructions(quote){
  formHint.textContent='Enter the number registered to your Mobile Money account. We will send a secure approval prompt to that phone. Never enter or share your Mobile Money PIN here.';
  activationSubmit.textContent='Activate Account';
  activationForm.hidden=false;
+ if(supabaseClient&&currentMember?.id&&!payerPhone.value.trim()){
+  void supabaseClient.from('profiles').select('phone').eq('id',currentMember.id).maybeSingle().then(({data,error})=>{
+   if(error||!data?.phone||payerPhone.value.trim())return;
+   payerPhone.value=String(data.phone).trim();
+  });
+ }
 }async function loadActivationOptions(force=false){
  const member=currentMember;
  if(!member?.id)return;
@@ -10894,6 +10991,15 @@ activationForm?.addEventListener('submit',async e=>{
  const payerPhone=document.getElementById('genzActivationPayerPhone').value.trim();
  const paymentReference=document.getElementById('genzActivationPaymentReference').value.trim();
  if(bankTransfer&&paymentReference.length<5){activationStatusEl.textContent='Enter the bank transaction reference shown on your transfer.';return;}
+ if(!bankTransfer){
+  const phoneDigits=payerPhone.replace(/[^0-9]/g,'');
+  if(phoneDigits.length<7||phoneDigits.length>15){
+   activationStatusEl.textContent='Enter a valid registered Mobile Money phone number (7 to 15 digits).';
+   activationStatusEl.className='genz-activation-status rejected';
+   document.getElementById('genzActivationPayerPhone').focus();
+   return;
+  }
+ }
  activationSubmit.disabled=true;activationSubmit.textContent='Submitting…';
  let activationWaitTimer=null;
  try{
