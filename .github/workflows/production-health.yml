@@ -1,0 +1,51 @@
+name: GenZBag production health
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "admin.html"
+      - "marketplace.js"
+      - "professional-ui.css"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "supabase/functions/**"
+      - "tools/production_health_check.py"
+      - ".github/workflows/production-health.yml"
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run production smoke checks
+        id: health
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 tools/production_health_check.py | tee production-health.json
+      - name: Upload health report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-health-${{ github.run_id }}
+          path: production-health.json
+          retention-days: 30
+      - name: Stop without rollback if smoke checks fail
+        if: steps.health.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Production health check failed: ${{ github.run_id }}" \
+            --body "Automated production smoke checks failed. Live traffic was not automatically rolled back or modified. Review the production-health artifact and use the documented rollback procedure."
+          exit 1

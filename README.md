@@ -49,7 +49,7 @@ ObPay credentials and webhook secrets belong only in Supabase Edge Function secr
 
 Automatic payouts remain disabled unless the payment provider's fee mode has been independently confirmed by the responsible adult operator and the payout safeguards have been reviewed. A payout must not be marked paid until a provider transaction lookup confirms the exact reference, type, status, amount, currency, fee mode and recipient amount. Uncertain outcomes must remain pending and must not be resent automatically.
 
-**Test-mode safeguard:** Marketplace payment collection is intentionally blocked in the deployed `marketplace-checkout` Edge Function while the platform remains in test mode. Existing order-status checks and eligible digital-download access remain separate actions. Do not remove this server-side block or enable live collection as part of routine testing. Any future production decision requires adult oversight, provider approval and qualified local review of the applicable requirements.
+**Live Marketplace collection status:** The separate `MARKETPLACE_CHECKOUT_ENABLED=true` and `MARKETPLACE_CHECKOUT_LIVE_APPROVED=true` launch gates have been enabled for production by explicit owner authorization. Do not weaken or replace the server-side approval gates, and do not run unapproved test charges against the production ObPay account. Existing order-status checks and eligible digital-download access remain separate actions. Live collection does not enable automatic payouts, and the remaining sandbox lifecycle, refunds, reconciliation and provider-compliance work must still be completed and independently reviewed.
 
 Before any future production review, take and verify a recoverable database backup, inspect the current applied migration history, review all deployed Edge Function versions against the repository, verify payment-provider webhook registration and signature validation, and complete only provider-approved test transactions. Do not apply historical migration filenames blindly or change production payment/payout flags just to make the UI appear live.
 
@@ -133,6 +133,16 @@ The Supabase migration history contains the applied changes. Before a buyer rebu
 ## Deployment
 
 The live frontend is deployed from the `main` branch using GitHub Pages. After a commit, confirm the corresponding Pages build in GitHub Actions before describing the change as deployed.
+
+Production smoke checks run after deployment-related changes and every 30 minutes. They verify the member frontend, administrator frontend, web manifest, service worker, Supabase REST and Supabase Auth endpoints. Run the same check locally with:
+
+```sh
+python3 tools/production_health_check.py
+```
+
+The smoke workflow must not weaken launch gates, initiate payments or change Supabase secrets. A failed check creates an audit issue and stops; it deliberately does not automatically alter live financial code or automatically roll back production.
+
+For a frontend regression, use an explicit and reviewed rollback: identify the bad commit, create a backup branch, revert only that commit with `git revert <bad-commit>`, push the revert to `main`, confirm the Pages and production health workflows pass, and then verify critical member/admin flows. For a Supabase Edge Function regression, redeploy the last reviewed function version only after comparing source and secrets; never infer rollback correctness from a build number alone. Database migrations are not automatically reversible. Use the verified schema/data backups and a separately reviewed restoration plan before any database rollback.
 
 In Supabase Authentication → URL Configuration, configure:
 - Site URL: `https://world-inc-dev.github.io/GenZBag/`
