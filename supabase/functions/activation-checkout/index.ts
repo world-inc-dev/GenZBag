@@ -133,22 +133,24 @@ Deno.serve(async (req: Request) => {
     if (!token) return json({ error: "Sign in to continue." }, 401);
 
     const url = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !anonKey || !serviceKey) {
+    if (!url || !serviceKey) {
       console.error("Activation checkout is missing Supabase server configuration.");
       return json({ error: "Activation service is temporarily unavailable." }, 503);
     }
 
-    const callerClient = createClient(url, anonKey, {
+    // The Edge gateway has already validated the incoming JWT (verify_jwt=true).
+    // Resolve its user with the service client so auth verification does not depend
+    // on a separately configured legacy anon key.
+    const admin = createClient<any>(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: "Bearer " + token } },
     });
-    const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
+    const { data: callerData, error: callerError } = await admin.auth.getUser(token);
     const caller = callerData?.user;
-    if (callerError || !caller) return json({ error: "Your session is invalid. Sign in again." }, 401);
-
-    const admin = createClient<any>(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (callerError || !caller) {
+      console.warn("Activation caller verification failed:", callerError?.message || "No user returned");
+      return json({ error: "Your sign-in could not be verified. Please sign in again." }, 401);
+    }
     const rateBytes = new TextEncoder().encode("activation-checkout:" + caller.id + ":" + serviceKey);
     const rateDigest = await crypto.subtle.digest("SHA-256", rateBytes);
     const rateHash = Array.from(new Uint8Array(rateDigest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
