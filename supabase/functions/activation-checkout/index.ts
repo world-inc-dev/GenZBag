@@ -142,15 +142,30 @@ Deno.serve(async (req: Request) => {
     // The Edge gateway has already validated the incoming JWT (verify_jwt=true).
     // Resolve its user with the service client so auth verification does not depend
     // on a separately configured legacy anon key.
+    // Verify the caller JWT directly against Supabase Auth. The Edge gateway
+    // already validates the JWT; this lookup resolves the corresponding user
+    // without relying on an SDK auth session stored on the service client.
+    const userResponse = await fetch(url.replace(/\/$/, "") + "/auth/v1/user", {
+      method: "GET",
+      headers: {
+        Authorization: "Bearer " + token,
+        apikey: serviceKey,
+        Accept: "application/json",
+      },
+    });
+    if (!userResponse.ok) {
+      const authError = await userResponse.text().catch(() => "");
+      console.warn("Activation caller verification failed:", userResponse.status, authError.slice(0, 240));
+      return json({ error: "Your sign-in could not be verified. Please sign in again." }, 401);
+    }
+    const caller = await userResponse.json().catch(() => null);
+    if (!caller?.id) {
+      console.warn("Activation caller verification failed: Auth returned no user ID.");
+      return json({ error: "Your sign-in could not be verified. Please sign in again." }, 401);
+    }
     const admin = createClient<any>(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: callerData, error: callerError } = await admin.auth.getUser(token);
-    const caller = callerData?.user;
-    if (callerError || !caller) {
-      console.warn("Activation caller verification failed:", callerError?.message || "No user returned");
-      return json({ error: "Your sign-in could not be verified. Please sign in again." }, 401);
-    }
     const rateBytes = new TextEncoder().encode("activation-checkout:" + caller.id + ":" + serviceKey);
     const rateDigest = await crypto.subtle.digest("SHA-256", rateBytes);
     const rateHash = Array.from(new Uint8Array(rateDigest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
