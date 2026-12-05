@@ -9044,7 +9044,7 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
   <div class="gb404-foot">© 2026 GenZBag · Smaller Steps, Bigger Wins</div>
  </div>
 </section>
-<div class="signup-success-modal" id="signupSuccessModal" role="dialog" aria-modal="true" aria-labelledby="signupSuccessTitle" aria-hidden="true"><div class="signup-success-card"><div class="signup-success-emoji" aria-hidden="true">🎉🥳</div><h2 id="signupSuccessTitle">Your account is ready!</h2><p><strong>Congratulations!</strong> Your GenZBag account has been created successfully. Welcome aboard!<br><span style="display:block;margin-top:9px;color:#1769e0;font-weight:800">Taking you to sign in…</span></p></div></div>
+<div class="signup-success-modal" id="signupSuccessModal" role="dialog" aria-modal="true" aria-labelledby="signupSuccessTitle" aria-live="assertive" aria-hidden="true"><div class="signup-success-card"><div class="signup-success-emoji" aria-hidden="true">🎉🥳</div><h2 id="signupSuccessTitle">Congratulations!</h2><p><strong>Your account has been created successfully.</strong><br><span style="display:block;margin-top:9px;color:#1769e0;font-weight:800">Opening account activation in <span id="signupSuccessCountdown">10</span> seconds…</span></p></div></div>
 
 <div class="terms-preview" id="termsPreview" aria-hidden="true">
  <section class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="termsPreviewTitle">
@@ -10010,23 +10010,23 @@ input,select,textarea{color:#202333}input::placeholder,textarea::placeholder{col
    </section>
    <div class="genz-activation-status" id="genzActivationStatus" role="status" aria-live="polite">Checking your account status…</div>
    <section class="genz-fast-pay-section genz-fast-package-section">
-    <div class="genz-fast-section-heading"><span>01 / ACTIVATION</span><h2>Activate your account</h2><p>There is one activation option. Review the fee, choose an available payment method and approve the secure payment prompt.</p></div>
-    <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite">Loading activation…</div>
-    <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Your one-time activation fee will appear here. No payment is taken at this step.</p>
+    <div class="genz-fast-section-heading"><span>ACCOUNT ACTIVATION</span><h2>Activate your account</h2><p>Your one-time activation fee and payment instructions are shown below.</p></div>
+    <div class="genz-activation-package-list" id="genzActivationPackages" aria-live="polite" hidden>Loading activation fee…</div>
+    <p class="genz-activation-small genz-activation-selected-price" id="genzActivationSelectedPrice" aria-live="polite">Loading your activation fee from the secure service…</p>
    </section>
    <div class="genz-activation-status" id="genzActivationPaymentUnavailable" role="status" hidden></div>
    <section class="genz-fast-pay-section genz-fast-method-section" id="genzActivationPaymentMethods" hidden>
-    <div class="genz-fast-section-heading"><span>02 / PAYMENT</span><h2>Choose how to pay</h2><p>Available payment options depend on your country.</p></div>
+    <div class="genz-fast-section-heading"><span>PAYMENT METHOD</span><h2>Choose a payment method</h2><p>Available methods depend on your country.</p></div>
     <p class="genz-activation-small genz-activation-selected-price" id="genzActivationMethodPackageSummary" hidden></p>
     <div class="genz-activation-methods genz-fast-methods" id="genzActivationMethods"></div>
    </section>
    <section class="genz-activation-detail genz-fast-instructions" id="genzActivationInstructions" hidden>
-    <div class="genz-fast-section-heading"><span>PAYMENT GUIDE</span><h2 id="genzActivationInstructionTitle">Follow the payment details</h2></div>
+    <div class="genz-fast-section-heading"><span>PAYMENT INSTRUCTIONS</span><h2 id="genzActivationInstructionTitle">Follow the payment details</h2></div>
     <div id="genzActivationInstructionBody"></div>
     <p id="genzActivationFxNote" class="genz-activation-small"></p>
     <form class="genz-activation-form genz-fast-confirm" id="genzActivationForm" hidden>
     <h2 id="genzActivationFormTitle">Approve payment on your phone</h2><p id="genzActivationFormHint">A secure Mobile Money approval prompt will be sent to your phone. Approve it using your Mobile Money PIN.</p>
-    <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">Registered Mobile Money phone number<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="Your registered phone number"></label>
+    <label id="genzActivationPayerPhoneField" for="genzActivationPayerPhone">Enter your registered Mobile Money phone number<input id="genzActivationPayerPhone" name="payer_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="e.g. 07XX XXX XXX"></label>
     <label id="genzActivationPaymentReferenceField" for="genzActivationPaymentReference" hidden>Bank transfer transaction reference<input id="genzActivationPaymentReference" name="payment_reference" type="text" maxlength="120" autocomplete="off" placeholder="Reference shown by your bank"></label>
     <button class="genz-activation-submit" id="genzActivationSubmit" type="submit">Activate Account</button>
     <button type="button" class="genz-fast-choose-another" id="genzActivationChooseAnother">Choose another method</button>
@@ -10088,7 +10088,40 @@ function updateSignupReferralInvite(){
  box.hidden=false;
 }
 function showAuthMessage(m,t){authMessage.textContent=m||'';authMessage.className='auth-message'+(t?' '+t:'');}
-function launchSignupCelebration(){const modal=document.getElementById('signupSuccessModal');if(!modal)return;const layer=document.createElement('div');layer.className='signup-confetti-layer';layer.setAttribute('aria-hidden','true');const pieces=['🎉','🥳','🎊','✨','💫','🎈','🌟','💖'];for(let i=0;i<38;i++){const piece=document.createElement('span');piece.className='signup-confetti-piece';piece.textContent=pieces[i%pieces.length];piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',((Math.random()-.5)*220)+'px');piece.style.setProperty('--duration',(2.1+Math.random()*2.3)+'s');piece.style.setProperty('--delay',(Math.random()*.65)+'s');piece.style.setProperty('--spin',(Math.random()*720-360)+'deg');layer.appendChild(piece);}modal.appendChild(layer);setTimeout(()=>layer.remove(),5200);}
+async function launchSignupCelebration(){
+ const modal=document.getElementById('signupSuccessModal');
+ const countdown=document.getElementById('signupSuccessCountdown');
+ if(!modal)return;
+ const layer=document.createElement('div');
+ layer.className='signup-confetti-layer';
+ layer.setAttribute('aria-hidden','true');
+ const pieces=['🎉','🥳','🎊','✨','💫','🎈','🌟','💖'];
+ for(let i=0;i<38;i++){
+  const piece=document.createElement('span');
+  piece.className='signup-confetti-piece';
+  piece.textContent=pieces[i%pieces.length];
+  piece.style.left=(Math.random()*100)+'%';
+  piece.style.setProperty('--drift',((Math.random()-.5)*220)+'px');
+  piece.style.setProperty('--duration',(2.1+Math.random()*2.3)+'s');
+  piece.style.setProperty('--delay',(Math.random()*.65)+'s');
+  piece.style.setProperty('--spin',(Math.random()*720-360)+'deg');
+  layer.appendChild(piece);
+ }
+ modal.appendChild(layer);
+ modal.classList.add('open');
+ modal.setAttribute('aria-hidden','false');
+ const endsAt=Date.now()+10000;
+ const timer=window.setInterval(()=>{
+  const remaining=Math.max(0,Math.ceil((endsAt-Date.now())/1000));
+  if(countdown)countdown.textContent=String(remaining);
+ },200);
+ await new Promise(resolve=>window.setTimeout(resolve,10000));
+ window.clearInterval(timer);
+ if(countdown)countdown.textContent='0';
+ modal.classList.remove('open');
+ modal.setAttribute('aria-hidden','true');
+ layer.remove();
+}
 function setAuthMode(mode){authMode=mode;authGate.dataset.authMode=mode;const s=mode==='signup';document.getElementById('authTitle').textContent=s?'Join GenZBag':'Welcome back';document.getElementById('authIntro').textContent=s?'Create your free account in less than a minute.':'Sign in to continue your digital income journey.';['usernameWrap','signupExtra','confirmWrap','signupProgress','termsWrap'].forEach(id=>document.getElementById(id).classList.toggle('auth-hidden-field',!s));document.getElementById('forgotPassword').classList.toggle('auth-hidden-field',s);document.getElementById('authUsername').required=s;document.getElementById('authPhone').required=s;document.getElementById('authConfirm').required=s;document.getElementById('authTerms').required=s;document.getElementById('loginIdentifierWrap').classList.toggle('auth-hidden-field',s);document.getElementById('authEmail').classList.toggle('auth-hidden-field',!s);document.getElementById('authPassword').autocomplete=s?'new-password':'current-password';document.getElementById('authPassword').placeholder=s?'Create password':'Enter your password';authSubmit.innerHTML=s?'Create my account <span>→</span>':'Sign in <span>→</span>';document.getElementById('switchAuthMode').textContent=s?'Sign in':'Create your free account';document.getElementById('authSwitchLine').firstElementChild.textContent=s?'Already have an account?':'New to GenZBag?';document.getElementById('togglePassword').textContent='Show';document.getElementById('authPassword').type='password';showAuthMessage('');updateSignupProgress();updateSignupReferralInvite();if(s)prepareSignupCountries();}
  window.genzbagSetAuthMode=setAuthMode;
 function setPublicShellInert(inert){document.documentElement.classList.toggle('genz-app-shell-hidden',inert);['.topbar','#sidebar','#overlay'].forEach(selector=>{const el=document.querySelector(selector);if(!el)return;if(inert)el.setAttribute('inert','');else el.removeAttribute('inert');});}
@@ -10241,7 +10274,7 @@ function renderActivationPackages(){
  const name=document.createElement('strong');name.textContent='ACTIVATION';
  const amount=document.createElement('span');amount.textContent=formatActivationPrice(item.fee_amount,item.fee_currency);
  const detail=document.createElement('small');detail.textContent='One-time activation';
- const priceNote=document.createElement('em');priceNote.textContent='Single activation option';
+ const priceNote=document.createElement('em');priceNote.textContent='One-time activation';
  button.append(name,amount,detail,priceNote);host.appendChild(button);
  selectedActivationPackage='activation';
  const title=document.getElementById('genzActivationSelectedPrice');
@@ -10264,7 +10297,7 @@ function renderActivationChannels(){
  unavailable.hidden=(isUganda?autoRouteAvailable:enabledMethods.size>0)||!packageItem;
  summary.hidden=!packageItem;
  summary.textContent=packageItem
-  ?'Activation: '+formatActivationPrice(packageItem.fee_amount,packageItem.fee_currency)+' · one-time activation price.'
+  ?'One-time activation fee: '+formatActivationPrice(packageItem.fee_amount,packageItem.fee_currency)+'.'
   :'';
  if(!packageItem){unavailable.textContent='Activation is not available for your country right now.';return;}
  const options=[
@@ -10291,7 +10324,7 @@ function renderActivationChannels(){
  if(isUganda&&!autoRouteAvailable){
   unavailable.textContent='Mobile Money checkout is unavailable until an MTN or Airtel channel is enabled for your country. Please check back later. Never send money to a personal number or an unofficial account.';
  }else if(!isUganda&&enabledMethods.size===0){
-  unavailable.textContent='Payments are not available yet. We can show your package price, but you cannot pay or activate your membership right now because payment for your country has not been enabled. Please check back later. Never send money to a personal number or an unofficial account.';
+  unavailable.textContent='Payments are not available yet. You cannot pay or activate your account right now because payment for your country has not been enabled. Please check back later. Never send money to a personal number or an unofficial account.';
  }
 }
 function renderActivationInstructions(quote){
@@ -10309,10 +10342,10 @@ function renderActivationInstructions(quote){
  const mobileMoney=quote.payment_method==='mobile_money';
  const network=mobileMoney?'MTN or Airtel Mobile Money':quote.payment_method==='mtn_mobile_money'?'MTN Mobile Money':'Airtel Money';
  section.hidden=false;body.replaceChildren();
- title.textContent='Complete payment';
+ title.textContent='Payment instructions';
  const summary=document.createElement('div');summary.className='genz-activation-instruction-row';
- const label=document.createElement('strong');label.textContent='Package';
- const detail=document.createElement('span');detail.textContent=String(quote.package_code||'').toUpperCase()+' · '+formatActivationPrice(quote.expected_amount,quote.currency);
+ const label=document.createElement('strong');label.textContent='Activation fee';
+ const detail=document.createElement('span');detail.textContent=formatActivationPrice(quote.expected_amount,quote.currency);
  summary.append(label,detail);body.appendChild(summary);
  const guidance=document.createElement('p');guidance.textContent=mobileMoney
   ?'Enter the mobile-money number saved on your GenZBag profile. It must match your registered phone number. A payment prompt will be sent to your phone; approve it to complete payment.'
@@ -10324,9 +10357,7 @@ function renderActivationInstructions(quote){
  payerPhone.required=true;
  paymentReference.required=false;
  formTitle.textContent='Enter your phone number';
- formHint.textContent=mobileMoney
-  ?'Use the same number saved in your GenZBag profile. We will send the approval prompt to it.'
-  :'Use the same number saved in your GenZBag profile. We will send the approval prompt to it.';
+ formHint.textContent='Enter the number registered to your Mobile Money account. We will send a secure approval prompt to that phone. Never enter or share your Mobile Money PIN here.';
  activationSubmit.textContent='Activate Account';
  activationForm.hidden=false;
 }async function loadActivationOptions(force=false){
@@ -10362,8 +10393,15 @@ function renderActivationInstructions(quote){
    const retry=document.createElement('button');retry.type='button';retry.className='genz-activation-retry';retry.dataset.activationRetry='true';retry.textContent='Try again';
    panel.append(heading,detail,retry);host.appendChild(panel);
   }
-  if(unavailable)unavailable.hidden=true;
-  console.warn('Membership plan loading:',error);
+  if(unavailable){
+   unavailable.hidden=false;
+   unavailable.textContent=(error.message||'The activation service is temporarily unavailable.')+' Use “Check activation status” to retry.';
+  }
+  if(activationStatusEl){
+   activationStatusEl.className='genz-activation-status rejected';
+   activationStatusEl.textContent='We could not load your activation fee or payment instructions.';
+  }
+  console.warn('Activation details loading:',error);
  }
 }
 let activationUsernameCache='',activationUsernameUserId='';
@@ -10452,7 +10490,7 @@ function setActivationStep(step){
  if(hero)hero.style.setProperty('display','none','important');
  if(progress)progress.style.setProperty('display','none','important');
  if(packageSection){
-  packageSection.hidden=step!=='packages';
+  packageSection.hidden=false;
   packageSection.style.setProperty('width','100%','important');
   packageSection.style.setProperty('max-width','100%','important');
   packageSection.style.setProperty('min-width','0','important');
@@ -10587,7 +10625,7 @@ function renderActivationGate(record,error,country){
   activationStatusEl.className='genz-activation-status rejected';
   activationQuote=null;
  }else if(status==='refunded'){
-  lockActivationGate('Your previous activation was refunded. Select activation to continue.');
+  lockActivationGate('Your previous activation was refunded. Review the fee and payment method to continue.');
   activationStatusEl.className='genz-activation-status rejected';
   activationQuote=null;
  }else{
@@ -10651,7 +10689,7 @@ function renderActivationGate(record,error,country){
  const activationError=activationResult.error||profileResult.error||null;
  renderActivationGate(activationResult.data,activationError,country);
  if(activationAttemptFailed&&!activationResult.data&&!activationResult.error){
-  activationAttemptNotice='The payment was not completed. Choose a package to try again.';
+  activationAttemptNotice='The payment was not completed. Continue with activation to try again.';
   activationStatusEl.textContent=activationAttemptNotice;
  }
  renderAccountActivationStatus(activationResult.data,activationResult.error||profileResult.error||null,profileResult.data?.country);
@@ -10716,26 +10754,26 @@ activationGate?.addEventListener('click',async event=>{
   const quote=await callActivationCheckout({action:'quote',package_code:selectedActivationPackage,payment_method:method});
   activationQuote=quote;
   renderActivationInstructions(quote);
-  activationStatusEl.textContent='Your package is ready. Enter your Mobile Money number and tap Pay.';
+  activationStatusEl.textContent='Your activation fee is ready. Enter your Mobile Money number and continue.';
  }catch(error){
   activationStatusEl.textContent=error.message||'A payment quote could not be created.';
   if(instructionBody){
    instructionBody.replaceChildren();
    const message=document.createElement('p');
-   message.textContent='We could not prepare the payment details. Use “Back to network selection” and try again.';
+   message.textContent='We could not prepare the payment details. Go back and choose a payment method to try again.';
    instructionBody.appendChild(message);
   }
  }finally{methodButton.disabled=false;}
 });
 const activationMethodsBack=document.createElement('button');
-activationMethodsBack.type='button';activationMethodsBack.className='genz-activation-back-button';activationMethodsBack.textContent='← Back to packages';
+activationMethodsBack.type='button';activationMethodsBack.className='genz-activation-back-button';activationMethodsBack.textContent='← Back to activation';
 document.getElementById('genzActivationPaymentMethods')?.prepend(activationMethodsBack);
 activationMethodsBack.addEventListener('click',()=>{
  clearActivationQuote();
  setActivationStep('packages');
 });
 const activationPaymentBack=document.createElement('button');
-activationPaymentBack.type='button';activationPaymentBack.className='genz-activation-back-button';activationPaymentBack.textContent='← Back to network selection';
+activationPaymentBack.type='button';activationPaymentBack.className='genz-activation-back-button';activationPaymentBack.textContent='← Back to payment method';
 document.getElementById('genzActivationInstructions')?.prepend(activationPaymentBack);
 activationPaymentBack.addEventListener('click',()=>{
  clearActivationQuote();
@@ -10778,7 +10816,7 @@ activationForm?.addEventListener('submit',async e=>{
   activationStatusEl.className='genz-activation-status rejected';
   return;
  }
- if(!activationQuote){activationStatusEl.textContent='Choose a payment method to request a current secure quote first.';return;}
+ if(!activationQuote){ activationStatusEl.textContent='Choose a payment method to request a secure activation quote first.';return;}
  const bankTransfer=activationQuote.payment_method==='bank_transfer';
  const quote=activationQuote;
  const payerPhone=document.getElementById('genzActivationPayerPhone').value.trim();
@@ -11747,6 +11785,8 @@ document.addEventListener('visibilitychange',refreshDashboardExchangeRateIfStale
 async function showSignup404Redirect(hasSession,email){
   const page=document.getElementById('genzSignup404');
   if(page)page.classList.remove('is-visible');
+  await launchSignupCelebration();
+  window.__genzbagSignupCelebrationInProgress=false;
   if(hasSession&&currentMember?.id){
     authGate.classList.add('hidden');
     const dashboardReady=await showDashboard();
@@ -11796,6 +11836,7 @@ async function submitAuth(e){
    const countryCode=String(Array.isArray(countryEntry)?countryEntry[1]:countryEntry?.code||'').trim().toUpperCase();
    if(!/^[A-Z]{2}$/.test(countryCode))throw Error('We could not confirm your country code. Please select your country again.');
    const meta={username,phone:phoneCode+phoneDigits,country,country_code:countryCode,preferred_currency:'UGX',referral_code:referralCode};
+   window.__genzbagSignupCelebrationInProgress=true;
    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:meta}});
    if(error)throw error;
    if(!data?.user?.id)throw Error('Supabase did not confirm account creation. Please try again.');
@@ -11822,6 +11863,7 @@ async function submitAuth(e){
    if(dashboardReady)void startDashboardDataLoads(data.session);
   }
  }catch(error){
+  if(signingUp&&!signupCreated)window.__genzbagSignupCelebrationInProgress=false;
   console.error('Authentication:',error);
   showAuthMessage(error.message||'Authentication failed. Please try again.','error');
  }finally{
@@ -13652,7 +13694,7 @@ if(supabaseClient){
     else{showPublicLanding();}
   });
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-    if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session){currentMember=session.user;window.__genzbagAuthenticatedUserId=session.user.id;markSessionAlive(session);restoreCachedWalletSnapshot(session.user.id);setTimeout(async()=>{const dashboardReady=await showDashboard();if(dashboardReady)void startDashboardDataLoads(session);},0);}
+    if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session){currentMember=session.user;window.__genzbagAuthenticatedUserId=session.user.id;markSessionAlive(session);restoreCachedWalletSnapshot(session.user.id);if(window.__genzbagSignupCelebrationInProgress)return;setTimeout(async()=>{const dashboardReady=await showDashboard();if(dashboardReady)void startDashboardDataLoads(session);},0);}
     if(event==='TOKEN_REFRESHED'&&session){currentMember=session.user;markSessionAlive(session);}
     if(event==='PASSWORD_RECOVERY'){requireAuth();document.getElementById('authForm').classList.add('auth-hidden-field');document.getElementById('authSwitchLine').classList.add('auth-hidden-field');document.getElementById('forgotPassword').classList.add('auth-hidden-field');document.getElementById('forgotPasswordPanel').classList.add('auth-hidden-field');document.getElementById('newPasswordPanel').classList.remove('auth-hidden-field');showAuthMessage('Secure link verified. Set your new password below.','success');}
     if(event==='SIGNED_OUT'){
@@ -25298,6 +25340,16 @@ html body #publicLanding .landing-marketplace-section .landing-market-product im
  html body #publicLanding .landing-faq-list details{
  box-shadow:none!important;
 }
+</style>
+
+<style id="genzbag-single-activation-screen">
+html body #genzActivationGate .genz-fast-package-section{display:block!important}
+html body #genzActivationGate #genzActivationPackages{display:none!important}
+html body #genzActivationGate .genz-fast-package-section .genz-fast-section-heading span{font-size:10px!important;letter-spacing:1.2px!important}
+html body #genzActivationGate .genz-activation-selected-price{display:block!important;margin:12px 0 0!important;padding:14px!important;border:1px solid #dfe9dc!important;border-radius:12px!important;background:#f5f8f2!important;color:#285039!important;font-size:15px!important;font-weight:850!important}
+html body #genzActivationGate #genzActivationMethodPackageSummary[hidden]{display:none!important}
+#signupSuccessModal[aria-hidden="true"]{display:none!important}
+#signupSuccessCountdown{display:inline-block;min-width:1.3em;font-variant-numeric:tabular-nums}
 </style>
 
 </body>
