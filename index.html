@@ -10902,8 +10902,8 @@ function renderActivationGate(record,error,country){
  const member=currentMember;
  const status=String(record?.status||'not_submitted').toLowerCase();
  const paymentNumberEntry=document.getElementById('genzActivationPhoneEntry');
- if(paymentNumberEntry)paymentNumberEntry.hidden=!!error||status==='verified'||status==='pending'||
-  (!activationPhoneEntryActive&&status==='not_submitted'&&activationPendingAttempt?.userId===member?.id);
+ if(paymentNumberEntry)paymentNumberEntry.hidden=status==='verified'||status==='pending'||
+  (!activationPhoneEntryActive&&(!!error||(status==='not_submitted'&&activationPendingAttempt?.userId===member?.id)));
  const cachedPricing=member?.id&&activationOptionsUserId===member.id?activationOptions:null;
  renderDashboardActivationStatus(record,error,country,cachedPricing);
  if(!error&&status==='verified'&&member?.id&&!cachedPricing){
@@ -10914,7 +10914,7 @@ function renderActivationGate(record,error,country){
  updateActivationCountry(country);
  if(error){
   lockActivationGate('We could not verify your activation status. Your dashboard remains locked for your security. Check again when your connection is stable.');
-  activationForm.hidden=true;
+  if(!activationPhoneEntryActive)activationForm.hidden=true;
   document.getElementById('genzActivationPaymentMethods').hidden=true;
   if(activationPendingAttempt?.userId===currentMember?.id&&activationPendingAttempt.status!=='disputed'&&!activationStatusTimer){
    activationStatusTimer=setInterval(refreshActivationGate,10000);
@@ -10932,7 +10932,7 @@ function renderActivationGate(record,error,country){
   return;
  }
  if(activationStatusTimer){clearInterval(activationStatusTimer);activationStatusTimer=null;}
- if(error||['pending','verified','rejected','refunded'].includes(status))activationPhoneEntryActive=false;
+ if(['pending','verified','rejected','refunded'].includes(status))activationPhoneEntryActive=false;
  if(!activationPhoneEntryActive){
 
   document.getElementById('genzActivationInstructions').hidden=true;
