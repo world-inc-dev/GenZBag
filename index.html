@@ -10391,6 +10391,46 @@ html body #genzActivationGate[data-activation-step="methods"] .genz-fast-instruc
 }
 </style>
 
+<style id="genzbag-activation-submit-visibility">
+/* Keep the real payment form visible whenever the activation flow enables it. */
+html body #genzActivationGate #genzActivationForm:not([hidden]){
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin:12px 0 0!important;
+  padding:0!important;
+}
+html body #genzActivationGate #genzActivationForm[hidden]{display:none!important}
+html body #genzActivationGate #genzActivationSubmit{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  min-height:54px!important;
+  height:auto!important;
+  margin:10px 0 0!important;
+  padding:14px 18px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:linear-gradient(90deg,#C9C6FF 0%,#FFC9E8 35%,#FFF3B0 70%,#C8F7D4 100%)!important;
+  color:#20202b!important;
+  font-size:15px!important;
+  font-weight:950!important;
+  line-height:1.25!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2!important;
+}
+html body #genzActivationGate #genzActivationSubmit:disabled{opacity:.65!important;cursor:wait!important}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0">
 </script>
 
