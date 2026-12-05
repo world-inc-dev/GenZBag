@@ -11159,7 +11159,9 @@ function showActivationPhoneEntry(method){
  phone.disabled=false;
  phone.required=true;
  phoneLabel.textContent=network+' number registered to your wallet';
- form.hidden=true;
+ /* Keep the primary action visible as soon as the phone-entry step opens. */
+ form.hidden=false;
+ if(activationSubmit){activationSubmit.disabled=true;activationSubmit.textContent='Preparing payment…';}
  if(fxNote){fxNote.hidden=false;fxNote.textContent='Preparing your secure payment quote…';}
  phone.focus({preventScroll:true});
 }
@@ -11194,6 +11196,8 @@ activationGate?.addEventListener('click',async event=>{
   activationQuote=quote;
   setActivationStep('instructions');
   renderActivationInstructions(quote);
+  if(activationForm)activationForm.hidden=false;
+  if(activationSubmit){activationSubmit.disabled=false;activationSubmit.textContent='Activate Account';}
   activationStatusEl.className='genz-activation-status';
   activationStatusEl.textContent='Your quote is ready. Enter the phone number registered to your Mobile Money account.';
  }catch(error){
@@ -11208,8 +11212,9 @@ activationGate?.addEventListener('click',async event=>{
   if(instructions)instructions.hidden=false;
   if(phoneEntry)phoneEntry.hidden=false;
   if(payerPhone){payerPhone.disabled=false;payerPhone.readOnly=false;payerPhone.required=true;}
-  if(activationForm)activationForm.hidden=true;
-  if(fxNote){fxNote.hidden=false;fxNote.textContent='The secure quote could not be prepared. Your number can still be entered, but payment cannot start until a valid quote is available. Please choose the network again to retry.';}
+  if(activationForm)activationForm.hidden=false;
+  if(activationSubmit){activationSubmit.disabled=true;activationSubmit.textContent='Activate Account';}
+  if(fxNote){fxNote.hidden=false;fxNote.textContent='The secure payment quote is not ready yet. The Activate Account button will become available when the payment service is ready. Please choose the network again to retry.';}
   activationStatusEl.className='genz-activation-status rejected';
   activationStatusEl.textContent=error.message||'A payment quote could not be created. Your account has not been charged.';
  }finally{methodButtons.forEach(button=>{button.disabled=false;});}
